@@ -3,6 +3,7 @@ import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Tag, X, Check, ArrowRight } from 'lucide-react';
 import { CounterOfferSlider } from './CounterOfferSlider';
+import { fmt } from '../i18n/translations';
 
 
 export const TradeOfferModal: React.FC = () => {
@@ -12,8 +13,10 @@ export const TradeOfferModal: React.FC = () => {
     selectedCollectible,
     formatPrice,
     submitOffer,
-    currency,
+    currentUser,
+    t,
   } = useMarketplace();
+  const o = t.offer;
 
   const [offerPrice, setOfferPrice] = useState<number>(() => {
     return selectedCollectible ? Math.round(selectedCollectible.priceETB * 0.9) : 0;
@@ -41,12 +44,12 @@ export const TradeOfferModal: React.FC = () => {
     submitOffer({
       collectibleId: selectedCollectible.id,
       collectibleTitle: selectedCollectible.title,
-      buyerName: 'You (Collector)',
-      buyerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      buyerLocation: 'Addis Ababa',
+      buyerName: currentUser?.name || 'You',
+      buyerAvatar: currentUser?.avatar || '',
+      buyerLocation: currentUser?.city || 'Addis Ababa',
       type: 'cash-offer',
       offerAmountETB: offerPrice,
-      message: message || `Greetings, I would like to offer ${formatPrice(offerPrice)} for your "${selectedCollectible.title}".`,
+      message: message || fmt(o.defaultMessage, { price: formatPrice(offerPrice), title: selectedCollectible.title }),
     });
 
     setIsSubmitted(true);
@@ -63,11 +66,12 @@ export const TradeOfferModal: React.FC = () => {
           <div className="flex items-center gap-2">
             <Tag className="w-4 h-4 text-amber-700 dark:text-[#d4a373]" />
             <h3 className="font-cinzel text-base font-bold text-slate-900 dark:text-[#fbf5ef]">
-              Customer Bargain & Offer (ዋጋ አቅርብ)
+              {o.title}
             </h3>
           </div>
           <button
             onClick={() => setIsOfferModalOpen(false)}
+            aria-label={t.common.close}
             className="p-1.5 rounded-xl bg-white dark:bg-[#342318] text-slate-500 dark:text-[#d7beaa] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#4d3221] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -94,7 +98,7 @@ export const TradeOfferModal: React.FC = () => {
                     {selectedCollectible.title}
                   </h4>
                   <div className="text-xs text-[#a8907f] mt-0.5">
-                    Original Asking Price:{' '}
+                    {o.asking}{' '}
                     <span className="font-mono text-[#f5f6f8] font-bold">
                       {formatPrice(selectedCollectible.priceETB)}
                     </span>
@@ -112,14 +116,15 @@ export const TradeOfferModal: React.FC = () => {
 
               {/* Message to Seller */}
               <div>
-                <label className="block text-xs font-semibold text-slate-400 dark:text-[#a8907f] uppercase tracking-wider mb-2">
-                  Personal Note or Meetup Preference (Optional)
+                <label htmlFor="offer-note" className="block text-xs font-semibold text-slate-400 dark:text-[#a8907f] uppercase tracking-wider mb-2">
+                  {o.noteLabel}
                 </label>
                 <textarea
+                  id="offer-note"
                   rows={2}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="e.g., Greetings! I can meet at the CBE HQ Vault or Bole hub tomorrow with quick verified safe release."
+                  placeholder={o.notePlaceholder}
                   className="w-full bg-slate-100 dark:bg-[#1a110a] border border-slate-200 dark:border-[#422919] rounded-xl p-3 text-xs text-slate-900 dark:text-[#fbf5ef] focus:outline-none focus:border-[#d4a373] resize-none"
                 />
               </div>
@@ -130,11 +135,11 @@ export const TradeOfferModal: React.FC = () => {
                   type="submit"
                   className="w-full py-3.5 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
                 >
-                  <span>Submit Bargain Offer to {selectedCollectible.seller.name}</span>
+                  <span>{fmt(o.submit, { seller: selectedCollectible.seller.name })}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-[#9e8471] mt-2">
-                  Protected under Agoza's verified physical handoff protocol. Payment held until inspection.
+                  {o.protection}
                 </p>
               </div>
             </form>
@@ -144,10 +149,10 @@ export const TradeOfferModal: React.FC = () => {
                 <Check className="w-7 h-7 stroke-[2.5]" />
               </div>
               <h4 className="font-cinzel text-lg font-bold text-[#f5f6f8]">
-                Offer Submitted Successfully!
+                {o.successTitle}
               </h4>
               <p className="text-xs text-[#a8907f] max-w-xs mx-auto">
-                Sent to {selectedCollectible.seller.name}. You will see this thread in your Direct Chat and Vault.
+                {fmt(o.successBody, { seller: selectedCollectible.seller.name })}
               </p>
             </div>
           )}

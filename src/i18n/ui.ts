@@ -127,6 +127,99 @@ export interface UiStrings {
     safeBody: string;
     guarantee: string;
   };
+  offer: {
+    title: string;
+    asking: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    submit: string;
+    protection: string;
+    successTitle: string;
+    successBody: string;
+    defaultMessage: string;
+  };
+  swap: {
+    title: string;
+    receive: string;
+    offering: string;
+    offeringPlaceholder: string;
+    photo: string;
+    photoPlaceholder: string;
+    cash: string;
+    even: string;
+    iPay: string;
+    sellerPays: string;
+    cashPlaceholder: string;
+    noteLabel: string;
+    notePlaceholder: string;
+    send: string;
+    successTitle: string;
+    successBody: string;
+    msgEven: string;
+    msgIPay: string;
+    msgSellerPays: string;
+    defaultMessage: string;
+  };
+  quickBuy: {
+    title: string;
+    badge: string;
+    subtitle: string;
+    seller: string;
+    method: string;
+    card: string;
+    hub: string;
+    hubNote: string;
+    protection: string;
+    protectionBody: string;
+    processing: string;
+    buy: string;
+    demo: string;
+    okLabel: string;
+    okTitle: string;
+    okBody: string;
+    pinLabel: string;
+    pinNote: string;
+    track: string;
+    chat: string;
+    close: string;
+  };
+  escrow: {
+    title: string;
+    titleDone: string;
+    seller: string;
+    howTitle: string;
+    step1T: string;
+    step1B: string;
+    step2T: string;
+    step2B: string;
+    step3T: string;
+    step3B: string;
+    methodLabel: string;
+    meetup: string;
+    meetupDesc: string;
+    courier: string;
+    courierDesc: string;
+    hubLabel: string;
+    payLabel: string;
+    bank: string;
+    card: string;
+    instant: string;
+    direct: string;
+    global: string;
+    subtotal: string;
+    feeLabel: string;
+    feeValue: string;
+    total: string;
+    processing: string;
+    deposit: string;
+    doneTitle: string;
+    doneBody: string;
+    codeLabel: string;
+    noShare: string;
+    codeNote: string;
+    view: string;
+    close: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -290,6 +383,99 @@ const en: UiStrings = {
     safeTitle: "Safe handoff:",
     safeBody: "Inspect the item in person before funds are released. Telebirr & CBE supported.",
     guarantee: "Buyer protection on every deal",
+  },
+  offer: {
+    title: "Make an offer",
+    asking: "Asking price:",
+    noteLabel: "Note to the seller (optional)",
+    notePlaceholder: "e.g. I can meet at a safe exchange hub tomorrow.",
+    submit: "Send offer to {seller}",
+    protection: "Payment is held until you inspect the item in person.",
+    successTitle: "Offer sent",
+    successBody: "Sent to {seller}. Follow the conversation in your chats.",
+    defaultMessage: "Hello, I would like to offer {price} for \"{title}\".",
+  },
+  swap: {
+    title: "Propose a swap",
+    receive: "You receive",
+    offering: "Item you offer",
+    offeringPlaceholder: "e.g. Samsung Galaxy S23, 256GB",
+    photo: "Photo of your item:",
+    photoPlaceholder: "Photo link (https://…)",
+    cash: "Cash difference",
+    even: "Even swap",
+    iPay: "I pay the difference",
+    sellerPays: "Seller pays the difference",
+    cashPlaceholder: "Amount in Birr",
+    noteLabel: "Note",
+    notePlaceholder: "Condition, papers, or the exchange hub you prefer…",
+    send: "Send swap proposal",
+    successTitle: "Swap proposal sent",
+    successBody: "The seller has been notified. If you both agree, both items are inspected at a safe exchange hub.",
+    msgEven: "an even exchange",
+    msgIPay: "an additional {price} from me",
+    msgSellerPays: "{price} from you",
+    defaultMessage: "Hello! I'd like to swap my \"{item}\" for this item with {terms}.",
+  },
+  quickBuy: {
+    title: "Quick buy",
+    badge: "Escrow",
+    subtitle: "Pay now, inspect in person before the seller is paid",
+    seller: "Seller: {name}",
+    method: "Payment method",
+    card: "Card",
+    hub: "Exchange hub",
+    hubNote: "Your payment is held until you inspect the item at the hub.",
+    protection: "Buyer protection:",
+    protectionBody: "if the item doesn't match the listing, you can open a dispute.",
+    processing: "Starting your deal…",
+    buy: "Buy now · {price}",
+    demo: "Demo mode: no real payment is taken.",
+    okLabel: "Deal started",
+    okTitle: "Your payment is held",
+    okBody: "Your payment for \"{title}\" is held until you inspect the item in person.",
+    pinLabel: "Inspection code",
+    pinNote: "Show this code to the hub agent when you receive your item.",
+    track: "View in vault",
+    chat: "Chat with seller",
+    close: "Close",
+  },
+  escrow: {
+    title: "Secure purchase",
+    titleDone: "Payment held",
+    seller: "Seller: {name}",
+    howTitle: "How buyer protection works",
+    step1T: "Payment held",
+    step1B: "Your payment is held by Agoza. The seller is not paid up front.",
+    step2T: "In-person inspection",
+    step2B: "Check the item at a verified hub, or when the courier arrives, using your private code.",
+    step3T: "Approval",
+    step3B: "Money is released only after you confirm the item is as described.",
+    methodLabel: "How do you want to receive it?",
+    meetup: "Meet at a hub",
+    meetupDesc: "Meet at a verified bank or partner location.",
+    courier: "Courier delivery",
+    courierDesc: "Delivered to your door with an inspection window.",
+    hubLabel: "Exchange hub",
+    payLabel: "Pay with",
+    bank: "Bank transfer",
+    card: "Card",
+    instant: "Instant",
+    direct: "Direct",
+    global: "Global",
+    subtotal: "Item price",
+    feeLabel: "Buyer protection fee",
+    feeValue: "Free",
+    total: "Total held",
+    processing: "Processing…",
+    deposit: "Pay {price} and hold it safely",
+    doneTitle: "Payment held",
+    doneBody: "Your payment is held. {name} has been notified to meet you at the hub. Demo mode: no real payment is taken.",
+    codeLabel: "Private inspection code",
+    noShare: "Don't share before inspecting",
+    codeNote: "Give this code to the seller only after you have held and checked the item in person.",
+    view: "Done, view order",
+    close: "Close",
   },
   auth: {
     titleSignup: "Create your account",
@@ -462,6 +648,99 @@ const am: DeepPartial<UiStrings> = {
     safeBody: "ገንዘቡ ከመለቀቁ በፊት ዕቃውን በአካል ይመርምሩ። ቴሌብር እና የንግድ ባንክ ይደገፋሉ።",
     guarantee: "በሁሉም ግብይት የገዢ ጥበቃ",
   },
+  offer: {
+    title: "ዋጋ ያቅርቡ",
+    asking: "የመጀመሪያ ዋጋ፦",
+    noteLabel: "ለሻጩ መልዕክት (አማራጭ)",
+    notePlaceholder: "ለምሳሌ፦ ነገ ደህንነቱ በተጠበቀ የልውውጥ ማዕከል መገናኘት እችላለሁ።",
+    submit: "ለ{seller} ቅናሽ ላክ",
+    protection: "ዕቃውን በአካል እስኪመረምሩ ድረስ ክፍያው ተይዞ ይቆያል።",
+    successTitle: "ቅናሽ ተልኳል",
+    successBody: "ለ{seller} ተልኳል። ውይይቱን በመልዕክቶችዎ ውስጥ ይከታተሉ።",
+    defaultMessage: "ሰላም፣ ለ\"{title}\" {price} ማቅረብ እፈልጋለሁ።",
+  },
+  swap: {
+    title: "ልውውጥ ያቅርቡ",
+    receive: "የሚቀበሉት",
+    offering: "የሚያቀርቡት ዕቃ",
+    offeringPlaceholder: "ለምሳሌ፦ ሳምሰንግ ጋላክሲ S23፣ 256GB",
+    photo: "የዕቃዎ ፎቶ፦",
+    photoPlaceholder: "የፎቶ ሊንክ (https://…)",
+    cash: "የገንዘብ ልዩነት",
+    even: "እኩል ልውውጥ",
+    iPay: "ልዩነቱን እከፍላለሁ",
+    sellerPays: "ልዩነቱን ሻጩ ይከፍላል",
+    cashPlaceholder: "መጠን በብር",
+    noteLabel: "ማስታወሻ",
+    notePlaceholder: "ሁኔታ፣ ሰነዶች ወይም የሚመርጡት የልውውጥ ማዕከል…",
+    send: "የልውውጥ ጥያቄ ላክ",
+    successTitle: "የልውውጥ ጥያቄ ተልኳል",
+    successBody: "ሻጩ ተነግሮታል። ሁለታችሁም ከተስማማችሁ ሁለቱም ዕቃዎች በደህንነቱ በተጠበቀ የልውውጥ ማዕከል ይመረመራሉ።",
+    msgEven: "እኩል ልውውጥ",
+    msgIPay: "ከእኔ ተጨማሪ {price}",
+    msgSellerPays: "ከእርስዎ {price}",
+    defaultMessage: "ሰላም! የእኔን \"{item}\" ለዚህ ዕቃ በ{terms} መለወጥ እፈልጋለሁ።",
+  },
+  quickBuy: {
+    title: "ፈጣን ግዢ",
+    badge: "ዋስትና",
+    subtitle: "አሁን ይክፈሉ፤ ሻጩ ከመከፈሉ በፊት በአካል ይመርምሩ",
+    seller: "ሻጭ፦ {name}",
+    method: "የክፍያ ዘዴ",
+    card: "ካርድ",
+    hub: "የልውውጥ ማዕከል",
+    hubNote: "ዕቃውን በማዕከሉ እስኪመረምሩ ድረስ ክፍያዎ ተይዞ ይቆያል።",
+    protection: "የገዢ ጥበቃ፦",
+    protectionBody: "ዕቃው ከማስታወቂያው ጋር ካልተመሳሰለ ቅሬታ ማቅረብ ይችላሉ።",
+    processing: "ግዢዎ በመጀመር ላይ…",
+    buy: "አሁን ይግዙ · {price}",
+    demo: "የሙከራ ሁኔታ፦ እውነተኛ ክፍያ አይወሰድም።",
+    okLabel: "ግዢ ተጀምሯል",
+    okTitle: "ክፍያዎ ተይዟል",
+    okBody: "ለ\"{title}\" የከፈሉት ዕቃውን በአካል እስኪመረምሩ ድረስ ተይዞ ይቆያል።",
+    pinLabel: "የምርመራ ኮድ",
+    pinNote: "ዕቃውን ሲረከቡ ይህን ኮድ ለማዕከሉ ወኪል ያሳዩ።",
+    track: "በካዝና ይመልከቱ",
+    chat: "ሻጩን ያነጋግሩ",
+    close: "ዝጋ",
+  },
+  escrow: {
+    title: "ደህንነቱ የተጠበቀ ግዢ",
+    titleDone: "ክፍያ ተይዟል",
+    seller: "ሻጭ፦ {name}",
+    howTitle: "የገዢ ጥበቃ እንዴት ይሰራል",
+    step1T: "ክፍያ መያዝ",
+    step1B: "ክፍያዎ በአጎዛ ይያዛል። ሻጩ አስቀድሞ አይከፈለውም።",
+    step2T: "በአካል ምርመራ",
+    step2B: "ዕቃውን በተረጋገጠ ማዕከል ወይም ተላላኪው ሲደርስ በግል ኮድዎ ይመርምሩ።",
+    step3T: "ማረጋገጫ",
+    step3B: "ዕቃው እንደተገለጸው መሆኑን ካረጋገጡ በኋላ ብቻ ገንዘቡ ይለቀቃል።",
+    methodLabel: "እንዴት መቀበል ይፈልጋሉ?",
+    meetup: "በማዕከል መገናኘት",
+    meetupDesc: "በተረጋገጠ ባንክ ወይም አጋር ቦታ ይገናኙ።",
+    courier: "በተላላኪ ማድረስ",
+    courierDesc: "በምርመራ ጊዜ ወደ በርዎ ይደርሳል።",
+    hubLabel: "የልውውጥ ማዕከል",
+    payLabel: "በዚህ ይክፈሉ",
+    bank: "የባንክ ዝውውር",
+    card: "ካርድ",
+    instant: "ወዲያውኑ",
+    direct: "ቀጥታ",
+    global: "ዓለም አቀፍ",
+    subtotal: "የዕቃው ዋጋ",
+    feeLabel: "የገዢ ጥበቃ ክፍያ",
+    feeValue: "ነፃ",
+    total: "በአጠቃላይ የተያዘ",
+    processing: "በሂደት ላይ…",
+    deposit: "{price} ይክፈሉ እና በደህና ያስያዙ",
+    doneTitle: "ክፍያ ተይዟል",
+    doneBody: "ክፍያዎ ተይዟል። {name} በማዕከሉ እንዲገናኝዎ ተነግሮታል። የሙከራ ሁኔታ፦ እውነተኛ ክፍያ አይወሰድም።",
+    codeLabel: "የግል የምርመራ ኮድ",
+    noShare: "ከመመርመርዎ በፊት አያጋሩ",
+    codeNote: "ዕቃውን በአካል ይዘው ከመረመሩ በኋላ ብቻ ይህን ኮድ ለሻጩ ይስጡ።",
+    view: "ተጠናቋል፣ ትዕዛዙን ይመልከቱ",
+    close: "ዝጋ",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -632,6 +911,99 @@ const ti: DeepPartial<UiStrings> = {
     safeTitle: "ውሑስ ምርካብ፦",
     safeBody: "ገንዘብ ቅድሚ ምልቃቑ ነቲ ኣቕሓ ብኣካል መርምሮ። ቴሌብርን ንግዲ ባንክን ይድገፉ።",
     guarantee: "ኣብ ኩሉ ዕዳጋ ሓለዋ ዓዳጊ",
+  },
+  offer: {
+    title: "ዋጋ ኣቕርብ",
+    asking: "ናይ መጀመርታ ዋጋ፦",
+    noteLabel: "ንሸያጢ መልእኽቲ (ኣማራጺ)",
+    notePlaceholder: "ንኣብነት፦ ጽባሕ ኣብ ውሑስ ማእከል ምልውዋጥ ክራኸብ እኽእል።",
+    submit: "ን{seller} ዋጋ ስደድ",
+    protection: "ነቲ ኣቕሓ ብኣካል ክሳብ እትመርምሮ ክፍሊት ተታሒዙ ይጸንሕ።",
+    successTitle: "ዋጋ ተሰዲዱ",
+    successBody: "ን{seller} ተሰዲዱ። እቲ ዕላል ኣብ መልእኽትታትካ ተኸታተሎ።",
+    defaultMessage: "ሰላም፣ ንዚ \"{title}\" {price} ከቕርብ ደልየ።",
+  },
+  swap: {
+    title: "ምልውዋጥ ኣቕርብ",
+    receive: "እትቕበሎ",
+    offering: "ዘቕረብካ ኣቕሓ",
+    offeringPlaceholder: "ንኣብነት፦ ሳምሰንግ ጋላክሲ S23፣ 256GB",
+    photo: "ፎቶ ናይ ኣቕሓኻ፦",
+    photoPlaceholder: "ሊንክ ፎቶ (https://…)",
+    cash: "ፍልልይ ገንዘብ",
+    even: "ማዕረ ምልውዋጥ",
+    iPay: "እቲ ፍልልይ ኣነ እኸፍል",
+    sellerPays: "እቲ ፍልልይ ሸያጢ ይኸፍል",
+    cashPlaceholder: "መጠን ብብር",
+    noteLabel: "መዘኻኸሪ",
+    notePlaceholder: "ኩነታት፣ ሰነዳት ወይ ዝመረጽካዮ ማእከል ምልውዋጥ…",
+    send: "ጥርዓን ምልውዋጥ ስደድ",
+    successTitle: "ጥርዓን ምልውዋጥ ተሰዲዱ",
+    successBody: "ሸያጢ ተሓቢሩ። ክልቴኹም እንተተሰማሚዕኩም ክልቲኡ ኣቕሑ ኣብ ውሑስ ማእከል ምልውዋጥ ይፍተሽ።",
+    msgEven: "ማዕረ ምልውዋጥ",
+    msgIPay: "ካባይ ተወሳኺ {price}",
+    msgSellerPays: "ካባኻ {price}",
+    defaultMessage: "ሰላም! \"{item}\" ናተይ ብ{terms} ንዚ ኣቕሓ ክቕይር ደልየ።",
+  },
+  quickBuy: {
+    title: "ቅልጡፍ ዕዳጋ",
+    badge: "ውሕስነት",
+    subtitle: "ሕጂ ክፈል፤ ሸያጢ ቅድሚ ምኽፋሉ ብኣካል መርምር",
+    seller: "ሸያጢ፦ {name}",
+    method: "መገዲ ክፍሊት",
+    card: "ካርድ",
+    hub: "ማእከል ምልውዋጥ",
+    hubNote: "እቲ ኣቕሓ ኣብ ማእከል ክሳብ እትመርምሮ ክፍሊትካ ተታሒዙ ይጸንሕ።",
+    protection: "ሓለዋ ዓዳጊ፦",
+    protectionBody: "እቲ ኣቕሓ ምስ መወዓውዒ እንተዘይተሰማሚዑ ጥርዓን ከተቕርብ ትኽእል።",
+    processing: "ዕዳጋኻ ይጅምር ኣሎ…",
+    buy: "ሕጂ ዓድግ · {price}",
+    demo: "ናይ ፈተነ ኩነት፦ ሓቀኛ ክፍሊት ኣይወሰድን።",
+    okLabel: "ዕዳጋ ተጀሚሩ",
+    okTitle: "ክፍሊትካ ተታሒዙ",
+    okBody: "ንዚ \"{title}\" ዝኸፈልካዮ ክሳብ እቲ ኣቕሓ ብኣካል እትመርምር ተታሒዙ ይጸንሕ።",
+    pinLabel: "ኮድ ምርምራ",
+    pinNote: "እቲ ኣቕሓ ክትቅበል ከሎ ነዚ ኮድ ንወኪል ማእከል ኣርእዮ።",
+    track: "ኣብ ካዝና ርአ",
+    chat: "ምስ ሸያጢ ተዛረብ",
+    close: "ዕጸው",
+  },
+  escrow: {
+    title: "ውሑስ ዕዳጋ",
+    titleDone: "ክፍሊት ተታሒዙ",
+    seller: "ሸያጢ፦ {name}",
+    howTitle: "ሓለዋ ዓዳጊ ከመይ ይሰርሕ",
+    step1T: "ክፍሊት ምሓዝ",
+    step1B: "ክፍሊትካ ብኣጎዛ ይሕዝ። ሸያጢ ቅድሚ ዕዳጋ ኣይኽፈልን።",
+    step2T: "ብኣካል ምርምራ",
+    step2B: "እቲ ኣቕሓ ኣብ ዝተረጋገጸ ማእከል ወይ መጻኢ ተላኣኺ ምስ በጽሐ ብውልቃዊ ኮድካ ፈትሽ።",
+    step3T: "ምጽዳቕ",
+    step3B: "እቲ ኣቕሓ ከምቲ ዝተገልጸ ምዃኑ ምስ ኣረጋገጽካ ጥራሕ ገንዘብ ይለቐቕ።",
+    methodLabel: "ብኸመይ ክትቅበል ትደሊ?",
+    meetup: "ኣብ ማእከል ምርካብ",
+    meetupDesc: "ኣብ ዝተረጋገጸ ባንኪ ወይ ኣጋር ቦታ ርከብ።",
+    courier: "ብተላኣኺ ምብጻሕ",
+    courierDesc: "ምስ ግዜ ምርምራ ናብ ኣፍደገኻ ይበጽሕ።",
+    hubLabel: "ማእከል ምልውዋጥ",
+    payLabel: "ብ... ክፈል",
+    bank: "ዝውውር ባንኪ",
+    card: "ካርድ",
+    instant: "ብቕልጡፍ",
+    direct: "ቀጥታ",
+    global: "ዓለምለኻዊ",
+    subtotal: "ዋጋ ኣቕሓ",
+    feeLabel: "ክፍሊት ሓለዋ ዓዳጊ",
+    feeValue: "ነጻ",
+    total: "ጠቕላላ ዝተታሕዘ",
+    processing: "ኣብ መስርሕ…",
+    deposit: "{price} ክፈል ብውሕስነት ድማ ሕዝ",
+    doneTitle: "ክፍሊት ተታሒዙ",
+    doneBody: "ክፍሊትካ ተታሒዙ። {name} ኣብ ማእከል ከራኽበካ ተነጊሩዎ። ናይ ፈተነ ኩነት፦ ሓቀኛ ክፍሊት ኣይወሰድን።",
+    codeLabel: "ውልቃዊ ኮድ ምርምራ",
+    noShare: "ቅድሚ ምርምራ ኣይተካፍል",
+    codeNote: "ነቲ ኣቕሓ ብኣካል ሒዝካ ምስ መረመርካዮ ጥራሕ ነዚ ኮድ ንሸያጢ ሃቦ።",
+    view: "ተወዲኡ፣ ትእዛዝ ርአ",
+    close: "ዕጸው",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -804,6 +1176,99 @@ const om: DeepPartial<UiStrings> = {
     safeBody: "Maallaqni osoo hin gadhiifamin dura meeshaa qaamaan ilaali. Telebirr fi CBE ni deeggaramu.",
     guarantee: "Daldala hunda irratti eegumsa bitaa",
   },
+  offer: {
+    title: "Gatii dhiyeessi",
+    asking: "Gatii jalqabaa:",
+    noteLabel: "Ergaa gurgurtaaf (dirqama miti)",
+    notePlaceholder: "Fkn: Boru wiirtuu jijjiirraa nageenya qabuutti wal argina.",
+    submit: "{seller}tti gatii ergi",
+    protection: "Maallaqni hanga meeshaa qaamaan ilaaltuutti qabama.",
+    successTitle: "Gatiin ergameera",
+    successBody: "{seller}tti ergameera. Haasaa kee ergaawwan kee keessatti hordofi.",
+    defaultMessage: "Akkam, \"{title}\" irratti {price} dhiyeessuu barbaada.",
+  },
+  swap: {
+    title: "Jijjiirraa dhiyeessi",
+    receive: "Kan argattu",
+    offering: "Meeshaa ati dhiyeessitu",
+    offeringPlaceholder: "Fkn: Samsung Galaxy S23, 256GB",
+    photo: "Suuraa meeshaa kee:",
+    photoPlaceholder: "Liinkii suuraa (https://…)",
+    cash: "Garaagarummaa maallaqaa",
+    even: "Jijjiirraa wal-qixa",
+    iPay: "Garaagarummaa ani kaffala",
+    sellerPays: "Garaagarummaa gurgurtaan kaffala",
+    cashPlaceholder: "Hamma Birriin",
+    noteLabel: "Yaada",
+    notePlaceholder: "Haala, waraqaa ykn wiirtuu jijjiirraa filattu…",
+    send: "Gaaffii jijjiirraa ergi",
+    successTitle: "Gaaffiin jijjiirraa ergameera",
+    successBody: "Gurgurtaan beeksifameera. Yoo lamaan keessan walii galtan, meeshaaleen lamaanuu wiirtuu jijjiirraa nageenya qabuutti ilaalamu.",
+    msgEven: "jijjiirraa wal-qixa",
+    msgIPay: "kaffaltii dabalataa {price} narraa",
+    msgSellerPays: "{price} kan keessan",
+    defaultMessage: "Akkam! \"{item}\" koo meeshaa kanaaf {terms} jijjiiruu barbaada.",
+  },
+  quickBuy: {
+    title: "Bitaa saffisaa",
+    badge: "Wabii",
+    subtitle: "Amma kaffali; gurgurtaan osoo hin kaffalamin dura qaamaan ilaali",
+    seller: "Gurgurtaa: {name}",
+    method: "Mala kaffaltii",
+    card: "Kaardii",
+    hub: "Wiirtuu jijjiirraa",
+    hubNote: "Maallaqni kee hanga meeshaa wiirtuu irratti ilaaltutti qabama.",
+    protection: "Eegumsa bitaa:",
+    protectionBody: "meeshaan beeksisa waliin yoo walqixa hin taane, iyyata dhiyeessuu dandeessa.",
+    processing: "Daldala kee jalqabaa jira…",
+    buy: "Amma bitadhu · {price}",
+    demo: "Haala yaalii: kaffaltiin dhugaa hin fudhatamu.",
+    okLabel: "Daldalli jalqabameera",
+    okTitle: "Kaffaltiin kee qabameera",
+    okBody: "Kaffaltiin \"{title}\" hanga meeshaa qaamaan ilaaltutti qabama.",
+    pinLabel: "Koodii ilaalcha",
+    pinNote: "Meeshaa yeroo fudhattu koodii kana bakka bu'aa wiirtuutti agarsiisi.",
+    track: "Kuwannaa keessatti ilaali",
+    chat: "Gurgurtaa waliin haasa'i",
+    close: "Cufi",
+  },
+  escrow: {
+    title: "Bitaa nageenya qabu",
+    titleDone: "Kaffaltiin qabameera",
+    seller: "Gurgurtaa: {name}",
+    howTitle: "Eegumsi bitaa akkamitti hojjeta",
+    step1T: "Kaffaltii qabuu",
+    step1B: "Kaffaltiin kee Agoza biraa qabama. Gurgurtaan dursee hin kaffalamu.",
+    step2T: "Ilaalcha qaamaa",
+    step2B: "Meeshaa wiirtuu mirkanaa'e irratti ykn erga geessaan koodii dhuunfaa keetiin ilaali.",
+    step3T: "Mirkaneessa",
+    step3B: "Maallaqni kan gadhiifamu erga meeshaan akkuma ibsametti ta'uu mirkaneessitee booda qofa.",
+    methodLabel: "Akkamitti fudhachuu barbaaddu?",
+    meetup: "Wiirtuutti wal arguu",
+    meetupDesc: "Baankii ykn bakka michoomaa mirkanaa'e irratti wal arga.",
+    courier: "Geejjiba ergaan geessuu",
+    courierDesc: "Balbala keetti, yeroo ilaalchaa waliin ni geessama.",
+    hubLabel: "Wiirtuu jijjiirraa",
+    payLabel: "Kaffaltii",
+    bank: "Dabarsa baankii",
+    card: "Kaardii",
+    instant: "Battaluma",
+    direct: "Kallattii",
+    global: "Addunyaa",
+    subtotal: "Gatii meeshaa",
+    feeLabel: "Kaffaltii eegumsa bitaa",
+    feeValue: "Bilisa",
+    total: "Waliigala qabame",
+    processing: "Hojjechaa jira…",
+    deposit: "{price} kaffaltuu nageenyaan qabi",
+    doneTitle: "Kaffaltiin qabameera",
+    doneBody: "Kaffaltiin kee qabameera. {name} wiirtuutti si argachuuf beeksifameera. Haala yaalii: kaffaltiin dhugaa hin fudhatamu.",
+    codeLabel: "Koodii ilaalcha dhuunfaa",
+    noShare: "Osoo hin ilaalin hin qoodin",
+    codeNote: "Meeshaa qaamaan qabdee erga ilaaltee booda qofa koodii kana gurgurtaaf kenni.",
+    view: "Xumurameera, ajaja ilaali",
+    close: "Cufi",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -974,6 +1439,99 @@ const so: DeepPartial<UiStrings> = {
     safeTitle: "Gacan-gelin ammaan ah:",
     safeBody: "Alaabta si toos ah u baar ka hor inta aan lacagta la sii dayn. Telebirr & CBE waa la taageeraa.",
     guarantee: "Ilaalinta iibsadaha heshiis kasta",
+  },
+  offer: {
+    title: "Soo bandhig qiime",
+    asking: "Qiimaha la weydiiyay:",
+    noteLabel: "Fariin u ah iibiyaha (ikhtiyaari)",
+    notePlaceholder: "Tus: Berri waan kula kulmi karaa xarun is-weydaarsi oo ammaan ah.",
+    submit: "U dir {seller} qiime",
+    protection: "Lacagta waa la hayaa ilaa aad alaabta si toos ah u baarto.",
+    successTitle: "Qiimaha waa la diray",
+    successBody: "Waxaa loo diray {seller}. Sheekada ka daawo fariimahaaga.",
+    defaultMessage: "Salaan, waxaan jeclaan lahaa inaan {price} u soo bandhigo \"{title}\".",
+  },
+  swap: {
+    title: "Soo bandhig isdhaafsi",
+    receive: "Waxaad heleysaa",
+    offering: "Alaabta aad bixineyso",
+    offeringPlaceholder: "Tus: Samsung Galaxy S23, 256GB",
+    photo: "Sawirka alaabtaada:",
+    photoPlaceholder: "Xiriirka sawirka (https://…)",
+    cash: "Farqiga lacagta",
+    even: "Isdhaafsi sinnaan ah",
+    iPay: "Anigu ayaa bixinaya farqiga",
+    sellerPays: "Iibiyuhu wuxuu bixinayaa farqiga",
+    cashPlaceholder: "Qaddarka Birr",
+    noteLabel: "Fariin",
+    notePlaceholder: "Xaaladda, waraaqaha, ama xarunta aad doorbidayso…",
+    send: "Dir codsiga isdhaafsiga",
+    successTitle: "Codsiga isdhaafsiga waa la diray",
+    successBody: "Iibiyaha waa la ogeysiiyey. Haddii aad labadiinuba oggolaataan, labada alaab waxaa laga baaraa xarun is-weydaarsi oo ammaan ah.",
+    msgEven: "isdhaafsi sinnaan ah",
+    msgIPay: "{price} dheeraad ah oo igu jira",
+    msgSellerPays: "{price} oo adiga kaa timaadda",
+    defaultMessage: "Salaan! Waxaan jeclaan lahaa inaan \"{item}\" ku beddelo alaabtan anigoo adeegsanaya {terms}.",
+  },
+  quickBuy: {
+    title: "Iibsi degdeg ah",
+    badge: "Damaanad",
+    subtitle: "Hadda bixi; si toos ah u baar ka hor inta iibiyaha la bixin",
+    seller: "Iibiye: {name}",
+    method: "Habka lacag bixinta",
+    card: "Kaarka",
+    hub: "Xarunta is-weydaarsiga",
+    hubNote: "Lacagtaada waa la hayaa ilaa aad alaabta ka baarto xarunta.",
+    protection: "Ilaalinta iibsadaha:",
+    protectionBody: "haddii alaabtu aanay la jaan qaadin xayeysiiska, waad dacwoon kartaa.",
+    processing: "Heshiiskaaga waa la bilaabayaa…",
+    buy: "Hadda iibso · {price}",
+    demo: "Habka tijaabada: lacag dhab ah lama qaadayo.",
+    okLabel: "Heshiiska waa la bilaabay",
+    okTitle: "Lacagtaada waa la hayaa",
+    okBody: "Lacagta \"{title}\" waa la hayaa ilaa aad alaabta si toos ah u baarto.",
+    pinLabel: "Koodhka kormeerka",
+    pinNote: "U tus koodhkan wakiilka xarunta markaad alaabta qaadanayso.",
+    track: "Ka eeg qasnadda",
+    chat: "La sheekayso iibiyaha",
+    close: "Xir",
+  },
+  escrow: {
+    title: "Iibsi ammaan ah",
+    titleDone: "Lacagta waa la hayaa",
+    seller: "Iibiye: {name}",
+    howTitle: "Sida ilaalinta iibsaduhu u shaqeyso",
+    step1T: "Lacag haynta",
+    step1B: "Lacagtaada waxaa haya Agoza. Iibiyaha horay looguma bixiyo.",
+    step2T: "Kormeer shaqsiyeed",
+    step2B: "Alaabta ka baar xarun la xaqiijiyey ama marka rakaabka yimaado adigoo isticmaalaya koodhkaaga gaarka ah.",
+    step3T: "Oggolaansho",
+    step3B: "Lacagta waa la sii daayaa kaliya marka aad xaqiijiso in alaabtu tahay sida lagu sifeeyay.",
+    methodLabel: "Sidee ayaad rabtaa inaad ku hesho?",
+    meetup: "Ku kulan xarun",
+    meetupDesc: "Ku kulan bangi la xaqiijiyey ama goob lamaane ah.",
+    courier: "Gaarsiin rakaab",
+    courierDesc: "Albaabkaaga ayaa lagu keenayaa waqti kormeer leh.",
+    hubLabel: "Xarunta is-weydaarsiga",
+    payLabel: "Ku bixi",
+    bank: "Wareejin bangi",
+    card: "Kaarka",
+    instant: "Isla markiiba",
+    direct: "Toos",
+    global: "Caalami",
+    subtotal: "Qiimaha alaabta",
+    feeLabel: "Khidmadda ilaalinta iibsadaha",
+    feeValue: "Bilaash",
+    total: "Wadarta la haysto",
+    processing: "Waa la socodsiinayaa…",
+    deposit: "Bixi {price} oo si ammaan ah u hay",
+    doneTitle: "Lacagta waa la hayaa",
+    doneBody: "Lacagtaada waa la hayaa. {name} waa la ogeysiiyey inuu kula kulmo xarunta. Habka tijaabada: lacag dhab ah lama qaadayo.",
+    codeLabel: "Koodhka kormeerka gaarka ah",
+    noShare: "Ha la wadaagin ka hor kormeerka",
+    codeNote: "Koodhkan u sii iibiyaha kaliya kadib markaad alaabta gacanta ku haysay oo aad si toos ah u baartay.",
+    view: "Dhammaaday, eeg dalabka",
+    close: "Xir",
   },
   auth: {
     titleSignup: "Samee akoon",
