@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SAFE_HUBS } from '../data/mockData';
 import { ShieldCheck, X, Check, Lock, Building2, Truck, Key } from 'lucide-react';
@@ -21,6 +22,7 @@ export const EscrowCheckoutModal: React.FC = () => {
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
   const [inspectionCode, setInspectionCode] = useState<string | null>(null);
 
+  useDialog(isEscrowModalOpen && !!selectedCollectible, () => setIsEscrowModalOpen(false));
   if (!isEscrowModalOpen || !selectedCollectible) return null;
 
   const handleConfirmEscrow = () => {
@@ -53,7 +55,7 @@ export const EscrowCheckoutModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl shadow-2xl overflow-hidden my-auto transition-colors">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009]">

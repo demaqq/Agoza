@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Zap,
@@ -36,26 +37,12 @@ export const QuickBuyModal: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    if (isQuickBuyOpen) {
-      document.body.style.overflow = 'hidden';
-      setOrderConfirmed(null);
-      setIsProcessing(false);
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isQuickBuyOpen) return;
+    setOrderConfirmed(null);
+    setIsProcessing(false);
+  }, [isQuickBuyOpen]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isQuickBuyOpen) {
-        setIsQuickBuyOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [isQuickBuyOpen, setIsQuickBuyOpen]);
-
+  useDialog(isQuickBuyOpen && !!quickBuyItem, () => setIsQuickBuyOpen(false));
   if (!isQuickBuyOpen || !quickBuyItem) return null;
 
   const handleExecuteQuickBuy = () => {
@@ -101,7 +88,7 @@ export const QuickBuyModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-lg bg-[#fffdf7] dark:bg-[#1e130c] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-amber-200/80 dark:border-[#382214] overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}

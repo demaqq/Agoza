@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { LoyaltyPerk } from '../types';
 import {
   X,
@@ -85,6 +86,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
   const [isBlessingSent, setIsBlessingSent] = useState(false);
   const [redeemSuccess, setRedeemSuccess] = useState<string | null>(null);
 
+  useDialog(isOpen, onClose);
   if (!isOpen) return null;
 
   const handleSendBlessing = () => {
@@ -107,7 +109,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div

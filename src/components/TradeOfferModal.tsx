@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Tag, X, Check, ArrowRight } from 'lucide-react';
 import { CounterOfferSlider } from './CounterOfferSlider';
@@ -27,6 +28,7 @@ export const TradeOfferModal: React.FC = () => {
     }
   }, [selectedCollectible]);
 
+  useDialog(isOfferModalOpen && !!selectedCollectible, () => setIsOfferModalOpen(false));
   if (!isOfferModalOpen || !selectedCollectible) return null;
 
   const handleShortcut = (pct: number) => {
@@ -55,7 +57,7 @@ export const TradeOfferModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200">
       <div className="relative w-full max-w-lg bg-white dark:bg-[#1e130c] border border-amber-900/30 dark:border-[#422919] rounded-3xl shadow-2xl overflow-hidden my-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#382316] bg-slate-50 dark:bg-[#251810]">
           <div className="flex items-center gap-2">

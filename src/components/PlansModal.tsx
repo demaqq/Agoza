@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SUBSCRIPTION_PLANS } from '../data/plansData';
 import { PlanTier } from '../types';
@@ -32,6 +33,7 @@ export const PlansModal: React.FC = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [activatedPlanName, setActivatedPlanName] = useState('');
 
+  useDialog(isPlansModalOpen, () => setIsPlansModalOpen(false));
   if (!isPlansModalOpen) return null;
 
   const handleStartUpgrade = (planId: PlanTier) => {
@@ -64,7 +66,7 @@ export const PlansModal: React.FC = () => {
   const checkoutPlan = SUBSCRIPTION_PLANS.find((p) => p.id === selectedPlanForCheckout);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-5xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col transition-colors">
         {/* Modal Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009]">

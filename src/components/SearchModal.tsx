@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Search,
@@ -41,28 +42,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Focus input on open and sync state
+  // Reset the query and focus the field each time the modal opens.
   useEffect(() => {
-    if (isOpen) {
-      setQuery(filters.searchQuery || '');
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 50);
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    setQuery(filters.searchQuery || '');
+    const id = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [isOpen, filters.searchQuery, onClose]);
+  useDialog(isOpen, onClose);
 
   // Live matching items
   const matchingItems = useMemo(() => {
@@ -129,7 +118,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-start justify-center p-3 sm:p-6 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
       <div
         className="w-full max-w-2xl bg-[#fffdf7] dark:bg-[#1e130c] rounded-3xl shadow-2xl border border-amber-200/80 dark:border-[#382214] overflow-hidden flex flex-col max-h-[88vh] mt-8 sm:mt-14 animate-in slide-in-from-top-4 duration-200"
         onClick={(e) => e.stopPropagation()}

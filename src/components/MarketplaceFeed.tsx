@@ -238,7 +238,7 @@ export const MarketplaceFeed: React.FC = () => {
       {/* Main Items Feed Section */}
       <section id="marketplace-feed-section" className="scroll-mt-20">
         <PullToRefreshContainer onRefresh={handleRefresh}>
-          <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-16 sm:pb-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-16 sm:pb-20">
             {/* Clean Feed Controls Header */}
             <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-[#382214]">
               {/* Item Counter & Live Indicator */}
@@ -528,7 +528,7 @@ export const MarketplaceFeed: React.FC = () => {
                 </button>
               </div>
             )}
-          </main>
+          </div>
         </PullToRefreshContainer>
       </section>
 

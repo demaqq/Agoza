@@ -39,7 +39,7 @@ export const ActivityFeedDrawer: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-hidden bg-black/70 backdrop-blur-xs flex justify-end"
+      role="dialog" aria-modal="true" className="fixed inset-0 z-50 overflow-hidden bg-black/70 backdrop-blur-xs flex justify-end"
       onClick={() => setIsActivityFeedOpen(false)}
     >
       <div

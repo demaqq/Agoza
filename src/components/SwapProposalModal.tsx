@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ArrowLeftRight, X, Check } from 'lucide-react';
 
@@ -19,6 +20,7 @@ export const SwapProposalModal: React.FC = () => {
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  useDialog(isSwapModalOpen && !!selectedCollectible, () => setIsSwapModalOpen(false));
   if (!isSwapModalOpen || !selectedCollectible) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -46,7 +48,7 @@ export const SwapProposalModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-xl bg-[#1a1009] border border-[#473020] rounded-2xl shadow-2xl overflow-hidden my-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#473020] bg-[#1a1009]">
           <div className="flex items-center gap-2">
