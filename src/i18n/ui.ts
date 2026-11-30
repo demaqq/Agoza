@@ -303,6 +303,52 @@ export interface UiStrings {
     listFirst: string;
     ads: string;
   };
+  detail: {
+    share: string;
+    linkCopied: string;
+    inspectHint: string;
+    descTitle: string;
+    warrantyTitle: string;
+    openSwaps: string;
+    asking: string;
+    condition: string;
+    brand: string;
+    model: string;
+    inspection: string;
+    inspectionReady: string;
+    marketTitle: string;
+    similar: string;
+    marketBody: string;
+    lowest: string;
+    average: string;
+    stance: string;
+    below: string;
+    fair: string;
+    above: string;
+    compareTitle: string;
+    cheaper: string;
+    higher: string;
+    qualityNote: string;
+    conditionMatch: string;
+    compareBtn: string;
+    swapsClosed: string;
+    messageSeller: string;
+    ratingTitle: string;
+    noRatingYet: string;
+    reviewsCount: string;
+    viewReviews: string;
+    hideReviews: string;
+    buyerReviews: string;
+    writeReview: string;
+    cancel: string;
+    reviewDone: string;
+    yourRating: string;
+    reviewPlaceholder: string;
+    submitRating: string;
+    noReviews: string;
+    footer: string;
+    verifiedBuyer: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -642,6 +688,52 @@ const en: UiStrings = {
     noListed: "You haven't listed anything yet.",
     listFirst: "List your first item",
     ads: "ads",
+  },
+  detail: {
+    share: "Share",
+    linkCopied: "Link copied",
+    inspectHint: "Click the photo to view it full size",
+    descTitle: "Description and specifications",
+    warrantyTitle: "Warranty and documents",
+    openSwaps: "Seller is open to swaps and trade-ins",
+    asking: "Asking price",
+    condition: "Condition",
+    brand: "Brand",
+    model: "Model",
+    inspection: "In-person inspection",
+    inspectionReady: "Safe exchange hub available",
+    marketTitle: "Fair market price check",
+    similar: "{n} similar listings",
+    marketBody: "We compare similar listings on Agoza so you can judge whether the price is fair.",
+    lowest: "Lowest on Agoza",
+    average: "Market average",
+    stance: "This listing is",
+    below: "Below market",
+    fair: "Fair",
+    above: "Above market",
+    compareTitle: "Compare with similar listings",
+    cheaper: "{price} cheaper ({pct}%)",
+    higher: "{price} higher (+{pct}%)",
+    qualityNote: "Quality note:",
+    conditionMatch: "Condition match:",
+    compareBtn: "View this listing",
+    swapsClosed: "Swaps closed",
+    messageSeller: "Message seller",
+    ratingTitle: "Seller rating",
+    noRatingYet: "No reviews yet",
+    reviewsCount: "{n} reviews",
+    viewReviews: "View reviews",
+    hideReviews: "Hide reviews",
+    buyerReviews: "Buyer reviews ({n})",
+    writeReview: "+ Write a review",
+    cancel: "Cancel",
+    reviewDone: "Review submitted. Thank you!",
+    yourRating: "Your rating:",
+    reviewPlaceholder: "Share your experience with this seller: item condition, meetup, accuracy…",
+    submitRating: "Submit review",
+    noReviews: "No reviews yet. Be the first to trade and review.",
+    footer: "Your payment is held by Agoza until you inspect the item in person at a safe exchange hub.",
+    verifiedBuyer: "Verified purchase",
   },
   auth: {
     titleSignup: "Create your account",
@@ -990,6 +1082,52 @@ const am: DeepPartial<UiStrings> = {
     listFirst: "የመጀመሪያ ዕቃዎን ይለጥፉ",
     ads: "ማስታወቂያዎች",
   },
+  detail: {
+    share: "አጋራ",
+    linkCopied: "ሊንኩ ተቀድቷል",
+    inspectHint: "ፎቶውን በሙሉ መጠን ለማየት ይጫኑት",
+    descTitle: "መግለጫና ዝርዝር መረጃ",
+    warrantyTitle: "ዋስትናና ሰነዶች",
+    openSwaps: "ሻጩ ለልውውጥ ክፍት ነው",
+    asking: "የመጀመሪያ ዋጋ",
+    condition: "ሁኔታ",
+    brand: "ብራንድ",
+    model: "ሞዴል",
+    inspection: "በአካል ምርመራ",
+    inspectionReady: "ደህንነቱ የተጠበቀ የልውውጥ ማዕከል አለ",
+    marketTitle: "የገበያ ዋጋ ፍተሻ",
+    similar: "{n} ተመሳሳይ ማስታወቂያዎች",
+    marketBody: "ዋጋው ተገቢ መሆኑን እንዲገመግሙ በአጎዛ ላይ ተመሳሳይ ማስታወቂያዎችን እናወዳድራለን።",
+    lowest: "በአጎዛ ዝቅተኛ",
+    average: "የገበያ አማካይ",
+    stance: "ይህ ማስታወቂያ",
+    below: "ከገበያ በታች",
+    fair: "ተገቢ",
+    above: "ከገበያ በላይ",
+    compareTitle: "ከተመሳሳይ ማስታወቂያዎች ጋር ያወዳድሩ",
+    cheaper: "{price} ርካሽ ({pct}%)",
+    higher: "{price} ከፍ ያለ (+{pct}%)",
+    qualityNote: "የጥራት ማስታወሻ፦",
+    conditionMatch: "የሁኔታ ተመሳሳይነት፦",
+    compareBtn: "ይህን ማስታወቂያ ይመልከቱ",
+    swapsClosed: "ልውውጥ ዝግ ነው",
+    messageSeller: "ለሻጩ መልዕክት ይላኩ",
+    ratingTitle: "የሻጭ ደረጃ",
+    noRatingYet: "እስካሁን ግምገማ የለም",
+    reviewsCount: "{n} ግምገማዎች",
+    viewReviews: "ግምገማዎችን ይመልከቱ",
+    hideReviews: "ግምገማዎችን ደብቅ",
+    buyerReviews: "የገዢዎች ግምገማ ({n})",
+    writeReview: "+ ግምገማ ይጻፉ",
+    cancel: "ሰርዝ",
+    reviewDone: "ግምገማ ተልኳል። እናመሰግናለን!",
+    yourRating: "ደረጃዎ፦",
+    reviewPlaceholder: "ከዚህ ሻጭ ጋር ያለዎትን ተሞክሮ ያካፍሉ፦ የዕቃው ሁኔታ፣ ግንኙነት፣ ትክክለኛነት…",
+    submitRating: "ግምገማ ላክ",
+    noReviews: "እስካሁን ግምገማ የለም። መጀመሪያ ይገበያዩና ይገምግሙ።",
+    footer: "ዕቃውን በአካል በደህንነቱ በተጠበቀ የልውውጥ ማዕከል እስኪመረምሩ ድረስ ክፍያዎ በአጎዛ ይያዛል።",
+    verifiedBuyer: "የተረጋገጠ ግዢ",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -1336,6 +1474,52 @@ const ti: DeepPartial<UiStrings> = {
     noListed: "ክሳብ ሕጂ ዝለጠፍካዮ የለን።",
     listFirst: "ናይ መጀመርታ ኣቕሓኻ ለጥፍ",
     ads: "መወዓውዒታት",
+  },
+  detail: {
+    share: "ኣካፍል",
+    linkCopied: "ሊንክ ተቐዲሑ",
+    inspectHint: "ፎቶ ብምሉእ ዓቐኑ ንምርኣይ ጠውቕ",
+    descTitle: "መግለጺን ዝርዝርን",
+    warrantyTitle: "ውሕስነትን ሰነዳትን",
+    openSwaps: "ሸያጢ ንምልውዋጥ ክፉት እዩ",
+    asking: "ናይ መጀመርታ ዋጋ",
+    condition: "ኩነታት",
+    brand: "ብራንድ",
+    model: "ሞዴል",
+    inspection: "ብኣካል ምርምራ",
+    inspectionReady: "ውሑስ ማእከል ምልውዋጥ ኣሎ",
+    marketTitle: "ምርምራ ዋጋ ዕዳጋ",
+    similar: "{n} ተመሳሳሊ መወዓውዒታት",
+    marketBody: "ዋጋ ፍትሓዊ ምዃኑ ክትግምግም ኣብ ኣጎዛ ተመሳሳሊ መወዓውዒታት የወዳድር።",
+    lowest: "ዝተሓተ ኣብ ኣጎዛ",
+    average: "ማእከላይ ዋጋ ዕዳጋ",
+    stance: "እዚ መወዓውዒ",
+    below: "ትሕቲ ዕዳጋ",
+    fair: "ፍትሓዊ",
+    above: "ልዕሊ ዕዳጋ",
+    compareTitle: "ምስ ተመሳሳሊ መወዓውዒታት ኣወዳድር",
+    cheaper: "{price} ዝሓሸ ዋጋ ({pct}%)",
+    higher: "{price} ልዑል (+{pct}%)",
+    qualityNote: "ሓሳብ ብዛዕባ ጽሬት፦",
+    conditionMatch: "ምስምስ ኩነታት፦",
+    compareBtn: "እዚ መወዓውዒ ርአ",
+    swapsClosed: "ምልውዋጥ ዕጽው እዩ",
+    messageSeller: "ንሸያጢ መልእኽቲ ስደድ",
+    ratingTitle: "ደረጃ ሸያጢ",
+    noRatingYet: "ክሳብ ሕጂ ግምገማ የለን",
+    reviewsCount: "{n} ግምገማታት",
+    viewReviews: "ግምገማታት ርአ",
+    hideReviews: "ግምገማታት ሕባእ",
+    buyerReviews: "ግምገማ ዓደግቲ ({n})",
+    writeReview: "+ ግምገማ ጽሓፍ",
+    cancel: "ሰርዝ",
+    reviewDone: "ግምገማ ተሰዲዱ። የቐንየልና!",
+    yourRating: "ደረጃኻ፦",
+    reviewPlaceholder: "ምስዚ ሸያጢ ዘለካ ተመክሮ ኣካፍል፦ ኩነታት ኣቕሓ፣ ርክብ፣ ትኽክለኛነት…",
+    submitRating: "ግምገማ ስደድ",
+    noReviews: "ክሳብ ሕጂ ግምገማ የለን። ቀዳማይ ዓዲግካ ገምግም።",
+    footer: "ነቲ ኣቕሓ ብኣካል ኣብ ውሑስ ማእከል ምልውዋጥ ክሳብ እትመርምሮ ክፍሊትካ ብኣጎዛ ይሕዝ።",
+    verifiedBuyer: "ዝተረጋገጸ ዕዳጋ",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -1684,6 +1868,52 @@ const om: DeepPartial<UiStrings> = {
     listFirst: "Meeshaa jalqabaa kee maxxansi",
     ads: "beeksisota",
   },
+  detail: {
+    share: "Qoodi",
+    linkCopied: "Liinkiin garagalfameera",
+    inspectHint: "Suuraa guutuu ilaaluuf tuqi",
+    descTitle: "Ibsa fi bal'ina",
+    warrantyTitle: "Wabii fi waraqaa",
+    openSwaps: "Gurgurtaan jijjiirraaf banaadha",
+    asking: "Gatii gaafatame",
+    condition: "Haala",
+    brand: "Maqaa dhaabbataa",
+    model: "Moodeela",
+    inspection: "Ilaalcha qaamaa",
+    inspectionReady: "Wiirtuun jijjiirraa nageenya qabu jira",
+    marketTitle: "Sakatta'a gatii gabaa",
+    similar: "Beeksisota walfakkaatan {n}",
+    marketBody: "Gatiin sirrii ta'uu isaa akka madaaltuuf Agoza irratti beeksisota walfakkaatan wal-bira qabna.",
+    lowest: "Gatii gadi aanaa Agoza irratti",
+    average: "Giddugaleessa gabaa",
+    stance: "Beeksisni kun",
+    below: "Gabaa gadi",
+    fair: "Sirrii",
+    above: "Gabaa ol",
+    compareTitle: "Beeksisota walfakkaatan waliin wal-bira qabi",
+    cheaper: "{price} qaalii hin taane ({pct}%)",
+    higher: "{price} ol (+{pct}%)",
+    qualityNote: "Yaada qulqullina:",
+    conditionMatch: "Walsimuu haalaa:",
+    compareBtn: "Beeksisa kana ilaali",
+    swapsClosed: "Jijjiirraan cufaadha",
+    messageSeller: "Gurgurtaaf ergaa ergi",
+    ratingTitle: "Sadarkaa gurgurtaa",
+    noRatingYet: "Ammaaf yaadni hin jiru",
+    reviewsCount: "Yaadota {n}",
+    viewReviews: "Yaadota ilaali",
+    hideReviews: "Yaadota dhoksi",
+    buyerReviews: "Yaada bitattootaa ({n})",
+    writeReview: "+ Yaada barreessi",
+    cancel: "Haqi",
+    reviewDone: "Yaadni ergameera. Galatoomi!",
+    yourRating: "Sadarkaa kee:",
+    reviewPlaceholder: "Muuxannoo gurgurtaa kana waliin qabdu qoodi: haala meeshaa, wal arguu, sirrummaa…",
+    submitRating: "Yaada ergi",
+    noReviews: "Ammaaf yaadni hin jiru. Isa jalqabaa ta'i.",
+    footer: "Kaffaltiin kee hanga wiirtuu jijjiirraa nageenya qabuutti meeshaa qaamaan ilaaltutti Agoza biraa qabama.",
+    verifiedBuyer: "Bittaa mirkanaa'e",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -2030,6 +2260,52 @@ const so: DeepPartial<UiStrings> = {
     noListed: "Weli waxba ma aadan dhigin.",
     listFirst: "Dhig alaabtaada ugu horreysa",
     ads: "xayeysiisyo",
+  },
+  detail: {
+    share: "La wadaag",
+    linkCopied: "Xiriirka waa la koobiyeeyey",
+    inspectHint: "Guji sawirka si aad u aragto qaabkiisa buuxa",
+    descTitle: "Sharaxaad iyo faahfaahin",
+    warrantyTitle: "Damaanad iyo dukumentiyo",
+    openSwaps: "Iibiyuhu wuu u furan yahay isdhaafsi",
+    asking: "Qiimaha la weydiiyay",
+    condition: "Xaalad",
+    brand: "Nooca",
+    model: "Model",
+    inspection: "Kormeer shaqsiyeed",
+    inspectionReady: "Xarun is-weydaarsi oo ammaan ah ayaa jirta",
+    marketTitle: "Hubinta qiimaha suuqa",
+    similar: "{n} xayeysiis oo la mid ah",
+    marketBody: "Waxaan isbarbardhignaa xayeysiisyo la mid ah Agoza si aad u ogaato in qiimuhu yahay mid cadaalad ah.",
+    lowest: "Ugu hooseeya Agoza",
+    average: "Celceliska suuqa",
+    stance: "Xayeysiiskan waa",
+    below: "Ka hooseeya suuqa",
+    fair: "Cadaalad",
+    above: "Ka sarreeya suuqa",
+    compareTitle: "La barbardhig xayeysiisyada la mid ah",
+    cheaper: "{price} ka rakhiis ah ({pct}%)",
+    higher: "{price} ka sarreeya (+{pct}%)",
+    qualityNote: "Xusuus tayo:",
+    conditionMatch: "Is-waafajinta xaaladda:",
+    compareBtn: "Eeg xayeysiiskan",
+    swapsClosed: "Isdhaafsi waa xiran yahay",
+    messageSeller: "U dir fariin iibiyaha",
+    ratingTitle: "Qiimeynta iibiyaha",
+    noRatingYet: "Weli faallo ma jirto",
+    reviewsCount: "{n} faallo",
+    viewReviews: "Eeg faallooyinka",
+    hideReviews: "Qari faallooyinka",
+    buyerReviews: "Faallooyinka iibsadayaasha ({n})",
+    writeReview: "+ Qor faallo",
+    cancel: "Jooji",
+    reviewDone: "Faallada waa la diray. Mahadsanid!",
+    yourRating: "Qiimeyntaada:",
+    reviewPlaceholder: "La wadaag khibradaada iibiyahan: xaalada alaabta, kulanka, sax ahaanta…",
+    submitRating: "Dir faallada",
+    noReviews: "Weli faallo ma jirto. Noqo kii ugu horreeya.",
+    footer: "Lacagtaada waxaa haya Agoza ilaa aad alaabta si toos ah uga baarto xarun is-weydaarsi oo ammaan ah.",
+    verifiedBuyer: "Iibsi la xaqiijiyey",
   },
   auth: {
     titleSignup: "Samee akoon",
