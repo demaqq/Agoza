@@ -26,8 +26,8 @@ export const AdminDashboardView: React.FC = () => {
   if (!isAdmin) {
     return (
       <div className="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        <div className="w-16 h-16 rounded-full bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center mx-auto mb-4">
-          <ShieldAlert className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+        <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-amber-950/50 flex items-center justify-center mx-auto mb-4">
+          <ShieldAlert className="w-8 h-8 text-emerald-700 dark:text-amber-400" />
         </div>
         <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
           Access Restricted
@@ -103,7 +103,7 @@ export const AdminDashboardView: React.FC = () => {
 
       {/* Admin Title & Stat Banners */}
       <div className="mb-8">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 mb-1">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-amber-400 mb-1">
           <ShieldAlert className="w-4 h-4" />
           <span>Agoza National Marketplace Administration & Moderation</span>
         </div>
@@ -133,7 +133,7 @@ export const AdminDashboardView: React.FC = () => {
           <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
             Safety Violations / Flagged
           </span>
-          <span className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400">
+          <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-amber-400">
             {flaggedCount}
           </span>
           <span className="text-[11px] text-slate-500 block mt-1">
@@ -283,7 +283,7 @@ export const AdminDashboardView: React.FC = () => {
                     ) : (
                       <button
                         onClick={() => handleFlagDrugOrHarm(item.id, item.title)}
-                        className="py-1.5 px-3 bg-amber-100 dark:bg-amber-950/60 hover:bg-amber-200 text-amber-800 dark:text-amber-300 text-xs font-semibold rounded-lg border border-amber-300 dark:border-amber-800 transition-colors cursor-pointer flex items-center gap-1"
+                        className="py-1.5 px-3 bg-slate-100 dark:bg-amber-950/60 hover:bg-slate-200 text-slate-800 dark:text-amber-300 text-xs font-semibold rounded-lg border border-slate-200 dark:border-amber-800 transition-colors cursor-pointer flex items-center gap-1"
                       >
                         <AlertTriangle className="w-3.5 h-3.5" />
                         <span>Flag Violation</span>

@@ -20,10 +20,14 @@ import {
   Briefcase,
   X,
   Layers,
+  ArrowLeftRight,
+  ShieldCheck,
+  SlidersHorizontal,
 } from 'lucide-react';
 import { CATEGORIES_WITH_SUBCATEGORIES } from '../data/categoriesData';
 import { ETHIOPIAN_CITIES } from '../data/citiesData';
 import { CustomDropdown } from './CustomDropdown';
+import { CATEGORY_ART } from './CategoryArt';
 
 const cityOptionsBase = [
   ...ETHIOPIAN_CITIES.filter((c) => c.id !== 'all').map((c) => ({
@@ -47,6 +51,124 @@ const CATEGORY_ICON_MAP: Record<string, React.ElementType> = {
   Wheat,
   BookOpen,
   Briefcase,
+};
+
+/** Price range popover: min/max inputs plus one-tap presets. */
+const PriceFilter: React.FC = () => {
+  const { filters, setFilters, formatPrice, t } = useMarketplace();
+  const [open, setOpen] = React.useState(false);
+  const [min, setMin] = React.useState('');
+  const [max, setMax] = React.useState('');
+  const ref = React.useRef<HTMLDivElement>(null);
+  const active = filters.minPrice > 0 || filters.maxPrice > 0;
+
+  React.useEffect(() => {
+    if (open) {
+      setMin(filters.minPrice > 0 ? String(filters.minPrice) : '');
+      setMax(filters.maxPrice > 0 ? String(filters.maxPrice) : '');
+    }
+  }, [open]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('mousedown', onDown);
+    window.addEventListener('keydown', onKey);
+    return () => { window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey); };
+  }, [open]);
+
+  const apply = (lo: number, hi: number) => {
+    const a = Math.max(0, lo || 0);
+    const b = Math.max(0, hi || 0);
+    setFilters((prev) => ({ ...prev, minPrice: b > 0 && a > b ? b : a, maxPrice: b > 0 && a > b ? a : b }));
+    setOpen(false);
+  };
+
+  const label = active
+    ? filters.minPrice > 0 && filters.maxPrice > 0
+      ? `${formatPrice(filters.minPrice)} – ${formatPrice(filters.maxPrice)}`
+      : filters.minPrice > 0
+      ? `${formatPrice(filters.minPrice)}+`
+      : fmt(t.fbar.upTo, { price: formatPrice(filters.maxPrice) })
+    : t.fbar.price;
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        className={`h-9 px-3 text-xs rounded-full font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+          active
+            ? 'bg-slate-900 text-white border-slate-900 dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373]'
+            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400 dark:bg-[#1a1009] dark:text-[#c4b19f] dark:border-[#382214]'
+        }`}
+      >
+        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+
+      {open && (
+        <div role="dialog" aria-label={t.fbar.price} className="absolute left-0 top-full mt-2 z-40 w-72 rounded-2xl border border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810] shadow-xl p-4 space-y-3">
+          <div className="grid grid-cols-2 gap-2">
+            <label className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f]">
+              {t.fbar.min}
+              <input
+                id="price-min"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={min}
+                onChange={(e) => setMin(e.target.value)}
+                placeholder="0"
+                className="mt-1 w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] text-sm text-slate-900 dark:text-white tabular-nums focus:outline-none focus:border-[#1b5e20]"
+              />
+            </label>
+            <label className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f]">
+              {t.fbar.max}
+              <input
+                id="price-max"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                value={max}
+                onChange={(e) => setMax(e.target.value)}
+                placeholder="∞"
+                className="mt-1 w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] text-sm text-slate-900 dark:text-white tabular-nums focus:outline-none focus:border-[#1b5e20]"
+              />
+            </label>
+          </div>
+
+          <div>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f]">{t.fbar.presets}</span>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {[15000, 35000, 75000, 150000, 500000].map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  onClick={() => apply(0, v)}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-slate-200 dark:border-[#473020] text-slate-700 dark:text-[#e4d4c4] hover:bg-slate-100 dark:hover:bg-[#382214] cursor-pointer tabular-nums"
+                >
+                  {fmt(t.fbar.upTo, { price: formatPrice(v) })}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <button type="button" onClick={() => apply(0, 0)} className="text-xs font-semibold text-slate-500 hover:text-slate-900 dark:text-[#a8907f] dark:hover:text-white cursor-pointer">
+              {t.fbar.clear}
+            </button>
+            <button type="button" onClick={() => apply(Number(min), Number(max))} className="h-9 px-4 rounded-full bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:text-[#1e130c] text-white text-xs font-bold cursor-pointer">
+              {t.fbar.apply}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 };
 
 export const FilterBar: React.FC = () => {
@@ -103,6 +225,7 @@ export const FilterBar: React.FC = () => {
 
   const hasActiveFilters =
     filters.maxPrice > 0 ||
+    filters.minPrice > 0 ||
     filters.category !== 'all' ||
     filters.subcategory !== 'all' ||
     filters.condition !== 'all' ||
@@ -114,86 +237,114 @@ export const FilterBar: React.FC = () => {
   return (
     <div className="bg-white dark:bg-[#1a1009] border-b border-slate-200 dark:border-[#2d1c12] py-2.5 sm:py-3 sticky top-18 z-30 shadow-xs transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
-        {/* TOP LEVEL: Primary Categories + Filter Controls */}
-        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 sm:gap-3">
-          {/* Main Category Pills Track */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 xl:pb-0 scrollbar-none scroll-smooth min-w-0 [mask-image:linear-gradient(to_right,black_92%,transparent)]">
-            {/* All Categories Suite Trigger */}
-            <button
-              onClick={() => setIsMobileCategoriesOpen(true)}
-              className="px-3 py-2 text-xs font-bold rounded-2xl whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center gap-1.5 border bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 shadow-2xs"
-              title={t.filters.browseAll}
-            >
-              <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-              <span>{t.filters.browseAll}</span>
-            </button>
+        {/* Row 1: categories — compact chips, one line, scrolls on small screens */}
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsMobileCategoriesOpen(true)}
+            className="shrink-0 h-9 px-3 text-xs font-semibold rounded-full flex items-center gap-1.5 border border-slate-200 dark:border-[#473020] text-slate-700 dark:text-[#e4d4c4] bg-white dark:bg-[#1a1009] hover:bg-slate-50 dark:hover:bg-[#251810] cursor-pointer"
+            title={t.filters.browseAll}
+          >
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">{t.filters.browseAll}</span>
+          </button>
 
+          <div
+            role="tablist"
+            aria-label={t.filters.browseAll}
+            className="flex items-center gap-1.5 overflow-x-auto scrollbar-none scroll-smooth min-w-0 flex-1 [mask-image:linear-gradient(to_right,black_94%,transparent)]"
+          >
             {CATEGORIES_WITH_SUBCATEGORIES.map((cat) => {
               const isActive = filters.category === cat.id;
-              const Icon = CATEGORY_ICON_MAP[cat.iconName] || Sparkles;
+              const art = CATEGORY_ART[cat.id];
+              const Icon = art.Icon;
               const count = categoryCounts[cat.id] || 0;
-
               return (
                 <button
                   key={cat.id}
+                  role="tab"
+                  aria-selected={isActive}
                   onClick={() => handleCategoryClick(cat.id)}
-                  aria-pressed={isActive}
-                  className={`group relative px-3.5 py-2 text-xs font-semibold rounded-2xl whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center gap-2 border ${
+                  className={`shrink-0 h-9 pl-1.5 pr-3 rounded-full flex items-center gap-2 text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors border ${
                     isActive
-                      ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#c5a059] dark:text-[#1e130c] dark:border-[#c5a059] shadow-sm ring-2 ring-[#1b5e20]/20 dark:ring-[#c5a059]/30 font-bold scale-[1.02]'
-                      : 'bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-900 dark:bg-[#251810] dark:text-[#a8907f] dark:hover:text-[#fbf5ef] dark:hover:bg-[#2d1c12] border-slate-200/90 dark:border-[#382214]'
+                      ? 'bg-slate-900 text-white border-slate-900 dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373]'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400 dark:bg-[#1a1009] dark:text-[#e4d4c4] dark:border-[#382214] dark:hover:border-[#5a3a24]'
                   }`}
                 >
-                  <Icon
-                    className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110 ${
-                      isActive
-                        ? 'text-white dark:text-[#1e130c]'
-                        : 'text-amber-600 dark:text-amber-400'
-                    }`}
-                  />
+                  <span
+                    className="flex h-6 w-6 items-center justify-center rounded-full"
+                    style={{ background: `linear-gradient(135deg, ${art.from}, ${art.to})` }}
+                  >
+                    <Icon className="h-3.5 w-3.5" style={{ color: art.accent }} strokeWidth={1.8} aria-hidden="true" />
+                  </span>
                   <span>{categoryName(cat.id)}</span>
-                  {count > 0 && (
-                    <span
-                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded-full font-bold transition-colors ${
-                        isActive
-                          ? 'bg-white/25 text-white dark:bg-black/20 dark:text-[#1e130c]'
-                          : 'bg-slate-200/80 text-slate-600 dark:bg-[#382214] dark:text-slate-400'
-                      }`}
-                    >
-                      {count}
-                    </span>
-                  )}
+                  {count > 0 && <span className={`tabular-nums text-[11px] ${isActive ? 'opacity-70' : 'text-slate-400 dark:text-[#a8907f]'}`}>{count}</span>}
                 </button>
               );
             })}
           </div>
+        </div>
 
-          {/* Secondary Controls: City, Condition, Sort, Swaps, Reset */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {/* Ethiopian City Dropdown */}
-            <div className="min-w-[150px]">
-              <CustomDropdown
-                value={filters.city || 'all'}
-                onChange={(val) => setFilters((prev) => ({ ...prev, city: val }))}
-                options={cityFilterOptions}
-                icon={MapPin}
-                size="sm"
-                searchable={true}
-              />
-            </div>
+        {/* Row 2: filters toolbar */}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="w-[150px]">
+            <CustomDropdown
+              value={filters.city || 'all'}
+              onChange={(val) => setFilters((prev) => ({ ...prev, city: val }))}
+              options={cityFilterOptions}
+              icon={MapPin}
+              size="sm"
+              searchable={true}
+            />
+          </div>
+          <div className="w-[150px]">
+            <CustomDropdown
+              value={filters.condition}
+              onChange={(val) => setFilters((prev) => ({ ...prev, condition: val }))}
+              options={conditionFilterOptions}
+              size="sm"
+            />
+          </div>
 
-            {/* Condition Dropdown */}
-            <div className="min-w-[150px]">
-              <CustomDropdown
-                value={filters.condition}
-                onChange={(val) => setFilters((prev) => ({ ...prev, condition: val }))}
-                options={conditionFilterOptions}
-                size="sm"
-              />
-            </div>
+          <PriceFilter />
 
-            {/* Sort Dropdown */}
-            <div className="min-w-[150px]">
+          <button
+            onClick={() => setFilters((prev) => ({ ...prev, openToTradeOnly: !prev.openToTradeOnly }))}
+            aria-pressed={filters.openToTradeOnly}
+            className={`h-9 px-3 text-xs rounded-full font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+              filters.openToTradeOnly
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400 dark:bg-[#1a1009] dark:text-[#c4b19f] dark:border-[#382214]'
+            }`}
+          >
+            <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.openToSwaps}</span>
+          </button>
+
+          <button
+            onClick={() => setFilters((prev) => ({ ...prev, verifiedSellersOnly: !prev.verifiedSellersOnly }))}
+            aria-pressed={filters.verifiedSellersOnly}
+            className={`h-9 px-3 text-xs rounded-full font-semibold border transition-colors cursor-pointer flex items-center gap-1.5 ${
+              filters.verifiedSellersOnly
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400 dark:bg-[#1a1009] dark:text-[#c4b19f] dark:border-[#382214]'
+            }`}
+          >
+            <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{t.fbar.verified}</span>
+          </button>
+
+          {hasActiveFilters && (
+            <button
+              onClick={resetFilters}
+              className="h-9 px-3 text-xs rounded-full font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{t.filters.reset}</span>
+            </button>
+          )}
+
+          <div className="ml-auto flex items-center gap-2">
+            <div className="w-[170px]">
               <CustomDropdown
                 value={filters.sortBy}
                 onChange={(val) => setFilters((prev) => ({ ...prev, sortBy: val as any }))}
@@ -202,37 +353,6 @@ export const FilterBar: React.FC = () => {
                 size="sm"
               />
             </div>
-
-            {/* Swaps Only Toggle */}
-            <button
-              onClick={() =>
-                setFilters((prev) => ({
-                  ...prev,
-                  openToTradeOnly: !prev.openToTradeOnly,
-                }))
-              }
-              aria-pressed={filters.openToTradeOnly}
-              className={`px-3 py-1.5 text-xs rounded-xl font-semibold border transition-all cursor-pointer flex items-center gap-1.5 ${
-                filters.openToTradeOnly
-                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700 shadow-xs'
-                  : 'bg-slate-50 text-slate-600 dark:bg-[#251810] dark:text-[#a8907f] border-slate-200 dark:border-[#382214] hover:border-slate-300'
-              }`}
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>{t.openToSwaps || 'Swaps'}</span>
-            </button>
-
-            {/* Reset Button */}
-            {hasActiveFilters && (
-              <button
-                onClick={resetFilters}
-                className="p-1.5 text-xs text-rose-600 hover:text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 rounded-xl border border-rose-200 dark:border-rose-900/60 transition-colors cursor-pointer flex items-center gap-1 font-semibold"
-                title={t.resetFilters}
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">{t.filters.reset}</span>
-              </button>
-            )}
           </div>
         </div>
 
@@ -255,7 +375,7 @@ export const FilterBar: React.FC = () => {
               {filters.subcategory && filters.subcategory !== 'all' && (
                 <button
                   onClick={() => handleSubcategoryClick('all')}
-                  className="text-[11px] text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-[11px] text-emerald-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
                 >
                   <span>{fmt(t.filters.showAll, { name: categoryName(activeCategoryDef.id) })}</span>
                   <X className="w-3 h-3" />

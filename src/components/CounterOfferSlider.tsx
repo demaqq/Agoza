@@ -1,4 +1,6 @@
 import React from 'react';
+import { useMarketplace } from '../context/MarketplaceContext';
+import { fmt } from '../i18n/translations';
 import { Tag } from 'lucide-react';
 import { CoffeeBeansIcon } from './EthiopianIcons';
 
@@ -15,6 +17,8 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
   onChange,
   formatPrice,
 }) => {
+  const { t } = useMarketplace();
+  const m = t.misc;
   const minOffer = Math.max(100, Math.round(originalPriceETB * 0.6));
   const maxOffer = Math.round(originalPriceETB * 1.15);
 
@@ -23,19 +27,16 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
   const isDiscount = discountAmount > 0;
 
   // Ethiopian cultural negotiation likelihood calculation
-  let likelihoodText = 'Fair Market Bargain (ሚዛናዊ ድርድር)';
-  let likelihoodAmharic = 'ተቀባይነት ያለው ቅናሽ';
-  let likelihoodColor = 'text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40';
+  let likelihoodText = m.likelyFair;
+  let likelihoodColor = 'text-emerald-700 dark:text-amber-400 border-slate-200 dark:border-amber-700 bg-slate-50 dark:bg-amber-950/40';
   let gaugeWidth = 70;
 
   if (percentageOfOriginal >= 92) {
-    likelihoodText = 'High Acceptance (ፈጣን ስምምነት)';
-    likelihoodAmharic = 'በጣም ከፍተኛ የመስማማት ዕድል';
+    likelihoodText = m.likelyHigh;
     likelihoodColor = 'text-emerald-700 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/40';
     gaugeWidth = 95;
   } else if (percentageOfOriginal < 78) {
-    likelihoodText = 'Aggressive Bargain (ከበድ ያለ ድርድር)';
-    likelihoodAmharic = 'ሻጩ የመቃወም ዕድሉ ከፍተኛ ነው';
+    likelihoodText = m.likelyLow;
     likelihoodColor = 'text-rose-700 dark:text-rose-300 border-rose-400 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/40';
     gaugeWidth = 35;
   }
@@ -46,16 +47,16 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-[#1a110a] border border-amber-200 dark:border-[#422919] space-y-4">
+    <div className="p-4 rounded-2xl bg-slate-50/50 dark:bg-[#1a110a] border border-slate-200 dark:border-[#422919] space-y-4">
       {/* Header Info */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#f7ede2]">
-          <Tag className="w-4 h-4 text-amber-700 dark:text-[#d4a373]" />
-          <span>Interactive Bargain Slider (የዋጋ ድርድር)</span>
+          <Tag className="w-4 h-4 text-emerald-700 dark:text-[#d4a373]" />
+          <span>{m.sliderTitle}</span>
         </div>
-        <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-amber-800 dark:text-[#d4a373]">
+        <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-slate-800 dark:text-[#d4a373]">
           <CoffeeBeansIcon className="w-3.5 h-3.5" />
-          <span>{percentageOfOriginal}% of Ask</span>
+          <span>{fmt(m.ofAsk, { pct: percentageOfOriginal })}</span>
         </div>
       </div>
 
@@ -63,7 +64,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
       <div className="flex items-baseline justify-between p-3 rounded-xl bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#4d3221]">
         <div>
           <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-[#a8907f] block">
-            Your Counter Offer:
+            {m.yourOffer}
           </span>
           <span className="font-mono text-xl sm:text-2xl font-black text-[#1b5e20] dark:text-[#d4a373]">
             {formatPrice(currentOfferETB)}
@@ -71,7 +72,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
         </div>
         <div className="text-right">
           <span className="text-[10px] text-slate-400 dark:text-[#a8907f] block">
-            {isDiscount ? 'Customer Savings' : 'Above Listing'}
+            {isDiscount ? m.savings : m.aboveAsk}
           </span>
           <span
             className={`font-mono text-xs font-bold ${
@@ -95,9 +96,9 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           className="w-full h-2.5 bg-slate-200 dark:bg-[#342318] rounded-lg appearance-none cursor-pointer accent-[#1b5e20] dark:accent-[#d4a373]"
         />
         <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-[#9e8471]">
-          <span>Min: {formatPrice(minOffer)}</span>
-          <span>Asking: {formatPrice(originalPriceETB)}</span>
-          <span>Max: {formatPrice(maxOffer)}</span>
+          <span>{fmt(m.min, { price: formatPrice(minOffer) })}</span>
+          <span>{fmt(m.askingPrice, { price: formatPrice(originalPriceETB) })}</span>
+          <span>{fmt(m.max, { price: formatPrice(maxOffer) })}</span>
         </div>
       </div>
 
@@ -107,7 +108,6 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           <div className="w-2 h-2 rounded-full bg-current animate-pulse shrink-0" />
           <div>
             <div className="font-bold leading-tight">{likelihoodText}</div>
-            <div className="text-[10px] opacity-80">{likelihoodAmharic}</div>
           </div>
         </div>
         <div className="w-24 bg-black/15 rounded-full h-2 overflow-hidden shrink-0">
@@ -132,7 +132,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
               className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border transition-all cursor-pointer min-h-[36px] ${
                 isSelected
                   ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373] shadow-xs'
-                  : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-amber-400'
+                  : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-emerald-600'
               }`}
             >
               -{pct}%
@@ -145,10 +145,10 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border transition-all cursor-pointer min-h-[36px] ml-auto ${
             currentOfferETB === originalPriceETB
               ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373] shadow-xs'
-              : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-amber-400'
+              : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-emerald-600'
           }`}
         >
-          100% Ask
+          {m.fullAsk}
         </button>
       </div>
     </div>

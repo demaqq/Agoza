@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ArrowLeftRight, X, Check } from 'lucide-react';
@@ -79,11 +80,7 @@ export const SwapProposalModal: React.FC = () => {
               {/* Target Collectible */}
               <div className="flex items-center justify-between p-3 bg-[#251810] border border-[#382214] rounded-xl text-xs">
                 <div className="flex items-center gap-3">
-                  <img
-                    src={selectedCollectible.imageUrl}
-                    alt={selectedCollectible.title}
-                    className="w-12 h-12 rounded-lg object-cover"
-                  />
+                  <div className="w-12 h-12 rounded-lg overflow-hidden"><ProductImage src={selectedCollectible.imageUrl} alt={selectedCollectible.title} category={selectedCollectible.category} width={48} compact /></div>
                   <div>
                     <span className="text-[10px] text-[#a8907f] uppercase block">{w.receive}</span>
                     <span className="font-semibold text-[#f1f2f6] line-clamp-1">{selectedCollectible.title}</span>

@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { CategoryArt } from './CategoryArt';
+import { sizedImage } from '../utils/image';
+import type { CollectibleCategory } from '../types';
 import { X, ZoomIn, ZoomOut, RotateCcw, Eye, ShieldCheck } from 'lucide-react';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
@@ -10,6 +13,7 @@ interface ImageWatermarkProps {
   allowZoom?: boolean;
   sellerName?: string;
   itemTitle?: string;
+  category?: CollectibleCategory;
   size?: 'sm' | 'md' | 'lg';
   showOverlayPattern?: boolean;
   watermarkLabel?: string;
@@ -17,6 +21,7 @@ interface ImageWatermarkProps {
 }
 
 export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
+  category,
   src,
   alt,
   className = '',
@@ -64,25 +69,22 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
         {/* Actual Image - Clean without center overlay stacking */}
         {!imageError ? (
           <img
-            src={src}
+            src={sizedImage(src, 900)}
             alt={alt}
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
             onError={() => setImageError(true)}
             className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-300"
           />
         ) : (
-          <div className="w-full h-full bg-slate-200 dark:bg-[#251810] flex flex-col items-center justify-center p-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-[#1b5e20]/15 dark:bg-[#c5a059]/15 flex items-center justify-center text-[#1b5e20] dark:text-[#c5a059] font-cinzel font-bold text-sm mb-1">
-              AG
-            </div>
-            <span className="text-[11px] text-slate-500 font-medium">Agoza</span>
-          </div>
+          <CategoryArt category={category} title={alt} />
         )}
 
         {/* Official "Agoza Marketplace" Image Footer Stamp (Only at the bottom of the image) */}
         <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-4 pb-2 px-3 flex items-center justify-between text-white pointer-events-none select-none z-10">
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full overflow-hidden shrink-0 border border-amber-400 bg-amber-50">
+            <div className="w-4 h-4 sm:w-5 sm:h-5 rounded-full overflow-hidden shrink-0 border border-amber-400 bg-slate-50">
               <img
                 src={agozaLogoImg}
                 alt="Agoza"
@@ -197,7 +199,7 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
               {/* Modal Image Footer Stamp */}
               <div className="absolute bottom-0 inset-x-0 py-2.5 px-4 bg-gradient-to-t from-black/95 via-black/80 to-transparent flex items-center justify-between text-white text-xs select-none pointer-events-none">
                 <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 rounded-full overflow-hidden border border-amber-400 bg-amber-50">
+                  <div className="w-4 h-4 rounded-full overflow-hidden border border-amber-400 bg-slate-50">
                     <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
                   </div>
                   <span className="font-cinzel font-bold text-amber-300">Agoza Marketplace</span>

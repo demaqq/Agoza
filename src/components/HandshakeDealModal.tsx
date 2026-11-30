@@ -66,9 +66,9 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
         <div className="h-1.5 w-full bg-gradient-to-r from-emerald-600 via-amber-400 to-rose-600" />
 
         {/* Header Bar */}
-        <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-slate-100 dark:border-[#382316] bg-amber-50/60 dark:bg-[#251810]">
+        <div className="px-6 pt-5 pb-3 flex items-center justify-between border-b border-slate-100 dark:border-[#382316] bg-slate-50/60 dark:bg-[#251810]">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-amber-700 dark:text-[#d4a373]">
+            <div className="w-8 h-8 rounded-xl bg-amber-500/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-emerald-700 dark:text-[#d4a373]">
               <Award className="w-5 h-5" />
             </div>
             <div>
@@ -92,12 +92,12 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
         {/* Handshake Visual Ceremony */}
         <div className="p-6 text-center space-y-5 bg-white dark:bg-[#1e130c]">
           {/* Animated Handshake Vector with Coffee Sparks */}
-          <div className="relative mx-auto w-24 h-24 rounded-full bg-amber-100 dark:bg-[#2d1b11] border-2 border-amber-400 dark:border-[#d4a373] flex items-center justify-center shadow-inner">
+          <div className="relative mx-auto w-24 h-24 rounded-full bg-slate-100 dark:bg-[#2d1b11] border-2 border-amber-400 dark:border-[#d4a373] flex items-center justify-center shadow-inner">
             {/* Handshake SVG */}
             <svg
               viewBox="0 0 48 48"
               fill="none"
-              className="w-14 h-14 text-amber-800 dark:text-[#d4a373] animate-pulse"
+              className="w-14 h-14 text-slate-800 dark:text-[#d4a373] animate-pulse"
               xmlns="http://www.w3.org/2000/svg"
             >
               <path
@@ -151,7 +151,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
               <img
                 src={deal.collectibleImage}
                 alt={deal.collectibleTitle}
-                className="w-14 h-14 rounded-xl object-cover border border-amber-300 dark:border-[#52331f]"
+                className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-[#52331f]"
               />
               <div className="min-w-0 flex-1">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
@@ -171,7 +171,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
               <div>
                 <span className="text-slate-400 dark:text-[#9e8471] block">Inspection Safe Hub:</span>
                 <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] flex items-center gap-1">
-                  <MapPin className="w-3 h-3 text-amber-600 dark:text-[#d4a373]" />
+                  <MapPin className="w-3 h-3 text-emerald-700 dark:text-[#d4a373]" />
                   <span>{deal.safeHub}</span>
                 </span>
               </div>
@@ -181,7 +181,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyDealCode}
-                  className="font-mono text-[10px] text-amber-700 dark:text-[#d4a373] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="font-mono text-[10px] text-emerald-700 dark:text-[#d4a373] hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <span>{deal.contractHash}</span>
                   <Copy className="w-3 h-3" />
@@ -192,7 +192,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
           </div>
 
           {/* Customer Protection Notice */}
-          <div className="flex items-center gap-2 p-3 rounded-xl bg-amber-50 dark:bg-[#1a110a] border border-amber-200 dark:border-[#382316] text-[11px] text-slate-600 dark:text-[#c5a059] text-left">
+          <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#1a110a] border border-slate-200 dark:border-[#382316] text-[11px] text-slate-600 dark:text-[#c5a059] text-left">
             <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
               <strong>Customer Security Notice:</strong> Both parties are protected under Agoza's verified physical handoff protocol. Payment stays in escrow until physical inspection.

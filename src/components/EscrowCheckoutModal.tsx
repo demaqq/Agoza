@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SAFE_HUBS } from '../data/mockData';
@@ -92,11 +93,7 @@ export const EscrowCheckoutModal: React.FC = () => {
               {/* Item Summary */}
               <div className="flex items-center gap-4 p-3 bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382214] rounded-xl">
                 <div className="relative w-16 h-16 rounded-lg overflow-hidden shrink-0 border border-amber-400/40">
-                  <img
-                    src={selectedCollectible.imageUrl}
-                    alt={selectedCollectible.title}
-                    className="w-full h-full object-cover"
-                  />
+                  <div className="w-full h-full overflow-hidden"><ProductImage src={selectedCollectible.imageUrl} alt={selectedCollectible.title} category={selectedCollectible.category} width={64} compact /></div>
                   <div className="absolute bottom-0 inset-x-0 bg-black/90 text-[8px] font-cinzel text-amber-300 text-center font-bold">
                     Agoza
                   </div>
@@ -148,7 +145,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     onClick={() => setHandoffMethod('safe-hub-meetup')}
                     className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       handoffMethod === 'safe-hub-meetup'
-                        ? 'bg-amber-50/60 dark:bg-[#382214] border-[#1b5e20] dark:border-[#c5a059] text-slate-900 dark:text-white shadow-xs'
+                        ? 'bg-slate-50/60 dark:bg-[#382214] border-[#1b5e20] dark:border-[#c5a059] text-slate-900 dark:text-white shadow-xs'
                         : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#473020] text-slate-600 dark:text-[#a8907f]'
                     }`}
                   >
@@ -164,7 +161,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     onClick={() => setHandoffMethod('secure-escrow-courier')}
                     className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                       handoffMethod === 'secure-escrow-courier'
-                        ? 'bg-amber-50/60 dark:bg-[#382214] border-[#1b5e20] dark:border-[#c5a059] text-slate-900 dark:text-white shadow-xs'
+                        ? 'bg-slate-50/60 dark:bg-[#382214] border-[#1b5e20] dark:border-[#c5a059] text-slate-900 dark:text-white shadow-xs'
                         : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#473020] text-slate-600 dark:text-[#a8907f]'
                     }`}
                   >
@@ -281,7 +278,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                   <span className="flex items-center gap-1.5 text-[#1b5e20] dark:text-[#c5a059] font-bold">
                     <Key className="w-3.5 h-3.5" /> {e.codeLabel}
                   </span>
-                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400 font-bold">{e.noShare}</span>
+                  <span className="font-mono text-[10px] text-emerald-700 dark:text-amber-400 font-bold">{e.noShare}</span>
                 </div>
                 <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-600 dark:text-emerald-400 tracking-wider">
                   {inspectionCode}

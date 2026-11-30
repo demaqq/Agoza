@@ -153,7 +153,7 @@ export const Header: React.FC = () => {
   return (
     <>
       {/* Sticky Top Navigation Bar following Strict Top Bar Contract */}
-      <header className="sticky top-0 z-40 bg-[#fffdf7]/95 dark:bg-[#1e130c]/95 backdrop-blur-md border-b border-amber-200/60 dark:border-[#382214] transition-colors">
+      <header className="sticky top-0 z-40 bg-white/95 dark:bg-[#1e130c]/95 backdrop-blur-md border-b border-slate-200/60 dark:border-[#382214] transition-colors">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
           
           {/* Zone 1: Brand Wordmark & Official Logo */}
@@ -171,7 +171,7 @@ export const Header: React.FC = () => {
           </div>
 
           {/* Zone 2: Primary Navigation Links (Nike-style category nav) */}
-          <nav className="hidden xl:flex items-center gap-5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#d5c3b1] whitespace-nowrap shrink-0">
+          <nav className="hidden 2xl:flex items-center gap-5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-[#d5c3b1] whitespace-nowrap shrink-0">
             <button
               onClick={() => {
                 setActiveView('marketplace');
@@ -256,19 +256,19 @@ export const Header: React.FC = () => {
                   setCityMenuOpen(!cityMenuOpen);
                   setSettingsMenuOpen(false);
                 }}
-                className="flex items-center gap-1.5 bg-amber-100/70 hover:bg-amber-100 dark:bg-[#251810] dark:hover:bg-[#342115] border border-amber-300/80 dark:border-[#473020] px-2.5 py-1.5 rounded-xl text-xs font-bold text-amber-950 dark:text-[#f3ddc9] cursor-pointer transition-colors min-h-[38px]"
+                className="flex items-center gap-1.5 bg-slate-100/70 hover:bg-slate-100 dark:bg-[#251810] dark:hover:bg-[#342115] border border-slate-200/80 dark:border-[#473020] px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-900 dark:text-[#f3ddc9] cursor-pointer transition-colors min-h-[38px]"
                 title={t.header.selectCity}
                 aria-haspopup="listbox"
                 aria-expanded={cityMenuOpen}
               >
-                <MapPin className="w-3.5 h-3.5 text-amber-700 dark:text-[#d4a373] shrink-0" />
+                <MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-[#d4a373] shrink-0" />
                 <span className="truncate max-w-[90px] md:max-w-[120px]">{!filters.city || filters.city === 'all' ? t.filters.allCities : filters.city}</span>
-                <ChevronDown className="w-3 h-3 text-amber-700 dark:text-[#d4a373] opacity-80" />
+                <ChevronDown className="w-3 h-3 text-emerald-700 dark:text-[#d4a373] opacity-80" />
               </button>
 
               {cityMenuOpen && (
-                <div className="absolute right-0 mt-2 w-56 max-h-72 overflow-y-auto bg-white dark:bg-[#251810] border border-amber-200 dark:border-[#473020] rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
-                  <div className="px-3.5 py-1.5 text-[10px] text-amber-900 dark:text-[#d4a373] uppercase tracking-wider font-bold border-b border-amber-100 dark:border-[#382214] flex items-center justify-between">
+                <div className="absolute right-0 mt-2 w-56 max-h-72 overflow-y-auto bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                  <div className="px-3.5 py-1.5 text-[10px] text-slate-800 dark:text-[#d4a373] uppercase tracking-wider font-bold border-b border-slate-100 dark:border-[#382214] flex items-center justify-between">
                     <span>{t.header.ethiopianCities}</span>
                     <span className="font-serif">ኢትዮጵያ</span>
                   </div>
@@ -278,8 +278,8 @@ export const Header: React.FC = () => {
                       onClick={() => handleCitySelect(c.id === 'all' ? 'All Ethiopia' : c.id)}
                       className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between cursor-pointer transition-colors ${
                         (filters.city || 'all') === c.id
-                          ? 'bg-amber-100/80 dark:bg-[#382214] text-amber-950 dark:text-[#f8edd6] font-bold'
-                          : 'text-slate-700 dark:text-[#c4b5a5] hover:bg-amber-50 dark:hover:bg-[#2d1c12] hover:text-slate-900 dark:hover:text-white'
+                          ? 'bg-slate-100/80 dark:bg-[#382214] text-slate-900 dark:text-[#f8edd6] font-bold'
+                          : 'text-slate-700 dark:text-[#c4b5a5] hover:bg-slate-50 dark:hover:bg-[#2d1c12] hover:text-slate-900 dark:hover:text-white'
                       }`}
                     >
                       <span className="font-medium">{c.id === 'all' ? t.filters.allCities : c.name}</span>
@@ -293,20 +293,20 @@ export const Header: React.FC = () => {
             {/* 2. Nike Pill Search Trigger */}
             <button
               onClick={() => setIsSearchModalOpen(true)}
-              className="hidden sm:flex items-center gap-2 bg-amber-100/70 dark:bg-[#251810] hover:bg-amber-200/60 dark:hover:bg-[#2d1c12] px-3.5 py-2 rounded-full text-xs text-slate-700 dark:text-[#d5c3b1] cursor-pointer transition-colors min-w-[120px] 2xl:min-w-[180px]"
+              className="hidden sm:flex items-center gap-2 bg-slate-100/70 dark:bg-[#251810] hover:bg-slate-200/60 dark:hover:bg-[#2d1c12] px-3.5 py-2 rounded-full text-xs text-slate-700 dark:text-[#d5c3b1] cursor-pointer transition-colors min-w-[120px] 2xl:min-w-[180px]"
               title={`${t.header.search} (⌘K)`}
               aria-label={t.header.search}
             >
               <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
               <span className="truncate max-w-[80px] 2xl:max-w-[140px] text-slate-500 dark:text-[#a8907f] font-medium">{t.header.search}</span>
-              <kbd className="hidden 2xl:inline text-[9px] bg-white dark:bg-black/40 px-1.5 py-0.5 rounded border border-amber-300 dark:border-[#473020] font-mono ml-auto">⌘K</kbd>
+              <kbd className="hidden 2xl:inline text-[9px] bg-white dark:bg-black/40 px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#473020] font-mono ml-auto">⌘K</kbd>
             </button>
 
             {/* 3. Notifications & Chat Quick Buttons */}
             <div className="flex items-center gap-1">
               <button
                 onClick={() => setIsAlertsOpen(true)}
-                className="relative p-2 text-slate-700 dark:text-[#d5c3b1] hover:bg-amber-100/60 dark:hover:bg-[#2d1c12] rounded-xl transition-colors cursor-pointer min-w-[38px] min-h-[38px] flex items-center justify-center"
+                className="relative p-2 text-slate-700 dark:text-[#d5c3b1] hover:bg-slate-100/60 dark:hover:bg-[#2d1c12] rounded-xl transition-colors cursor-pointer min-w-[38px] min-h-[38px] flex items-center justify-center"
                 title={t.header.alerts}
                 aria-label={t.header.alerts}
               >
@@ -320,7 +320,7 @@ export const Header: React.FC = () => {
 
               <button
                 onClick={() => setIsChatOpen(true)}
-                className="relative p-2 text-slate-700 dark:text-[#d5c3b1] hover:bg-amber-100/60 dark:hover:bg-[#2d1c12] rounded-xl transition-colors cursor-pointer hidden md:flex min-w-[38px] min-h-[38px] items-center justify-center"
+                className="relative p-2 text-slate-700 dark:text-[#d5c3b1] hover:bg-slate-100/60 dark:hover:bg-[#2d1c12] rounded-xl transition-colors cursor-pointer hidden md:flex min-w-[38px] min-h-[38px] items-center justify-center"
                 title={t.header.chat}
                 aria-label={t.header.chat}
               >
@@ -341,7 +341,7 @@ export const Header: React.FC = () => {
                   setCityMenuOpen(false);
                   setSettingsMenuOpen(false);
                 }}
-                className="flex items-center gap-1 px-2 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-[#d5c3b1] hover:bg-amber-100/60 dark:hover:bg-[#2d1c12] transition-colors cursor-pointer min-w-[38px] min-h-[38px] justify-center"
+                className="flex items-center gap-1 px-2 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-[#d5c3b1] hover:bg-slate-100/60 dark:hover:bg-[#2d1c12] transition-colors cursor-pointer min-w-[38px] min-h-[38px] justify-center"
                 title={t.header.language}
                 aria-label={t.header.language}
                 aria-haspopup="listbox"
@@ -351,7 +351,7 @@ export const Header: React.FC = () => {
                 <span className="hidden md:inline">{LANGUAGES.find((l) => l.code === language)?.label}</span>
               </button>
               {langMenuOpen && (
-                <div role="listbox" aria-label={t.header.language} className="absolute right-0 mt-2 w-44 bg-white dark:bg-[#251810] border border-amber-200 dark:border-[#473020] rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
+                <div role="listbox" aria-label={t.header.language} className="absolute right-0 mt-2 w-44 bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl shadow-xl py-1.5 z-50 animate-in fade-in slide-in-from-top-1">
                   {LANGUAGES.map((lang) => (
                     <button
                       key={lang.code}
@@ -364,8 +364,8 @@ export const Header: React.FC = () => {
                       }}
                       className={`w-full px-3.5 py-2 text-left text-sm flex items-center justify-between cursor-pointer transition-colors ${
                         language === lang.code
-                          ? 'bg-amber-100/80 dark:bg-[#382214] text-amber-950 dark:text-[#f8edd6] font-bold'
-                          : 'text-slate-700 dark:text-[#c4b5a5] hover:bg-amber-50 dark:hover:bg-[#2d1c12]'
+                          ? 'bg-slate-100/80 dark:bg-[#382214] text-slate-900 dark:text-[#f8edd6] font-bold'
+                          : 'text-slate-700 dark:text-[#c4b5a5] hover:bg-slate-50 dark:hover:bg-[#2d1c12]'
                       }`}
                     >
                       <span>{lang.native}</span>
@@ -387,7 +387,7 @@ export const Header: React.FC = () => {
                 className={`p-2 rounded-xl border transition-colors cursor-pointer min-w-[38px] min-h-[38px] flex items-center justify-center ${
                   settingsMenuOpen
                     ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] border-transparent'
-                    : 'bg-amber-100/60 dark:bg-[#251810] text-slate-700 dark:text-[#d5c3b1] border-amber-200/80 dark:border-[#473020] hover:bg-amber-200/60 dark:hover:bg-[#342115]'
+                    : 'bg-slate-100/60 dark:bg-[#251810] text-slate-700 dark:text-[#d5c3b1] border-slate-200/80 dark:border-[#473020] hover:bg-slate-200/60 dark:hover:bg-[#342115]'
                 }`}
                 title={t.header.settings}
                 aria-label={t.header.settings}
@@ -397,8 +397,8 @@ export const Header: React.FC = () => {
               </button>
 
               {settingsMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#251810] border border-amber-200 dark:border-[#473020] rounded-2xl shadow-xl p-3 z-50 space-y-3 animate-in fade-in slide-in-from-top-1 text-xs">
-                  <div className="text-[10px] uppercase font-bold tracking-wider text-amber-900 dark:text-[#d4a373] pb-1 border-b border-amber-100 dark:border-[#382214] flex items-center justify-between">
+                <div className="absolute right-0 mt-2 w-64 bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl shadow-xl p-3 z-50 space-y-3 animate-in fade-in slide-in-from-top-1 text-xs">
+                  <div className="text-[10px] uppercase font-bold tracking-wider text-slate-800 dark:text-[#d4a373] pb-1 border-b border-slate-100 dark:border-[#382214] flex items-center justify-between">
                     <span>{t.header.preferences}</span>
                   </div>
 
@@ -407,7 +407,7 @@ export const Header: React.FC = () => {
                     <span className="font-semibold text-slate-800 dark:text-[#f8edd6]">{t.header.theme}</span>
                     <button
                       onClick={toggleTheme}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-[#1a1009] border border-amber-200 dark:border-[#422919] text-slate-800 dark:text-[#f3ddc9] font-medium cursor-pointer"
+                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-[#1a1009] border border-slate-200 dark:border-[#422919] text-slate-800 dark:text-[#f3ddc9] font-medium cursor-pointer"
                     >
                       {theme === 'dark' ? (
                         <>
@@ -416,7 +416,7 @@ export const Header: React.FC = () => {
                         </>
                       ) : (
                         <>
-                          <Sun className="w-3.5 h-3.5 text-amber-600" />
+                          <Sun className="w-3.5 h-3.5 text-emerald-700" />
                           <span>{t.header.light}</span>
                         </>
                       )}
@@ -426,7 +426,7 @@ export const Header: React.FC = () => {
                   {/* Currency Toggle Row */}
                   <div className="flex items-center justify-between py-1">
                     <span className="font-semibold text-slate-800 dark:text-[#f8edd6]">{t.header.currency}</span>
-                    <div className="flex items-center bg-amber-50 dark:bg-[#1a1009] border border-amber-200 dark:border-[#422919] rounded-xl p-0.5 font-mono">
+                    <div className="flex items-center bg-slate-50 dark:bg-[#1a1009] border border-slate-200 dark:border-[#422919] rounded-xl p-0.5 font-mono">
                       <button
                         onClick={() => setCurrency('ETB')}
                         className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
@@ -464,7 +464,7 @@ export const Header: React.FC = () => {
                           className={`py-1 px-1.5 rounded-lg border text-center transition-colors cursor-pointer ${
                             language === lang.code
                               ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] border-transparent font-bold'
-                              : 'bg-amber-50/80 dark:bg-[#1a1009] text-slate-700 dark:text-[#a8907f] border-amber-200 dark:border-[#382214]'
+                              : 'bg-slate-50/80 dark:bg-[#1a1009] text-slate-700 dark:text-[#a8907f] border-slate-200 dark:border-[#382214]'
                           }`}
                         >
                           {lang.native}
@@ -475,13 +475,13 @@ export const Header: React.FC = () => {
 
                   {/* Quick System Tools */}
                   {isAdmin && (
-                  <div className="pt-2 border-t border-amber-100 dark:border-[#382214] space-y-1.5">
+                  <div className="pt-2 border-t border-slate-100 dark:border-[#382214] space-y-1.5">
                     <button
                       onClick={() => {
                         setShowSeoModal(true);
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full py-2 px-3 rounded-xl bg-amber-50 dark:bg-[#1a1009] hover:bg-amber-100 dark:hover:bg-[#2e1d13] text-slate-800 dark:text-[#f3ddc9] font-medium flex items-center justify-between cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-[#1a1009] hover:bg-slate-100 dark:hover:bg-[#2e1d13] text-slate-800 dark:text-[#f3ddc9] font-medium flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
                         <Search className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
@@ -495,10 +495,10 @@ export const Header: React.FC = () => {
                         setActiveView('admin-dashboard');
                         setSettingsMenuOpen(false);
                       }}
-                      className="w-full py-2 px-3 rounded-xl bg-amber-50 dark:bg-[#1a1009] hover:bg-amber-100 dark:hover:bg-[#2e1d13] text-slate-800 dark:text-[#f3ddc9] font-medium flex items-center justify-between cursor-pointer"
+                      className="w-full py-2 px-3 rounded-xl bg-slate-50 dark:bg-[#1a1009] hover:bg-slate-100 dark:hover:bg-[#2e1d13] text-slate-800 dark:text-[#f3ddc9] font-medium flex items-center justify-between cursor-pointer"
                     >
                       <div className="flex items-center gap-2">
-                        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                        <ShieldAlert className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-400" />
                         <span>{t.header.adminModeration}</span>
                       </div>
                       <ChevronDown className="w-3 h-3 text-slate-400 -rotate-90" />
@@ -521,14 +521,14 @@ export const Header: React.FC = () => {
               }}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold transition-all cursor-pointer min-h-[38px] ${
                 currentUser
-                  ? 'bg-amber-100/60 dark:bg-[#251810] border-amber-200 dark:border-[#473020] text-slate-800 dark:text-[#f3ddc9]'
-                  : 'bg-white dark:bg-[#251810] border-amber-300 dark:border-[#473020] text-[#1b5e20] dark:text-[#d4a373]'
+                  ? 'bg-slate-100/60 dark:bg-[#251810] border-slate-200 dark:border-[#473020] text-slate-800 dark:text-[#f3ddc9]'
+                  : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#473020] text-[#1b5e20] dark:text-[#d4a373]'
               }`}
               title={currentUser ? currentUser.name : t.header.signIn}
               aria-label={currentUser ? `${t.nav.myAccount}: ${currentUser.name}` : t.header.signIn}
             >
               <User className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
-              <span className="hidden md:inline xl:hidden 2xl:inline max-w-[90px] truncate">
+              <span className="hidden md:inline max-w-[90px] truncate">
                 {currentUser ? currentUser.name.split(' ')[0] : t.header.signIn}
               </span>
               {currentUser && (
@@ -548,7 +548,7 @@ export const Header: React.FC = () => {
             {/* Mobile Hamburger Drawer Trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 text-slate-800 dark:text-[#f8edd6] hover:bg-amber-100/80 dark:hover:bg-[#2d1c12] rounded-xl cursor-pointer min-w-[38px] min-h-[38px] flex items-center justify-center border border-amber-200/80 dark:border-[#473020]"
+              className="2xl:hidden p-2 text-slate-800 dark:text-[#f8edd6] hover:bg-slate-100/80 dark:hover:bg-[#2d1c12] rounded-xl cursor-pointer min-w-[38px] min-h-[38px] flex items-center justify-center border border-slate-200/80 dark:border-[#473020]"
               aria-label={t.header.menu}
               aria-expanded={mobileMenuOpen}
             >
@@ -559,7 +559,7 @@ export const Header: React.FC = () => {
 
         {/* Mobile Navigation Drawer Sheet */}
         {mobileMenuOpen && (
-          <div className="xl:hidden border-t border-amber-200/80 dark:border-[#382214] bg-[#fffdf7] dark:bg-[#1e130c] px-4 py-5 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2">
+          <div className="2xl:hidden border-t border-slate-200/80 dark:border-[#382214] bg-white dark:bg-[#1e130c] px-4 py-5 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2">
             {/* Primary Mobile Nav Links */}
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -570,7 +570,7 @@ export const Header: React.FC = () => {
                 className={`p-3 rounded-xl border text-xs font-bold text-left cursor-pointer transition-colors ${
                   activeView === 'marketplace'
                     ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] border-transparent'
-                    : 'bg-amber-50 dark:bg-[#251810] text-slate-800 dark:text-[#f3ddc9] border-amber-200 dark:border-[#473020]'
+                    : 'bg-slate-50 dark:bg-[#251810] text-slate-800 dark:text-[#f3ddc9] border-slate-200 dark:border-[#473020]'
                 }`}
               >
                 {t.nav.marketplaceFeed}
@@ -584,7 +584,7 @@ export const Header: React.FC = () => {
                 className={`p-3 rounded-xl border text-xs font-bold text-left cursor-pointer transition-colors ${
                   activeView === 'user-dashboard'
                     ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] border-transparent'
-                    : 'bg-amber-50 dark:bg-[#251810] text-slate-800 dark:text-[#f3ddc9] border-amber-200 dark:border-[#473020]'
+                    : 'bg-slate-50 dark:bg-[#251810] text-slate-800 dark:text-[#f3ddc9] border-slate-200 dark:border-[#473020]'
                 }`}
               >
                 {t.nav.myAccount}
@@ -592,14 +592,14 @@ export const Header: React.FC = () => {
             </div>
 
             {/* Mobile Location Selector */}
-            <div className="pt-2 border-t border-amber-200/60 dark:border-[#382214]">
-              <label className="text-[11px] font-bold text-amber-900 dark:text-[#d4a373] block mb-1.5 uppercase tracking-wider">
+            <div className="pt-2 border-t border-slate-200/60 dark:border-[#382214]">
+              <label className="text-[11px] font-bold text-slate-800 dark:text-[#d4a373] block mb-1.5 uppercase tracking-wider">
                 {t.header.selectCity}
               </label>
               <select
                 value={!filters.city || filters.city === 'all' ? 'All Ethiopia' : filters.city}
                 onChange={(e) => handleCitySelect(e.target.value)}
-                className="w-full p-2.5 rounded-xl bg-amber-50 dark:bg-[#251810] border border-amber-300 dark:border-[#473020] text-slate-900 dark:text-[#f3ddc9] text-xs font-semibold focus:outline-none cursor-pointer"
+                className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-slate-900 dark:text-[#f3ddc9] text-xs font-semibold focus:outline-none cursor-pointer"
               >
                 {ETHIOPIAN_CITIES.map((c) => (
                   <option key={c.id} value={c.id === 'all' ? 'All Ethiopia' : c.id}>
@@ -610,8 +610,8 @@ export const Header: React.FC = () => {
             </div>
 
             {/* Mobile language picker */}
-            <div className="pt-2 border-t border-amber-200/60 dark:border-[#382214]">
-              <span className="text-[11px] font-bold text-amber-900 dark:text-[#d4a373] block mb-1.5 uppercase tracking-wider">
+            <div className="pt-2 border-t border-slate-200/60 dark:border-[#382214]">
+              <span className="text-[11px] font-bold text-slate-800 dark:text-[#d4a373] block mb-1.5 uppercase tracking-wider">
                 {t.header.language}
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -624,7 +624,7 @@ export const Header: React.FC = () => {
                     className={`py-2 px-1.5 rounded-xl border text-xs text-center cursor-pointer transition-colors min-h-[40px] ${
                       language === lang.code
                         ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] border-transparent font-bold'
-                        : 'bg-amber-50 dark:bg-[#251810] text-slate-700 dark:text-[#c4b5a5] border-amber-200 dark:border-[#473020]'
+                        : 'bg-slate-50 dark:bg-[#251810] text-slate-700 dark:text-[#c4b5a5] border-slate-200 dark:border-[#473020]'
                     }`}
                   >
                     {lang.native}
@@ -659,7 +659,7 @@ export const Header: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-amber-100 dark:border-[#382214] bg-amber-50/80 dark:bg-[#1a1009]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#382214] bg-slate-50/80 dark:bg-[#1a1009]">
               <div className="flex items-center gap-2.5">
                 <Search className="w-5 h-5 text-[#1b5e20] dark:text-[#d4a373]" />
                 <div>
@@ -684,7 +684,7 @@ export const Header: React.FC = () => {
             {/* Modal Content */}
             <div className="overflow-y-auto flex-1 p-6 space-y-6">
               {/* Context Indicator */}
-              <div className="flex items-center justify-between p-3 rounded-2xl bg-amber-50 dark:bg-[#1a1009] border border-amber-200 dark:border-[#382214] text-xs">
+              <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-[#1a1009] border border-slate-200 dark:border-[#382214] text-xs">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span className="font-semibold text-slate-800 dark:text-[#f3ddc9]">
@@ -697,7 +697,7 @@ export const Header: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleCopyLink}
-                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#251810] text-[11px] font-mono font-bold text-slate-700 dark:text-[#d4a373] border border-amber-200 dark:border-[#473020] flex items-center gap-1 cursor-pointer hover:bg-slate-50"
+                  className="px-2.5 py-1 rounded-lg bg-white dark:bg-[#251810] text-[11px] font-mono font-bold text-slate-700 dark:text-[#d4a373] border border-slate-200 dark:border-[#473020] flex items-center gap-1 cursor-pointer hover:bg-slate-50"
                 >
                   {copiedLink ? (
                     <>
@@ -718,7 +718,7 @@ export const Header: React.FC = () => {
                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                   Google Search Engine Result Snippet:
                 </span>
-                <div className="p-4 rounded-2xl bg-white dark:bg-[#1a1009] border border-amber-200 dark:border-[#382214] space-y-1 shadow-sm font-sans">
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#382214] space-y-1 shadow-sm font-sans">
                   <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
                     {metaSnapshot.canonicalUrl}
                   </div>
@@ -736,7 +736,7 @@ export const Header: React.FC = () => {
                 <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                   Social Sharing Card Preview (OpenGraph / Twitter / Telegram):
                 </span>
-                <div className="rounded-2xl overflow-hidden border border-amber-200 dark:border-[#382214] bg-white dark:bg-[#1a1009] shadow-md">
+                <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-[#382214] bg-white dark:bg-[#1a1009] shadow-md">
                   <div className="relative aspect-[16/9] w-full bg-black overflow-hidden flex items-center justify-center">
                     <img
                       src={metaSnapshot.ogImage}
@@ -776,7 +776,7 @@ export const Header: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-6 py-4 border-t border-amber-100 dark:border-[#382214] bg-amber-50/80 dark:bg-[#1a1009] flex items-center justify-between">
+            <div className="px-6 py-4 border-t border-slate-100 dark:border-[#382214] bg-slate-50/80 dark:bg-[#1a1009] flex items-center justify-between">
               <span className="text-xs text-slate-500 dark:text-[#a8907f]">
                 SEO automatically updates as items are opened and closed.
               </span>

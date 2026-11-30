@@ -69,7 +69,7 @@ export const PlansView: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-10">
       {/* Hero Header */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700/60 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 dark:bg-amber-950/60 border border-slate-200 dark:border-amber-700/60 text-slate-800 dark:text-amber-300 text-xs font-mono font-bold">
           <Sparkles className="w-3.5 h-3.5 text-amber-500" />
           <span>{u.pageBadge}</span>
         </div>
@@ -93,8 +93,8 @@ export const PlansView: React.FC = () => {
 
       {/* Checkout Drawer/Card if Active */}
       {selectedPlanForCheckout && checkoutPlan && (
-        <div className="max-w-2xl mx-auto p-6 rounded-3xl bg-amber-50 dark:bg-[#2d1c12] border-2 border-amber-400 shadow-2xl space-y-5 animate-in fade-in">
-          <div className="flex items-center justify-between border-b border-amber-200 dark:border-[#473020] pb-4">
+        <div className="max-w-2xl mx-auto p-6 rounded-3xl bg-slate-50 dark:bg-[#2d1c12] border-2 border-amber-400 shadow-2xl space-y-5 animate-in fade-in">
+          <div className="flex items-center justify-between border-b border-slate-200 dark:border-[#473020] pb-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-bold">
                 <Crown className="w-6 h-6" />
@@ -182,7 +182,7 @@ export const PlansView: React.FC = () => {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-bold text-xs">Awash Birr</span>
-                  <Building className="w-3.5 h-3.5 text-amber-600" />
+                  <Building className="w-3.5 h-3.5 text-emerald-700" />
                 </div>
                 <span className="text-[10px] text-slate-500 block">{u.awashApp}</span>
               </button>
@@ -269,7 +269,7 @@ export const PlansView: React.FC = () => {
                   </span>
 
                   {plan.popular && (
-                    <span className="flex items-center gap-1 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/70 border border-amber-300 dark:border-amber-700/60 px-2 py-0.5 rounded-full">
+                    <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-700 dark:text-amber-400 bg-slate-100 dark:bg-amber-950/70 border border-slate-200 dark:border-amber-700/60 px-2 py-0.5 rounded-full">
                       <Flame className="w-3 h-3 text-amber-500 fill-amber-500" />
                       <span>{u.recommended}</span>
                     </span>
@@ -323,7 +323,7 @@ export const PlansView: React.FC = () => {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">{u.labelBoost}</span>
-                    <strong className="text-amber-600 dark:text-amber-400">
+                    <strong className="text-emerald-700 dark:text-amber-400">
                       {pt.visibilityBoost}
                     </strong>
                   </div>
@@ -429,7 +429,7 @@ export const PlansView: React.FC = () => {
         </div>
 
         <div className="space-y-3 flex flex-col justify-between">
-          <div className="p-4 rounded-2xl bg-amber-50 dark:bg-[#382214] border border-amber-300 dark:border-[#473020] space-y-2 text-xs">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#382214] border border-slate-200 dark:border-[#473020] space-y-2 text-xs">
             <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
               <span>{u.guaranteeTitle}</span>

@@ -163,7 +163,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
         {/* Top Header: Gesture cue + dismiss button */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-[#382316] bg-slate-50 dark:bg-[#251810]">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-lg bg-amber-500/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-amber-700 dark:text-[#d4a373]">
+            <div className="w-7 h-7 rounded-lg bg-amber-500/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-emerald-700 dark:text-[#d4a373]">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
@@ -215,7 +215,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
 
           {/* Ethiopian Authenticity Hologram Seal Watermark */}
           <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md border border-amber-400/50 rounded-xl px-3 py-1.5 flex items-center gap-2 pointer-events-none shadow-lg">
-            <div className="w-5 h-5 rounded-full overflow-hidden border border-amber-400 bg-amber-50">
+            <div className="w-5 h-5 rounded-full overflow-hidden border border-amber-400 bg-slate-50">
               <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
             </div>
             <div>
@@ -275,7 +275,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#d4a373]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#d4a373]">
                   {collectible.category.replace('-', ' ')}
                 </span>
                 {collectible.subcategory && (
@@ -284,7 +284,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
                   </span>
                 )}
                 {collectible.rarity && (
-                  <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-300/40">
+                  <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/10 text-emerald-700 dark:text-amber-300 border border-slate-200/40">
                     ★ {collectible.rarity}
                   </span>
                 )}
@@ -319,7 +319,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
               <span className="text-[10px] text-slate-400 dark:text-[#9e8471] block">Location</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-amber-600 dark:text-[#d4a373] shrink-0" />
+                <MapPin className="w-3 h-3 text-emerald-700 dark:text-[#d4a373] shrink-0" />
                 <span>{collectible.seller.city || 'Addis Ababa'}</span>
               </span>
             </div>
@@ -332,12 +332,12 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           </div>
 
           {/* Seller Reputation Row */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50/60 dark:bg-[#251810]/70 border border-amber-200 dark:border-[#382316]">
+          <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/60 dark:bg-[#251810]/70 border border-slate-200 dark:border-[#382316]">
             <div className="flex items-center gap-2.5">
               <img
                 src={collectible.seller.avatar}
                 alt={collectible.seller.name}
-                className="w-9 h-9 rounded-full object-cover border border-amber-300"
+                className="w-9 h-9 rounded-full object-cover border border-slate-200"
               />
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -93,13 +94,13 @@ export const QuickBuyModal: React.FC = () => {
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
       <div
-        className="w-full max-w-lg bg-[#fffdf7] dark:bg-[#1e130c] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-amber-200/80 dark:border-[#382214] overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
+        className="w-full max-w-lg bg-white dark:bg-[#1e130c] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200/80 dark:border-[#382214] overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Header Bar */}
-        <div className="px-5 py-3.5 border-b border-amber-200/80 dark:border-[#382214] bg-white dark:bg-[#251810] flex items-center justify-between">
+        <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-[#382214] bg-white dark:bg-[#251810] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-7 h-7 rounded-full bg-amber-500/15 dark:bg-amber-400/20 flex items-center justify-center text-amber-700 dark:text-[#d4a373]">
+            <div className="w-7 h-7 rounded-full bg-amber-500/15 dark:bg-amber-400/20 flex items-center justify-center text-emerald-700 dark:text-[#d4a373]">
               <Zap className="w-4 h-4 fill-current" />
             </div>
             <div>
@@ -130,13 +131,9 @@ export const QuickBuyModal: React.FC = () => {
             <>
               {/* Product Preview Card */}
               <div className="p-3 rounded-2xl bg-white dark:bg-[#251810] border border-slate-200/80 dark:border-[#3a2315] flex items-center gap-3 shadow-2xs">
-                <img
-                  src={quickBuyItem.imageUrl}
-                  alt={quickBuyItem.title}
-                  className="w-16 h-16 rounded-xl object-cover border border-slate-200/70 dark:border-[#473020] shrink-0"
-                />
+                <div className="w-16 h-16 rounded-xl  border border-slate-200/70 dark:border-[#473020] shrink-0 overflow-hidden"><ProductImage src={quickBuyItem.imageUrl} alt={quickBuyItem.title} category={quickBuyItem.category} width={64} compact /></div>
                 <div className="flex-1 min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#d4a373] block truncate">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#d4a373] block truncate">
                     {t.categoryNames[quickBuyItem.category] || quickBuyItem.category} · {t.conditions[quickBuyItem.condition] || quickBuyItem.condition}
                   </span>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
@@ -166,7 +163,7 @@ export const QuickBuyModal: React.FC = () => {
                     onClick={() => setPaymentMethod('telebirr')}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                       paymentMethod === 'telebirr'
-                        ? 'bg-amber-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
+                        ? 'bg-slate-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
                         : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#382214] opacity-80'
                     }`}
                   >
@@ -185,12 +182,12 @@ export const QuickBuyModal: React.FC = () => {
                     onClick={() => setPaymentMethod('cbe-birr')}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                       paymentMethod === 'cbe-birr'
-                        ? 'bg-amber-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
+                        ? 'bg-slate-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
                         : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#382214] opacity-80'
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <Building2 className="w-4 h-4 text-amber-600 dark:text-[#d4a373]" />
+                      <Building2 className="w-4 h-4 text-emerald-700 dark:text-[#d4a373]" />
                       {paymentMethod === 'cbe-birr' && (
                         <Check className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
                       )}
@@ -204,7 +201,7 @@ export const QuickBuyModal: React.FC = () => {
                     onClick={() => setPaymentMethod('card')}
                     className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${
                       paymentMethod === 'card'
-                        ? 'bg-amber-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
+                        ? 'bg-slate-50 dark:bg-[#342115] border-[#1b5e20] dark:border-[#d4a373] ring-1 ring-[#1b5e20] dark:ring-[#d4a373]'
                         : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#382214] opacity-80'
                     }`}
                   >
@@ -223,7 +220,7 @@ export const QuickBuyModal: React.FC = () => {
               <div className="p-3 rounded-2xl bg-white dark:bg-[#251810] border border-slate-200/80 dark:border-[#382214] space-y-1.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">
-                    <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-[#d4a373]" />
+                    <MapPin className="w-3.5 h-3.5 text-emerald-700 dark:text-[#d4a373]" />
                     <span>{q.hub}</span>
                   </div>
                 </div>
@@ -297,8 +294,8 @@ export const QuickBuyModal: React.FC = () => {
               </div>
 
               {/* Inspection PIN Box */}
-              <div className="p-4 rounded-2xl bg-amber-50 dark:bg-[#27180e] border border-amber-300 dark:border-[#473020] max-w-sm mx-auto text-center space-y-1">
-                <span className="text-[10px] font-bold text-amber-800 dark:text-[#d4a373] uppercase tracking-wider">
+              <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#27180e] border border-slate-200 dark:border-[#473020] max-w-sm mx-auto text-center space-y-1">
+                <span className="text-[10px] font-bold text-slate-800 dark:text-[#d4a373] uppercase tracking-wider">
                   {q.pinLabel}
                 </span>
                 <div className="text-xl font-mono font-extrabold text-[#1b5e20] dark:text-[#d4a373] tracking-widest">

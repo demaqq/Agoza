@@ -1,0 +1,52 @@
+import React, { useEffect, useState } from 'react';
+import type { CollectibleCategory } from '../types';
+import { sizedImage, sizedSrcSet } from '../utils/image';
+import { CategoryArt } from './CategoryArt';
+
+interface Props {
+  src?: string;
+  alt: string;
+  category?: CollectibleCategory;
+  /** CSS pixel width the image is displayed at (used to request a right-sized file). */
+  width?: number;
+  className?: string;
+  compact?: boolean;
+  /** Set on the first, above-the-fold image to load it eagerly. */
+  priority?: boolean;
+  caption?: string;
+}
+
+/**
+ * Listing photo with a right-sized request, lazy loading and an illustrated
+ * category fallback. While the photo loads the illustration shows underneath,
+ * so a slow connection never produces a blank grey box.
+ */
+export const ProductImage: React.FC<Props> = ({ src, alt, category, width = 480, className = '', compact, priority, caption }) => {
+  const [failed, setFailed] = useState(!src);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setFailed(!src);
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <div className="relative w-full h-full">
+      <CategoryArt category={category} title={caption ?? alt} compact={compact} />
+      {!failed && src && (
+        <img
+          src={sizedImage(src, width)}
+          srcSet={sizedSrcSet(src, width)}
+          alt={alt}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
+        />
+      )}
+    </div>
+  );
+};

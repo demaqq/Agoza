@@ -104,7 +104,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
         } rounded-xl ${sizeClasses[size]} text-left font-medium text-slate-900 dark:text-[#fbf5ef] flex items-center justify-between gap-2 transition-all cursor-pointer shadow-2xs`}
       >
         <div className="flex items-center gap-2 min-w-0 truncate">
-          {IconComponent && <IconComponent className="w-4 h-4 text-amber-600 dark:text-[#d4a373] shrink-0" />}
+          {IconComponent && <IconComponent className="w-4 h-4 text-emerald-700 dark:text-[#d4a373] shrink-0" />}
           {selectedOption?.icon && <selectedOption.icon className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />}
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -118,7 +118,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
 
         <ChevronDown
           className={`w-4 h-4 text-slate-400 dark:text-[#b89f8b] shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-amber-600 dark:text-[#d4a373]' : ''
+            isOpen ? 'rotate-180 text-emerald-700 dark:text-[#d4a373]' : ''
           }`}
         />
       </button>
@@ -171,7 +171,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
                   }}
                   className={`w-full px-3.5 py-2.5 text-left text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-amber-50 dark:bg-[#382619] text-[#1b5e20] dark:text-[#d4a373] font-bold'
+                      ? 'bg-slate-50 dark:bg-[#382619] text-[#1b5e20] dark:text-[#d4a373] font-bold'
                       : 'text-slate-700 dark:text-[#d7beaa] hover:bg-slate-100/80 dark:hover:bg-[#312015] hover:text-slate-900 dark:hover:text-white'
                   }`}
                 >

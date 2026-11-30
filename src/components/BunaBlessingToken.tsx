@@ -117,9 +117,9 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Tabs */}
-        <div className="px-6 pt-5 pb-3 border-b border-slate-100 dark:border-[#382316] bg-amber-50/70 dark:bg-[#251810] flex items-center justify-between">
+        <div className="px-6 pt-5 pb-3 border-b border-slate-100 dark:border-[#382316] bg-slate-50/70 dark:bg-[#251810] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-600/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-amber-800 dark:text-[#d4a373]">
+            <div className="w-8 h-8 rounded-xl bg-amber-600/10 dark:bg-[#d4a373]/20 flex items-center justify-center text-slate-800 dark:text-[#d4a373]">
               <JebenaIcon className="w-5 h-5" />
             </div>
             <div>
@@ -161,7 +161,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
             onClick={() => setActiveTab('blessing')}
             className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[40px] ${
               activeTab === 'blessing'
-                ? 'bg-white dark:bg-[#251810] text-amber-800 dark:text-[#d4a373] shadow-xs border border-slate-200 dark:border-[#4d3221]'
+                ? 'bg-white dark:bg-[#251810] text-slate-800 dark:text-[#d4a373] shadow-xs border border-slate-200 dark:border-[#4d3221]'
                 : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-800 dark:hover:text-white'
             }`}
           >
@@ -174,7 +174,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
             onClick={() => setActiveTab('rewards')}
             className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[40px] ${
               activeTab === 'rewards'
-                ? 'bg-white dark:bg-[#251810] text-amber-800 dark:text-[#d4a373] shadow-xs border border-slate-200 dark:border-[#4d3221]'
+                ? 'bg-white dark:bg-[#251810] text-slate-800 dark:text-[#d4a373] shadow-xs border border-slate-200 dark:border-[#4d3221]'
                 : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-800 dark:hover:text-white'
             }`}
           >
@@ -201,8 +201,8 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
             ) : (
               <>
                 {/* Context Header */}
-                <div className="p-3 rounded-2xl bg-amber-50/60 dark:bg-[#251810] border border-amber-200 dark:border-[#382316] flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-[#342318] flex items-center justify-center text-amber-800 dark:text-[#d4a373] shrink-0">
+                <div className="p-3 rounded-2xl bg-slate-50/60 dark:bg-[#251810] border border-slate-200 dark:border-[#382316] flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-[#342318] flex items-center justify-center text-slate-800 dark:text-[#d4a373] shrink-0">
                     <CoffeeSackIcon className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
@@ -229,8 +229,8 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
                         onClick={() => setSelectedBlessingIndex(idx)}
                         className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-start gap-3 ${
                           isSelected
-                            ? 'bg-amber-50 dark:bg-[#281b12] border-amber-500 dark:border-[#d4a373] shadow-xs'
-                            : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#382316] hover:border-amber-300'
+                            ? 'bg-slate-50 dark:bg-[#281b12] border-amber-500 dark:border-[#d4a373] shadow-xs'
+                            : 'bg-white dark:bg-[#251810] border-slate-200 dark:border-[#382316] hover:border-emerald-600'
                         }`}
                       >
                         <div
@@ -299,14 +299,14 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
                         <span className="font-bold text-xs text-slate-900 dark:text-[#fbf5ef]">
                           {perk.title}
                         </span>
-                        <span className="text-[10px] font-serif text-amber-700 dark:text-[#d4a373]">
+                        <span className="text-[10px] font-serif text-emerald-700 dark:text-[#d4a373]">
                           ({perk.titleAmharic})
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-[#a8907f] leading-relaxed">
                         {perk.description}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-1 font-mono text-[11px] font-bold text-amber-800 dark:text-[#d4a373]">
+                      <div className="mt-1.5 flex items-center gap-1 font-mono text-[11px] font-bold text-slate-800 dark:text-[#d4a373]">
                         <CoffeeBeansIcon className="w-3.5 h-3.5" />
                         <span>{perk.beanCost} Roasted Beans</span>
                       </div>

@@ -4,18 +4,22 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { useTouchGestures } from '../hooks/useTouchGestures';
 import { Bookmark, MapPin, ArrowLeftRight, Eye, Check, Heart } from 'lucide-react';
 import { VerifiedBadge } from './VerifiedBadge';
+import { ProductImage } from './ProductImage';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
 interface CustomerGestureCardProps {
   collectible: Collectible;
   onQuickInspect: (collectible: Collectible) => void;
   onDismissItem?: (id: string) => void;
+  /** First row of the feed loads eagerly. */
+  priority?: boolean;
 }
 
 export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
   collectible,
   onQuickInspect,
   onDismissItem,
+  priority,
 }) => {
   const {
     formatPrice,
@@ -111,39 +115,14 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
 
         {/* Visual Slot - Clean Image with Logo Footer */}
         <div className="relative aspect-4/3 bg-slate-100 dark:bg-[#1a1009] overflow-hidden">
-          <img
-            src={collectible.imageUrl}
-            alt={collectible.title}
-            loading="lazy"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-center group-hover:scale-104 transition-transform duration-300 pointer-events-none"
-            onError={(e) => {
-              const target = e.currentTarget;
-              target.style.display = 'none';
-              if (target.nextElementSibling) {
-                (target.nextElementSibling as HTMLElement).style.display = 'flex';
-              }
-            }}
-          />
-
-          {/* Fallback Container */}
-          <div
-            style={{ display: 'none' }}
-            className="w-full h-full flex flex-col items-center justify-center bg-slate-200 dark:bg-[#251810] p-6 text-center"
-          >
-            <div className="w-12 h-12 rounded-full bg-[#1b5e20]/15 dark:bg-[#c5a059]/15 flex items-center justify-center text-[#1b5e20] dark:text-[#c5a059] mb-2 font-cinzel font-bold text-lg">
-              AG
-            </div>
-            <span className="text-xs text-slate-600 dark:text-slate-400 font-medium max-w-[180px] line-clamp-2">
-              {collectible.title}
-            </span>
+          <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-300 pointer-events-none">
+            <ProductImage src={collectible.imageUrl} alt={collectible.title} category={collectible.category} width={420} priority={priority} />
           </div>
 
           {/* SINGLE CLEAN Image Footer: "Agoza Marketplace" Brand + City / Location */}
           <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/95 via-black/75 to-transparent pt-4 pb-2 px-2.5 flex items-center justify-between text-white pointer-events-none select-none z-10">
             <div className="flex items-center gap-1.5">
-              <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 border border-amber-400 bg-amber-50">
+              <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 border border-amber-400 bg-slate-50">
                 <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
               </div>
               <span className="font-cinzel text-[10px] font-bold tracking-wider text-white drop-shadow-sm">
