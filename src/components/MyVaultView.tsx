@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CollectibleCard } from './CollectibleCard';
 import { VerifiedBadge } from './VerifiedBadge';
+import { fmt } from '../i18n/translations';
 import {
   ShieldCheck,
   Tag,
@@ -23,8 +24,12 @@ export const MyVaultView: React.FC = () => {
     setIsListModalOpen,
     setActiveView,
     userListings,
+    currentUser,
+    selectedCity,
     t,
   } = useMarketplace();
+  const d = t.dash;
+  const statusLabel = (st: string) => ({ pending: d.pending, accepted: d.accepted, declined: d.declined, countered: d.countered } as Record<string, string>)[st] || st;
 
   const [activeVaultTab, setActiveVaultTab] = useState<'escrow' | 'offers' | 'saved' | 'my-listings'>('escrow');
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -33,13 +38,13 @@ export const MyVaultView: React.FC = () => {
 
   const handleReleaseFunds = (orderId: string, title: string) => {
     completeEscrowInspection(orderId);
-    setSuccessToast(`Inspection verified! Escrow funds released for "${title}".`);
+    setSuccessToast(fmt(d.released, { title }));
     setTimeout(() => setSuccessToast(null), 3000);
   };
 
   const handleOfferAction = (offerId: string, action: 'accepted' | 'declined') => {
     updateOfferStatus(offerId, action);
-    setSuccessToast(`Offer ${action} successfully.`);
+    setSuccessToast(action === 'accepted' ? d.offerAccepted : d.offerDeclined);
     setTimeout(() => setSuccessToast(null), 3000);
   };
 
@@ -61,18 +66,18 @@ export const MyVaultView: React.FC = () => {
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#c5a059] to-[#8c6b2b] p-0.5 shadow-lg">
               <div className="w-full h-full bg-[#1a1009] rounded-2xl flex items-center justify-center font-cinzel text-xl font-bold text-[#c5a059]">
-                YC
+                {(currentUser?.name || 'AG').slice(0, 2).toUpperCase()}
               </div>
             </div>
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-cinzel text-2xl font-bold text-[#f5f6f8]">
-                  {t.myVaultTitle} (አጎዛ)
+                  {t.myVaultTitle}
                 </h1>
-                <VerifiedBadge variant="profile" size="xs" label="Verified Member" />
+                {currentUser?.verified && <VerifiedBadge variant="profile" size="xs" label={d.verified} />}
               </div>
               <p className="text-xs text-[#a8907f] mt-1">
-                Addis Ababa, Bole Hub · Member since 2024 · 100% Verified Completion Rate
+                {fmt(d.vaultSub, { city: currentUser?.city || selectedCity || 'Addis Ababa', year: (currentUser?.createdAt || new Date().toISOString()).slice(0, 4) })}
               </p>
             </div>
           </div>
@@ -82,7 +87,7 @@ export const MyVaultView: React.FC = () => {
             className="flex items-center gap-2 px-4 py-2.5 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow-md transition-colors cursor-pointer min-h-[44px]"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
-            <span>+ Post New P2P Listing</span>
+            <span>{d.vaultPost}</span>
           </button>
         </div>
 
@@ -98,7 +103,7 @@ export const MyVaultView: React.FC = () => {
           >
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Verified Deals ({escrowOrders.length})</span>
+              <span>{fmt(d.tabDeals, { n: escrowOrders.length })}</span>
             </span>
           </button>
 
@@ -148,7 +153,7 @@ export const MyVaultView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[#c4b19f]">
-              Active Verified Handoffs
+              {d.dealsTitle}
             </h2>
             <span className="text-xs text-[#a8907f]">Protected by Agoza Safe Safeguard</span>
           </div>
@@ -156,7 +161,7 @@ export const MyVaultView: React.FC = () => {
           {escrowOrders.length === 0 ? (
             <div className="text-center py-12 bg-[#1e130c] rounded-2xl border border-[#473020] p-6 text-[#a8907f]">
               <ShieldCheck className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No active verified orders at present.</p>
+              <p className="text-xs">{d.noDeals}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -177,7 +182,7 @@ export const MyVaultView: React.FC = () => {
                               : 'bg-amber-950/60 text-amber-300 border border-amber-800'
                           }`}
                         >
-                          {isReleased ? '✓ Funds Released to Seller' : 'Funds Safely in Trust'}
+                          {isReleased ? `✓ ${d.completed}` : d.inTrust}
                         </span>
                       </div>
 
@@ -195,18 +200,18 @@ export const MyVaultView: React.FC = () => {
                             {formatPrice(order.priceETB)}
                           </span>
                           <p className="text-[11px] text-[#a8907f] mt-0.5">
-                            Seller: {order.sellerName}
+                            {fmt(d.sellerName, { name: order.sellerName })}
                           </p>
                         </div>
                       </div>
 
                       <div className="bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-[#5a3a24]">
                         <div className="flex items-center justify-between text-[#a8907f]">
-                          <span>Safe Hub:</span>
+                          <span>{d.hub.split('{name}')[0].trim()}</span>
                           <span className="text-[#f1f2f6] font-medium">{order.selectedHub}</span>
                         </div>
                         <div className="flex items-center justify-between text-[#a8907f]">
-                          <span>Inspection Code:</span>
+                          <span>{d.code}</span>
                           <span className="font-mono text-emerald-400 font-bold tracking-wider">
                             {order.inspectionCode}
                           </span>
@@ -220,11 +225,11 @@ export const MyVaultView: React.FC = () => {
                         className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
                       >
                         <Check className="w-4 h-4" />
-                        <span>Inspect & Release Funds to Seller</span>
+                        <span>{d.verifyRelease}</span>
                       </button>
                     ) : (
                       <div className="text-center py-2 text-xs text-emerald-400 font-medium">
-                        Transaction Completed & Archived
+                        {d.dealDone}
                       </div>
                     )}
                   </div>
@@ -240,7 +245,7 @@ export const MyVaultView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[#c4b19f]">
-              Bargain Offers & Barter Proposals
+              {d.offersTitle}
             </h2>
             <span className="text-xs text-[#a8907f]">Direct Buyer-to-Seller Negotiations</span>
           </div>
@@ -248,7 +253,7 @@ export const MyVaultView: React.FC = () => {
           {tradeOffers.length === 0 ? (
             <div className="text-center py-12 bg-[#1e130c] rounded-2xl border border-[#473020] p-6 text-[#a8907f]">
               <Tag className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">No active bargaining offers or swap proposals.</p>
+              <p className="text-xs">{d.noOffers}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -280,25 +285,24 @@ export const MyVaultView: React.FC = () => {
                                 : 'bg-[#c5a059]/20 text-[#c5a059]'
                             }`}
                           >
-                            {offer.status}
+                            {statusLabel(offer.status)}
                           </span>
                         </div>
 
                         <h4 className="text-xs font-semibold text-[#ede0d4] mt-1">
-                          For: {offer.collectibleTitle}
+                          {fmt(d.offerFor, { title: offer.collectibleTitle })}
                         </h4>
 
                         <div className="text-xs text-[#c4b19f] mt-1.5">
                           {offer.type === 'cash-offer' ? (
                             <span className="flex items-center gap-1.5 font-mono text-[#f5f6f8]">
                               <Tag className="w-3.5 h-3.5 text-[#c5a059]" />
-                              Offered: {formatPrice(offer.offerAmountETB || 0)}
+                              {fmt(d.offered, { price: formatPrice(offer.offerAmountETB || 0) })}
                             </span>
                           ) : (
                             <span className="flex items-center gap-1.5 font-mono text-emerald-300">
                               <ArrowLeftRight className="w-3.5 h-3.5" />
-                              Swap Proposal: "{offer.offeredItemTitle}" +{' '}
-                              {formatPrice(offer.cashAdjustmentETB || 0)}
+                              {fmt(d.swapOffer, { item: offer.offeredItemTitle || '', price: formatPrice(offer.cashAdjustmentETB || 0) })}
                             </span>
                           )}
                         </div>
@@ -315,13 +319,13 @@ export const MyVaultView: React.FC = () => {
                           onClick={() => handleOfferAction(offer.id, 'accepted')}
                           className="flex-1 sm:flex-initial py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                         >
-                          Accept
+                          {d.accept}
                         </button>
                         <button
                           onClick={() => handleOfferAction(offer.id, 'declined')}
                           className="flex-1 sm:flex-initial py-2 px-3.5 bg-[#473020] hover:bg-[#5a3a24] text-[#c4b19f] text-xs font-medium rounded-xl border border-[#5a3a24] transition-colors cursor-pointer"
                         >
-                          Decline
+                          {d.decline}
                         </button>
                       </div>
                     )}
@@ -338,20 +342,20 @@ export const MyVaultView: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[#c4b19f]">
-              Watched Items ({savedCollectibles.length})
+              {fmt(d.savedTitle, { n: savedCollectibles.length })}
             </h2>
             <button
               onClick={() => setActiveView('marketplace')}
               className="text-xs text-[#c5a059] hover:underline cursor-pointer"
             >
-              Browse more treasures →
+              {d.browseMore}
             </button>
           </div>
 
           {savedCollectibles.length === 0 ? (
             <div className="text-center py-12 bg-[#1e130c] rounded-2xl border border-[#473020] p-6 text-[#a8907f]">
               <Bookmark className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <p className="text-xs">You have not bookmarked any collectibles yet.</p>
+              <p className="text-xs">{d.noSaved}</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -368,25 +372,25 @@ export const MyVaultView: React.FC = () => {
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-[#c4b19f]">
-              Your Published Listings ({userListings.length})
+              {fmt(d.myListingsTitle, { n: userListings.length })}
             </h2>
             <button
               onClick={() => setIsListModalOpen(true)}
               className="text-xs text-[#c5a059] hover:underline cursor-pointer"
             >
-              + Add new listing
+              {d.addListing}
             </button>
           </div>
 
           {userListings.length === 0 ? (
             <div className="text-center py-12 bg-[#1e130c] rounded-2xl border border-[#473020] p-6 text-[#a8907f]">
               <Plus className="w-10 h-10 mx-auto mb-2 opacity-50" />
-              <p className="text-xs mb-3">You have not listed any collectibles yet.</p>
+              <p className="text-xs mb-3">{d.noListed}</p>
               <button
                 onClick={() => setIsListModalOpen(true)}
                 className="py-2 px-4 bg-[#c5a059] hover:bg-[#d6b068] text-[#1e130c] font-bold text-xs rounded-xl"
               >
-                List Your First Item
+                {d.listFirst}
               </button>
             </div>
           ) : (

@@ -1,3 +1,6 @@
+import { fmt } from '../i18n/translations';
+import { getPlanText, getPlansUi } from '../i18n/plans';
+import { SUBSCRIPTION_PLANS } from '../data/plansData';
 import React, { useState } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -41,7 +44,12 @@ export const UserDashboardView: React.FC = () => {
     logout,
     t,
     isAdmin,
+    language,
   } = useMarketplace();
+  const d = t.dash;
+  const pu = getPlansUi(language);
+  const planName = (id: string) => getPlanText(SUBSCRIPTION_PLANS.find((p) => p.id === id) || SUBSCRIPTION_PLANS[0], language).name;
+  const statusLabel = (st: string) => ({ pending: d.pending, accepted: d.accepted, declined: d.declined, countered: d.countered } as Record<string, string>)[st] || st;
 
   const [activeTab, setActiveTab] = useState<'ads' | 'offers' | 'escrow' | 'profile' | 'plans'>('ads');
   const [successToast, setSuccessToast] = useState<string | null>(null);
@@ -75,9 +83,9 @@ export const UserDashboardView: React.FC = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-[#f5f6f8]">
-                  {currentUser ? currentUser.name : 'Trader Account'}
+                  {currentUser ? currentUser.name : d.account}
                 </h1>
-                <VerifiedBadge variant="profile" size="sm" label="Verified Authenticated Trader" />
+                {currentUser?.verified && <VerifiedBadge variant="profile" size="sm" label={d.verified} />}
                 <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 border ${
                   userPlan === 'pro'
                     ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border-amber-400'
@@ -86,15 +94,17 @@ export const UserDashboardView: React.FC = () => {
                     : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300'
                 }`}>
                   {userPlan === 'pro' ? <Crown className="w-3 h-3 text-amber-500 fill-amber-500" /> : <Zap className="w-3 h-3 text-emerald-500" />}
-                  <span>{activePlanDetails.badge}</span>
+                  <span>{getPlanText(activePlanDetails, language).badge}</span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-2 flex-wrap">
-                <span>📍 {currentUser?.city || selectedCity || 'Addis Ababa'}, Ethiopia</span>
-                <span>·</span>
-                <span className="text-blue-500 dark:text-blue-400 font-mono font-semibold">{currentUser?.telegramUsername || '@trader_ethiopia'}</span>
-                <span>·</span>
-                <span>100% Verified Completion</span>
+                <span>{fmt(d.cityLine, { city: currentUser?.city || selectedCity || 'Addis Ababa' })}</span>
+                {currentUser?.telegramUsername && (
+                  <>
+                    <span>·</span>
+                    <span className="text-blue-500 dark:text-blue-400 font-mono font-semibold">{currentUser.telegramUsername}</span>
+                  </>
+                )}
               </p>
             </div>
           </div>
@@ -105,7 +115,7 @@ export const UserDashboardView: React.FC = () => {
               className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-300 border border-amber-400 font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-              <span>{userPlan === 'free' ? 'Upgrade Plan (from 699 Br)' : 'Manage Plan'}</span>
+              <span>{userPlan === 'free' ? d.upgradePlan : d.managePlan}</span>
             </button>
 
             <button
@@ -113,7 +123,7 @@ export const UserDashboardView: React.FC = () => {
               className="flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>+ Post New Classified Ad</span>
+              <span>{d.postAd}</span>
             </button>
           </div>
         </div>
@@ -127,10 +137,10 @@ export const UserDashboardView: React.FC = () => {
             </div>
             <div>
               <h4 className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                Agoza Platform Admin & Moderation Panel
+                {d.adminTitle}
               </h4>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Staff controls for reviewing flagged ads, contraband enforcement, and user moderation.
+                {d.adminBody}
               </p>
             </div>
           </div>
@@ -138,7 +148,7 @@ export const UserDashboardView: React.FC = () => {
             onClick={() => setActiveView('admin-dashboard')}
             className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs shadow-xs transition-colors cursor-pointer whitespace-nowrap self-start sm:self-auto"
           >
-            Access Admin Panel →
+            {d.adminBtn}
           </button>
         </div>
         )}
@@ -154,7 +164,7 @@ export const UserDashboardView: React.FC = () => {
             }`}
           >
             <Package className="w-3.5 h-3.5" />
-            <span>My Ads ({userListings.length})</span>
+            <span>{fmt(d.tabAds, { n: userListings.length })}</span>
           </button>
 
           <button
@@ -166,7 +176,7 @@ export const UserDashboardView: React.FC = () => {
             }`}
           >
             <Tag className="w-3.5 h-3.5" />
-            <span>Offers & Swaps ({tradeOffers.length})</span>
+            <span>{fmt(d.tabOffers, { n: tradeOffers.length })}</span>
           </button>
 
           <button
@@ -178,7 +188,7 @@ export const UserDashboardView: React.FC = () => {
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Verified Deals ({escrowOrders.length})</span>
+            <span>{fmt(d.tabDeals, { n: escrowOrders.length })}</span>
           </button>
 
           <button
@@ -190,7 +200,7 @@ export const UserDashboardView: React.FC = () => {
             }`}
           >
             <User className="w-3.5 h-3.5" />
-            <span>Profile & KYC</span>
+            <span>{d.tabProfile}</span>
           </button>
 
           <button
@@ -202,7 +212,7 @@ export const UserDashboardView: React.FC = () => {
             }`}
           >
             <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-            <span>My Plan & Limits ({userPlan.toUpperCase()})</span>
+            <span>{fmt(d.tabPlan, { plan: planName(userPlan) })}</span>
           </button>
         </div>
       </div>
@@ -212,13 +222,13 @@ export const UserDashboardView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Active Classified Listings
+              {d.adsTitle}
             </h2>
             <button
               onClick={() => setIsListModalOpen(true)}
               className="text-xs text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer font-semibold"
             >
-              + Create new listing
+              {d.createListing}
             </button>
           </div>
 
@@ -226,16 +236,16 @@ export const UserDashboardView: React.FC = () => {
             <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
               <Package className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
-                You have no active ads yet
+                {d.noAdsTitle}
               </h3>
               <p className="text-xs max-w-sm mx-auto mb-4">
-                Sell your phones, cars, electronics, or services to thousands of buyers across Ethiopia.
+                {d.noAdsBody}
               </p>
               <button
                 onClick={() => setIsListModalOpen(true)}
                 className="py-2.5 px-4 bg-[#1b5e20] dark:bg-[#c5a059] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow"
               >
-                + Post Your First Ad Free
+                {d.postFirst}
               </button>
             </div>
           ) : (
@@ -256,14 +266,14 @@ export const UserDashboardView: React.FC = () => {
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                          {ad.category.replace('-', ' ')}
+                          {t.categoryNames[ad.category] || ad.category}
                         </span>
                         <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
                           ad.status === 'sold'
                             ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
                             : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
                         }`}>
-                          {ad.status === 'sold' ? 'SOLD' : 'ACTIVE'}
+                          {ad.status === 'sold' ? d.sold : d.active}
                         </span>
                       </div>
 
@@ -281,7 +291,7 @@ export const UserDashboardView: React.FC = () => {
 
                       <div className="flex items-center gap-4 text-xs text-slate-500 dark:text-slate-400 mt-2">
                         <span className="flex items-center gap-1">
-                          <Eye className="w-3.5 h-3.5" /> {ad.viewsCount} views
+                          <Eye className="w-3.5 h-3.5" /> {fmt(d.views, { n: ad.viewsCount })}
                         </span>
                         <span>·</span>
                         <span>{ad.seller.location}</span>
@@ -294,20 +304,21 @@ export const UserDashboardView: React.FC = () => {
                       <button
                         onClick={() => {
                           markAsSold(ad.id);
-                          handleActionToast(`"${ad.title}" marked as sold.`);
+                          handleActionToast(fmt(d.markedSold, { title: ad.title }));
                         }}
                         className="flex-1 sm:flex-initial py-2 px-3 bg-slate-100 dark:bg-[#473020] hover:bg-slate-200 dark:hover:bg-[#5a3a24] text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
                       >
-                        Mark as Sold
+                        {d.markSold}
                       </button>
                     )}
                     <button
                       onClick={() => {
                         deleteListing(ad.id);
-                        handleActionToast(`"${ad.title}" removed.`);
+                        handleActionToast(fmt(d.removed, { title: ad.title }));
                       }}
                       className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40 rounded-lg transition-colors cursor-pointer"
-                      title="Delete ad"
+                      title={d.deleteAd}
+                      aria-label={d.deleteAd}
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -324,14 +335,14 @@ export const UserDashboardView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Customer Offers & Trade Inquiries
+              {d.offersTitle}
             </h2>
           </div>
 
           {tradeOffers.length === 0 ? (
             <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
               <Tag className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
-              <p className="text-xs">No active price offers or barter proposals.</p>
+              <p className="text-xs">{d.noOffers}</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -361,12 +372,12 @@ export const UserDashboardView: React.FC = () => {
                               ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400'
                               : 'bg-amber-100 text-amber-800 dark:bg-[#c5a059]/20 dark:text-[#c5a059]'
                           }`}>
-                            {offer.status}
+                            {statusLabel(offer.status)}
                           </span>
                         </div>
 
                         <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mt-1">
-                          For: {offer.collectibleTitle}
+                          {fmt(d.offerFor, { title: offer.collectibleTitle })}
                         </h4>
 
                         <p className="text-xs text-slate-500 dark:text-slate-400 italic mt-1 max-w-lg">
@@ -380,20 +391,20 @@ export const UserDashboardView: React.FC = () => {
                         <button
                           onClick={() => {
                             updateOfferStatus(offer.id, 'accepted');
-                            handleActionToast('Offer accepted!');
+                            handleActionToast(d.offerAccepted);
                           }}
                           className="flex-1 sm:flex-initial py-2 px-3.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                         >
-                          Accept
+                          {d.accept}
                         </button>
                         <button
                           onClick={() => {
                             updateOfferStatus(offer.id, 'declined');
-                            handleActionToast('Offer declined.');
+                            handleActionToast(d.offerDeclined);
                           }}
                           className="flex-1 sm:flex-initial py-2 px-3.5 bg-slate-100 dark:bg-[#473020] text-slate-700 dark:text-slate-300 text-xs font-medium rounded-xl border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
                         >
-                          Decline
+                          {d.decline}
                         </button>
                       </div>
                     )}
@@ -410,7 +421,7 @@ export const UserDashboardView: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-              Verified Protection Contracts
+              {d.dealsTitle}
             </h2>
           </div>
 
@@ -430,7 +441,7 @@ export const UserDashboardView: React.FC = () => {
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
                           : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}>
-                        {isReleased ? '✓ Completed' : 'Funds in Trust'}
+                        {isReleased ? `✓ ${d.completed}` : d.inTrust}
                       </span>
                     </div>
 
@@ -448,14 +459,14 @@ export const UserDashboardView: React.FC = () => {
                           {formatPrice(order.priceETB)}
                         </span>
                         <p className="text-[11px] text-slate-500 mt-0.5">
-                          Safe Hub: {order.selectedHub}
+                          {fmt(d.hub, { name: order.selectedHub })}
                         </p>
                       </div>
                     </div>
 
                     <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
                       <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
-                        <span>Inspection Code:</span>
+                        <span>{d.code}</span>
                         <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold tracking-wider">
                           {order.inspectionCode}
                         </span>
@@ -467,16 +478,16 @@ export const UserDashboardView: React.FC = () => {
                     <button
                       onClick={() => {
                         completeEscrowInspection(order.id);
-                        handleActionToast(`Inspection verified and payment finalized!`);
+                        handleActionToast(fmt(d.released, { title: order.collectibleTitle }));
                       }}
                       className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
                     >
                       <Check className="w-4 h-4" />
-                      <span>Verify Inspection & Release Payment</span>
+                      <span>{d.verifyRelease}</span>
                     </button>
                   ) : (
                     <div className="text-center py-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                      Transaction Completed
+                      {d.dealDone}
                     </div>
                   )}
                 </div>
@@ -491,7 +502,7 @@ export const UserDashboardView: React.FC = () => {
         <div className="max-w-xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-bold text-base text-slate-900 dark:text-white">
-              Trader Identity & Profile
+              {d.profileTitle}
             </h3>
             {currentUser && (
               <button
@@ -499,7 +510,7 @@ export const UserDashboardView: React.FC = () => {
                 onClick={logout}
                 className="text-xs text-rose-500 hover:text-rose-600 font-semibold cursor-pointer"
               >
-                Sign Out
+                {d.signOut}
               </button>
             )}
           </div>
@@ -507,7 +518,7 @@ export const UserDashboardView: React.FC = () => {
           <div className="space-y-4 text-xs">
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white block">City / Base in Ethiopia</span>
+                <span className="font-semibold text-slate-900 dark:text-white block">{d.cityLabel}</span>
                 <span className="text-[11px] text-slate-500">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
               </div>
               <span className="text-amber-600 dark:text-amber-400 font-mono font-bold">
@@ -517,30 +528,28 @@ export const UserDashboardView: React.FC = () => {
 
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white block">Telegram Handle</span>
-                <span className="text-[11px] text-slate-500">For direct trade alerts & notifications</span>
+                <span className="font-semibold text-slate-900 dark:text-white block">{d.telegram}</span>
+                <span className="text-[11px] text-slate-500">{d.telegramHint}</span>
               </div>
               <span className="font-mono text-blue-500 dark:text-blue-400 font-bold">
-                {currentUser?.telegramUsername || '@trader_ethiopia'}
+                {currentUser?.telegramUsername || '—'}
               </span>
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white block">Mobile Number</span>
-                <span className="text-[11px] text-slate-500">{currentUser?.phone || '+251 91 199 8877'}</span>
+                <span className="font-semibold text-slate-900 dark:text-white block">{d.phone}</span>
+                <span className="text-[11px] text-slate-500">{currentUser?.phone || '—'}</span>
               </div>
-              <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
-                <CheckCircle2 className="w-4 h-4" /> Verified
-              </span>
+              
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
-                <span className="font-semibold text-slate-900 dark:text-white block">Safety Rating</span>
-                <span className="text-[11px] text-slate-500">Based on verified safe transactions</span>
+                <span className="font-semibold text-slate-900 dark:text-white block">{d.rating}</span>
+                <span className="text-[11px] text-slate-500">{d.ratingHint}</span>
               </div>
-              <span className="font-bold font-mono text-amber-500">★ 5.0 (100% Trust)</span>
+              <span className="font-bold font-mono text-amber-500">{d.noRating}</span>
             </div>
           </div>
         </div>
@@ -559,14 +568,14 @@ export const UserDashboardView: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="text-xl font-bold font-cinzel text-slate-900 dark:text-white">
-                      {activePlanDetails.name} ({activePlanDetails.nameAmharic})
+                      {planName(userPlan)}
                     </h3>
                     <span className="text-[10px] uppercase font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">
-                      Active
+                      {d.activePill}
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    Monthly Subscription: <strong className="font-mono text-slate-900 dark:text-white">{activePlanDetails.priceETB === 0 ? 'Free Forever' : `${formatPrice(activePlanDetails.priceETB)} / month`}</strong>
+                    <strong className="font-mono text-slate-900 dark:text-white">{activePlanDetails.priceETB === 0 ? pu.freeForever : `${formatPrice(activePlanDetails.priceETB)} ${pu.perMonth}`}</strong>
                   </p>
                 </div>
               </div>
@@ -576,73 +585,73 @@ export const UserDashboardView: React.FC = () => {
                 onClick={() => setIsPlansModalOpen(true)}
                 className="px-4 py-2.5 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow cursor-pointer transition-all self-start sm:self-auto"
               >
-                {userPlan === 'free' ? 'Upgrade to Starter or Pro' : 'Change Subscription Plan'}
+                {userPlan === 'free' ? d.upgradePaid : d.changePlan}
               </button>
             </div>
 
             {/* Quota & Feature Usage Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">Classified Listings</span>
+                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelListings}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
-                  {userListings.length} / {activePlanDetails.maxListings === 'Unlimited' ? '∞ Unlimited' : `${activePlanDetails.maxListings} max`}
+                  {userListings.length} / {activePlanDetails.maxListings === 'Unlimited' ? d.unlimitedInf : fmt(d.maxN, { n: activePlanDetails.maxListings })}
                 </span>
-                <span className="text-[9px] text-slate-500">Active ads</span>
+                <span className="text-[9px] text-slate-500">{d.activeAds}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">Photos per Ad</span>
+                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelPhotos}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
-                  {activePlanDetails.maxPhotosPerListing} Photos
+                  {fmt(pu.photos, { count: activePlanDetails.maxPhotosPerListing })}
                 </span>
-                <span className="text-[9px] text-emerald-600 dark:text-emerald-400">High resolution</span>
+                <span className="text-[9px] text-emerald-600 dark:text-emerald-400">{d.highRes}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">Protection Fee Rate</span>
+                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelFee}</span>
                 <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1 block">
-                  {activePlanDetails.commissionEscrowRate === 0 ? '0% Free' : `${activePlanDetails.commissionEscrowRate}%`}
+                  {activePlanDetails.commissionEscrowRate === 0 ? pu.feeFree : `${activePlanDetails.commissionEscrowRate}%`}
                 </span>
-                <span className="text-[9px] text-slate-500">Platform fee</span>
+                <span className="text-[9px] text-slate-500">{d.platformFee}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">Feed Visibility</span>
+                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelBoost}</span>
                 <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono mt-1 block">
-                  {activePlanDetails.visibilityBoost}
+                  {getPlanText(activePlanDetails, language).visibilityBoost}
                 </span>
-                <span className="text-[9px] text-slate-500">Priority level</span>
+                <span className="text-[9px] text-slate-500">{d.priority}</span>
               </div>
             </div>
 
             {/* Quick Switch Options Banner */}
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24] space-y-3">
               <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block">
-                Available Agoza Seller Plans:
+                {d.availablePlans}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className={`p-3 rounded-xl border ${userPlan === 'free' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold">Free Forever</span>
-                    <span className="font-mono text-slate-500">0 Br</span>
+                    <span className="font-bold">{planName('free')}</span>
+                    <span className="font-mono text-slate-500">{formatPrice(0)}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">3 listings · 1 photo · standard</p>
+                  <p className="text-[10px] text-slate-500 mt-1">{d.freeShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'starter' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold">Starter Plan</span>
-                    <span className="font-mono font-bold text-[#1b5e20] dark:text-[#c5a059]">699 Br/mo</span>
+                    <span className="font-bold">{planName('starter')}</span>
+                    <span className="font-mono font-bold text-[#1b5e20] dark:text-[#c5a059]">{formatPrice(699)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">15 listings · 4 photos · 2x boost</p>
+                  <p className="text-[10px] text-slate-500 mt-1">{d.starterShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'pro' ? 'border-amber-400 bg-amber-50/50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-bold">Pro Merchant</span>
-                    <span className="font-mono font-bold text-amber-500">1,499 Br/mo</span>
+                    <span className="font-bold">{planName('pro')}</span>
+                    <span className="font-mono font-bold text-amber-500">{formatPrice(1499)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">Unlimited · 10 photos · 0% fees</p>
+                  <p className="text-[10px] text-slate-500 mt-1">{d.proShort}</p>
                 </div>
               </div>
             </div>
