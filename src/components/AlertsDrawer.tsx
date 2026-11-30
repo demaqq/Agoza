@@ -19,6 +19,7 @@ export const AlertsDrawer: React.FC = () => {
     sendAlert,
     t,
   } = useMarketplace();
+  const m = t.misc;
 
   const [activeTab, setActiveTab] = useState<'all' | 'sms' | 'email' | 'settings'>('all');
   const [phoneNumberInput, setPhoneNumberInput] = useState(alertSettings.phoneNumber);
@@ -140,7 +141,8 @@ export const AlertsDrawer: React.FC = () => {
                 ? 'bg-[#1b5e20] dark:bg-[#c5a059] text-white dark:text-[#1e130c]'
                 : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white'
             }`}
-            title="Configure Alert Settings"
+            title={m.alertsConfigure}
+            aria-label={m.alertsConfigure}
           >
             <Settings className="w-3.5 h-3.5" />
           </button>
@@ -228,17 +230,17 @@ export const AlertsDrawer: React.FC = () => {
           <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50 dark:bg-transparent">
             <div>
               <h4 className="font-cinzel text-sm font-bold text-slate-900 dark:text-[#f5f6f8] mb-1">
-                Alert Preferences & Contact Info
+                {m.alertPrefs}
               </h4>
               <p className="text-xs text-slate-500 dark:text-[#a8907f]">
-                Configure where Agoza dispatches your real-time transaction updates, inspection codes, and barter offers.
+                {m.alertPrefsBody}
               </p>
             </div>
 
             <form onSubmit={handleSaveSettings} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
-                  Mobile Number for SMS Alerts
+                  {m.phoneLabel}
                 </label>
                 <div className="relative">
                   <Smartphone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
@@ -255,7 +257,7 @@ export const AlertsDrawer: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
-                  Email Address for Transaction Receipts
+                  {m.emailLabel}
                 </label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
@@ -303,7 +305,7 @@ export const AlertsDrawer: React.FC = () => {
                   type="submit"
                   className="w-full py-2.5 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-colors cursor-pointer"
                 >
-                  {settingsSaved ? '✓ Settings Updated' : 'Save Notification Preferences'}
+                  {settingsSaved ? `✓ ${m.settingsSaved}` : m.savePrefs}
                 </button>
               </div>
             </form>

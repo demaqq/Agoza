@@ -349,6 +349,71 @@ export interface UiStrings {
     footer: string;
     verifiedBuyer: string;
   };
+  misc: {
+    sliderTitle: string;
+    ofAsk: string;
+    yourOffer: string;
+    savings: string;
+    aboveAsk: string;
+    min: string;
+    askingPrice: string;
+    max: string;
+    fullAsk: string;
+    likelyHigh: string;
+    likelyFair: string;
+    likelyLow: string;
+    chatBack: string;
+    chatTitle: string;
+    chatActive: string;
+    chatSingle: string;
+    chatSearch: string;
+    chatNone: string;
+    viewItem: string;
+    chatSafeTitle: string;
+    chatSafeBody: string;
+    bargainSlider: string;
+    chip1: string;
+    chip1m: string;
+    chip2: string;
+    chip2m: string;
+    chip3: string;
+    chip3m: string;
+    chip4: string;
+    chip4m: string;
+    msgPlaceholder: string;
+    send: string;
+    searchPlaceholder: string;
+    cancel: string;
+    allItems: string;
+    popular: string;
+    resultsOne: string;
+    resultsMany: string;
+    forQuery: string;
+    swap: string;
+    showAll: string;
+    viewAll: string;
+    clearSearch: string;
+    allCategories: string;
+    catTitle: string;
+    catSub: string;
+    close: string;
+    catSearch: string;
+    found: string;
+    noCats: string;
+    allIn: string;
+    alertsConfigure: string;
+    alertPrefs: string;
+    alertPrefsBody: string;
+    phoneLabel: string;
+    emailLabel: string;
+    settingsSaved: string;
+    savePrefs: string;
+    fProtected: string;
+    fSwaps: string;
+    fOffers: string;
+    fListings: string;
+    fAll: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -734,6 +799,71 @@ const en: UiStrings = {
     noReviews: "No reviews yet. Be the first to trade and review.",
     footer: "Your payment is held by Agoza until you inspect the item in person at a safe exchange hub.",
     verifiedBuyer: "Verified purchase",
+  },
+  misc: {
+    sliderTitle: "Offer slider",
+    ofAsk: "{pct}% of asking price",
+    yourOffer: "Your offer:",
+    savings: "You save",
+    aboveAsk: "Above asking",
+    min: "Min: {price}",
+    askingPrice: "Asking: {price}",
+    max: "Max: {price}",
+    fullAsk: "Full price",
+    likelyHigh: "Likely to be accepted",
+    likelyFair: "Reasonable offer",
+    likelyLow: "Low offer — the seller may decline",
+    chatBack: "All chats",
+    chatTitle: "Messages",
+    chatActive: "{n} conversations",
+    chatSingle: "1 conversation",
+    chatSearch: "Search by seller or item…",
+    chatNone: "No conversations match \"{q}\"",
+    viewItem: "View item",
+    chatSafeTitle: "Buyer protection",
+    chatSafeBody: "Don't pay outside Agoza before you have inspected the item in person.",
+    bargainSlider: "Offer slider",
+    chip1: "Is this still available?",
+    chip1m: "Is this still available?",
+    chip2: "Meet at a safe hub?",
+    chip2m: "Can we meet at a safe exchange hub?",
+    chip3: "Best cash price?",
+    chip3m: "What is your best cash price?",
+    chip4: "Open to a swap?",
+    chip4m: "Are you open to a swap with a cash balance?",
+    msgPlaceholder: "Message {name}…",
+    send: "Send message",
+    searchPlaceholder: "Search phones, laptops, cars, coffee, fashion, home…",
+    cancel: "Cancel",
+    allItems: "All items",
+    popular: "Popular searches",
+    resultsOne: "{n} result found",
+    resultsMany: "{n} results found",
+    forQuery: " for \"{q}\"",
+    swap: "Swap",
+    showAll: "Show all results",
+    viewAll: "View all in the feed",
+    clearSearch: "Clear search",
+    allCategories: "All categories",
+    catTitle: "Categories",
+    catSub: "Pick a category or browse its subcategories",
+    close: "Close",
+    catSearch: "Search categories and subcategories…",
+    found: "{n} matches",
+    noCats: "No categories match \"{q}\"",
+    allIn: "All {name}",
+    alertsConfigure: "Alert settings",
+    alertPrefs: "Alert preferences and contact details",
+    alertPrefsBody: "Choose where Agoza sends real-time updates, inspection codes and offers.",
+    phoneLabel: "Phone number for SMS alerts",
+    emailLabel: "Email address for receipts",
+    settingsSaved: "Settings updated",
+    savePrefs: "Save preferences",
+    fProtected: "Protected",
+    fSwaps: "Swaps",
+    fOffers: "Offers",
+    fListings: "Listings",
+    fAll: "All",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1128,6 +1258,71 @@ const am: DeepPartial<UiStrings> = {
     footer: "ዕቃውን በአካል በደህንነቱ በተጠበቀ የልውውጥ ማዕከል እስኪመረምሩ ድረስ ክፍያዎ በአጎዛ ይያዛል።",
     verifiedBuyer: "የተረጋገጠ ግዢ",
   },
+  misc: {
+    sliderTitle: "የቅናሽ ማንሸራተቻ",
+    ofAsk: "{pct}% ከመጀመሪያ ዋጋ",
+    yourOffer: "ቅናሽዎ፦",
+    savings: "ይቆጥባሉ",
+    aboveAsk: "ከመጀመሪያ ዋጋ በላይ",
+    min: "ዝቅተኛ፦ {price}",
+    askingPrice: "የመጀመሪያ ዋጋ፦ {price}",
+    max: "ከፍተኛ፦ {price}",
+    fullAsk: "ሙሉ ዋጋ",
+    likelyHigh: "የመቀበል ዕድሉ ከፍተኛ ነው",
+    likelyFair: "ተመጣጣኝ ቅናሽ",
+    likelyLow: "ዝቅተኛ ቅናሽ — ሻጩ ሊቀበል አይችልም",
+    chatBack: "ሁሉም ውይይቶች",
+    chatTitle: "መልዕክቶች",
+    chatActive: "{n} ውይይቶች",
+    chatSingle: "1 ውይይት",
+    chatSearch: "በሻጭ ወይም በዕቃ ይፈልጉ…",
+    chatNone: "ከ\"{q}\" ጋር የሚመሳሰል ውይይት የለም",
+    viewItem: "ዕቃውን ይመልከቱ",
+    chatSafeTitle: "የገዢ ጥበቃ",
+    chatSafeBody: "ዕቃውን በአካል ሳይመረምሩ ከአጎዛ ውጭ አይክፈሉ።",
+    bargainSlider: "የቅናሽ ማንሸራተቻ",
+    chip1: "አሁንም አለ?",
+    chip1m: "ይህ ዕቃ አሁንም አለ?",
+    chip2: "በደህና ማዕከል እንገናኝ?",
+    chip2m: "ደህንነቱ በተጠበቀ የልውውጥ ማዕከል መገናኘት እንችላለን?",
+    chip3: "የመጨረሻ የጥሬ ገንዘብ ዋጋ?",
+    chip3m: "የመጨረሻ የጥሬ ገንዘብ ዋጋዎ ስንት ነው?",
+    chip4: "ለልውውጥ ክፍት ነዎት?",
+    chip4m: "ከገንዘብ ማስተካከያ ጋር መለወጥ ይችላሉ?",
+    msgPlaceholder: "ለ{name} መልዕክት…",
+    send: "መልዕክት ላክ",
+    searchPlaceholder: "ስልኮችን፣ ላፕቶፖችን፣ መኪኖችን፣ ቡናን፣ ፋሽንን፣ የቤት ዕቃዎችን ይፈልጉ…",
+    cancel: "ሰርዝ",
+    allItems: "ሁሉም ዕቃዎች",
+    popular: "ተወዳጅ ፍለጋዎች",
+    resultsOne: "{n} ውጤት ተገኝቷል",
+    resultsMany: "{n} ውጤቶች ተገኝተዋል",
+    forQuery: " ለ\"{q}\"",
+    swap: "ልውውጥ",
+    showAll: "ሁሉንም ውጤቶች አሳይ",
+    viewAll: "ሁሉንም በዝርዝሩ ውስጥ ይመልከቱ",
+    clearSearch: "ፍለጋ አጽዳ",
+    allCategories: "ሁሉም ምድቦች",
+    catTitle: "ምድቦች",
+    catSub: "ምድብ ይምረጡ ወይም ንዑስ ምድቦችን ያስሱ",
+    close: "ዝጋ",
+    catSearch: "ምድቦችንና ንዑስ ምድቦችን ይፈልጉ…",
+    found: "{n} ተዛማጆች",
+    noCats: "ከ\"{q}\" ጋር የሚመሳሰል ምድብ የለም",
+    allIn: "ሁሉም {name}",
+    alertsConfigure: "የማሳወቂያ ቅንብሮች",
+    alertPrefs: "የማሳወቂያ ምርጫዎችና የመገናኛ መረጃ",
+    alertPrefsBody: "አጎዛ ወቅታዊ መረጃዎችን፣ የምርመራ ኮዶችንና ቅናሾችን የት እንደሚልክ ይምረጡ።",
+    phoneLabel: "ለኤስኤምኤስ ማሳወቂያ ስልክ ቁጥር",
+    emailLabel: "ለደረሰኝ ኢሜይል አድራሻ",
+    settingsSaved: "ቅንብሮች ተዘምነዋል",
+    savePrefs: "ምርጫዎችን አስቀምጥ",
+    fProtected: "የተጠበቁ",
+    fSwaps: "ልውውጦች",
+    fOffers: "ቅናሾች",
+    fListings: "ማስታወቂያዎች",
+    fAll: "ሁሉም",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -1520,6 +1715,71 @@ const ti: DeepPartial<UiStrings> = {
     noReviews: "ክሳብ ሕጂ ግምገማ የለን። ቀዳማይ ዓዲግካ ገምግም።",
     footer: "ነቲ ኣቕሓ ብኣካል ኣብ ውሑስ ማእከል ምልውዋጥ ክሳብ እትመርምሮ ክፍሊትካ ብኣጎዛ ይሕዝ።",
     verifiedBuyer: "ዝተረጋገጸ ዕዳጋ",
+  },
+  misc: {
+    sliderTitle: "መሰርሕ ዋጋ",
+    ofAsk: "{pct}% ካብ ናይ መጀመርታ ዋጋ",
+    yourOffer: "ዋጋኻ፦",
+    savings: "ትዕቅብ",
+    aboveAsk: "ልዕሊ ናይ መጀመርታ ዋጋ",
+    min: "ዝተሓተ፦ {price}",
+    askingPrice: "ናይ መጀመርታ ዋጋ፦ {price}",
+    max: "ዝለዓለ፦ {price}",
+    fullAsk: "ምሉእ ዋጋ",
+    likelyHigh: "ተቐባልነት ክህልዎ ይኽእል",
+    likelyFair: "ሚዛናዊ ዋጋ",
+    likelyLow: "ትሑት ዋጋ — ሸያጢ ክኽሕዶ ይኽእል",
+    chatBack: "ኩሉ ዕላላት",
+    chatTitle: "መልእኽትታት",
+    chatActive: "{n} ዕላላት",
+    chatSingle: "1 ዕላል",
+    chatSearch: "ብሸያጢ ወይ ኣቕሓ ድለ…",
+    chatNone: "ምስ \"{q}\" ዝሰማማዕ ዕላል የለን",
+    viewItem: "ኣቕሓ ርአ",
+    chatSafeTitle: "ሓለዋ ዓዳጊ",
+    chatSafeBody: "ነቲ ኣቕሓ ብኣካል ቅድሚ ምምርማርካ ካብ ኣጎዛ ወጻኢ ኣይትኽፈል።",
+    bargainSlider: "መሰርሕ ዋጋ",
+    chip1: "ገና ኣሎ ዶ?",
+    chip1m: "እዚ ኣቕሓ ገና ኣሎ ዶ?",
+    chip2: "ኣብ ውሑስ ማእከል ንራኸብ?",
+    chip2m: "ኣብ ውሑስ ማእከል ምልውዋጥ ክንራኸብ ንኽእል ዶ?",
+    chip3: "ዝተሓተ ናይ ገንዘብ ዋጋ?",
+    chip3m: "ዝተሓተ ናይ ጥረ ገንዘብ ዋጋኻ ክንደይ እዩ?",
+    chip4: "ንምልውዋጥ ክፉት ዲኻ?",
+    chip4m: "ምስ ምስትኽኻል ገንዘብ ክንቅይር ንኽእል ዶ?",
+    msgPlaceholder: "ን{name} መልእኽቲ…",
+    send: "መልእኽቲ ስደድ",
+    searchPlaceholder: "ተሌፎናት፣ ላፕቶፕ፣ መካይን፣ ቡን፣ ፋሽን፣ ኣቑሑ ገዛ ድለ…",
+    cancel: "ሰርዝ",
+    allItems: "ኩሉ ኣቑሑ",
+    popular: "ዝተፈተዉ ድለያታት",
+    resultsOne: "{n} ውጽኢት ተረኺቡ",
+    resultsMany: "{n} ውጽኢታት ተረኺቦም",
+    forQuery: " ን\"{q}\"",
+    swap: "ምልውዋጥ",
+    showAll: "ኩሉ ውጽኢታት ኣርእይ",
+    viewAll: "ኩሉ ኣብ ዝርዝር ርአ",
+    clearSearch: "ድለያ ኣጽሪ",
+    allCategories: "ኩሉ ምድባት",
+    catTitle: "ምድባት",
+    catSub: "ምድብ ምረጽ ወይ ንኡሳን ምድባት ርአ",
+    close: "ዕጸው",
+    catSearch: "ምድባትን ንኡሳን ምድባትን ድለ…",
+    found: "{n} ዝሰማምዑ",
+    noCats: "ምስ \"{q}\" ዝሰማማዕ ምድብ የለን",
+    allIn: "ኩሉ {name}",
+    alertsConfigure: "ቅጥዒታት መዘኻኸሪ",
+    alertPrefs: "ምርጫታት መዘኻኸሪን ሓበሬታ ርክብን",
+    alertPrefsBody: "ኣጎዛ ህሉው ሓበሬታ፣ ኮዳት ምርምራን ዋጋታትን ናበይ ከም ዝልእኽ ምረጽ።",
+    phoneLabel: "ቁጽሪ ተሌፎን ንመዘኻኸሪ ኤስኤምኤስ",
+    emailLabel: "ኣድራሻ ኢመይል ንቕብሊት",
+    settingsSaved: "ቅጥዒታት ተዘምኑ",
+    savePrefs: "ምርጫታት ዓቅብ",
+    fProtected: "ዝተሓለዉ",
+    fSwaps: "ምልውዋጥ",
+    fOffers: "ዋጋታት",
+    fListings: "መወዓውዒታት",
+    fAll: "ኩሉ",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -1914,6 +2174,71 @@ const om: DeepPartial<UiStrings> = {
     footer: "Kaffaltiin kee hanga wiirtuu jijjiirraa nageenya qabuutti meeshaa qaamaan ilaaltutti Agoza biraa qabama.",
     verifiedBuyer: "Bittaa mirkanaa'e",
   },
+  misc: {
+    sliderTitle: "Sirna gatii",
+    ofAsk: "{pct}% gatii gaafatamee irraa",
+    yourOffer: "Gatii kee:",
+    savings: "Ni qusattu",
+    aboveAsk: "Gatii gaafatamee ol",
+    min: "Xiqqaa: {price}",
+    askingPrice: "Gatii gaafatame: {price}",
+    max: "Olaanaa: {price}",
+    fullAsk: "Gatii guutuu",
+    likelyHigh: "Fudhatama argachuu danda'a",
+    likelyFair: "Gatii madaalawaa",
+    likelyLow: "Gatii gadi aanaa — gurgurtaan didu danda'a",
+    chatBack: "Haasaawwan hunda",
+    chatTitle: "Ergaawwan",
+    chatActive: "Haasaawwan {n}",
+    chatSingle: "Haasaa 1",
+    chatSearch: "Gurgurtaa ykn meeshaan barbaadi…",
+    chatNone: "\"{q}\" waliin kan walsimu hin jiru",
+    viewItem: "Meeshaa ilaali",
+    chatSafeTitle: "Eegumsa bitaa",
+    chatSafeBody: "Osoo meeshaa qaamaan hin ilaalin Agoza alatti hin kaffalin.",
+    bargainSlider: "Sirna gatii",
+    chip1: "Ammallee jiraa?",
+    chip1m: "Meeshaan kun ammallee jiraa?",
+    chip2: "Wiirtuu nageenya qabuutti wal argina?",
+    chip2m: "Wiirtuu jijjiirraa nageenya qabutti wal arguu dandeenyaa?",
+    chip3: "Gatii caasha gadi aanaa?",
+    chip3m: "Gatiin kee caasha gadi aanaan meeqa?",
+    chip4: "Jijjiirraaf banaadhaa?",
+    chip4m: "Maallaqa dabalataa waliin jijjiiruu dandeessaa?",
+    msgPlaceholder: "{name}tti ergaa…",
+    send: "Ergaa ergi",
+    searchPlaceholder: "Bilbila, laaptoppii, konkolaataa, buna, faashinii, mana barbaadi…",
+    cancel: "Haqi",
+    allItems: "Meeshaalee hunda",
+    popular: "Barbaacha beekamaa",
+    resultsOne: "Bu'aan {n} argameera",
+    resultsMany: "Bu'aaleen {n} argamaniiru",
+    forQuery: " \"{q}\"f",
+    swap: "Jijjiirraa",
+    showAll: "Bu'aalee hunda agarsiisi",
+    viewAll: "Hunda tarree keessatti ilaali",
+    clearSearch: "Barbaacha haqi",
+    allCategories: "Ramaddiiwwan hunda",
+    catTitle: "Ramaddiiwwan",
+    catSub: "Ramaddii filadhu ykn ramaddii xixiqqoo ilaali",
+    close: "Cufi",
+    catSearch: "Ramaddiiwwan barbaadi…",
+    found: "{n} walsimu",
+    noCats: "\"{q}\" waliin ramaddiin walsimu hin jiru",
+    allIn: "{name} hunda",
+    alertsConfigure: "Qindaa'ina beeksisaa",
+    alertPrefs: "Filannoo beeksisaa fi odeeffannoo quunnamtii",
+    alertPrefsBody: "Agoza odeeffannoo yeroo, koodii ilaalchaa fi gatii eessatti akka erguu filadhu.",
+    phoneLabel: "Lakkoofsa bilbilaa beeksisa SMS",
+    emailLabel: "Teessoo imeelii ragaa kaffaltiif",
+    settingsSaved: "Qindaa'inni haaromfameera",
+    savePrefs: "Filannoo olkaa'i",
+    fProtected: "Eegaman",
+    fSwaps: "Jijjiirraa",
+    fOffers: "Gatiiwwan",
+    fListings: "Beeksisota",
+    fAll: "Hunda",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -2306,6 +2631,71 @@ const so: DeepPartial<UiStrings> = {
     noReviews: "Weli faallo ma jirto. Noqo kii ugu horreeya.",
     footer: "Lacagtaada waxaa haya Agoza ilaa aad alaabta si toos ah uga baarto xarun is-weydaarsi oo ammaan ah.",
     verifiedBuyer: "Iibsi la xaqiijiyey",
+  },
+  misc: {
+    sliderTitle: "Sliderka qiimaha",
+    ofAsk: "{pct}% qiimaha la weydiiyay",
+    yourOffer: "Qiimahaaga:",
+    savings: "Waad badbaadisaa",
+    aboveAsk: "Ka sarreeya qiimaha la weydiiyay",
+    min: "Ugu yaraan: {price}",
+    askingPrice: "La weydiiyay: {price}",
+    max: "Ugu badnaan: {price}",
+    fullAsk: "Qiimaha buuxa",
+    likelyHigh: "Waxay u badan tahay inuu la aqbalo",
+    likelyFair: "Qiime macquul ah",
+    likelyLow: "Qiime hoose — iibiyuhu wuu diidi karaa",
+    chatBack: "Dhammaan sheekooyinka",
+    chatTitle: "Fariimaha",
+    chatActive: "{n} sheeko",
+    chatSingle: "1 sheeko",
+    chatSearch: "Ku raadi iibiye ama alaab…",
+    chatNone: "Sheeko la mid ah \"{q}\" ma jirto",
+    viewItem: "Eeg alaabta",
+    chatSafeTitle: "Ilaalinta iibsadaha",
+    chatSafeBody: "Ha bixin lacag Agoza ka baxsan ka hor inta aadan alaabta si toos ah u baarin.",
+    bargainSlider: "Sliderka qiimaha",
+    chip1: "Weli ma diyaar baa?",
+    chip1m: "Alaabtan weli ma diyaar baa?",
+    chip2: "Ma ku kulanno xarun ammaan ah?",
+    chip2m: "Ma ku kulmi karnaa xarun is-weydaarsi oo ammaan ah?",
+    chip3: "Qiimaha lacagta caddaanka ah ee ugu hooseeya?",
+    chip3m: "Waa maxay qiimahaaga ugu hooseeya ee lacag caddaan ah?",
+    chip4: "Ma u furan tahay isdhaafsi?",
+    chip4m: "Ma isdhaafsan kartaa adigoo lacag dheeraad ah leh?",
+    msgPlaceholder: "Fariin u dir {name}…",
+    send: "Dir fariinta",
+    searchPlaceholder: "Raadi taleefanno, laptop, gaadiid, bun, moodo, guri…",
+    cancel: "Jooji",
+    allItems: "Dhammaan alaabta",
+    popular: "Raadinaha caanka ah",
+    resultsOne: "{n} natiijo ayaa la helay",
+    resultsMany: "{n} natiijo ayaa la helay",
+    forQuery: " \"{q}\"",
+    swap: "Isdhaafsi",
+    showAll: "Muuji dhammaan natiijooyinka",
+    viewAll: "Dhammaan ka eeg liiska",
+    clearSearch: "Tirtir raadinta",
+    allCategories: "Dhammaan qaybaha",
+    catTitle: "Qaybaha",
+    catSub: "Dooro qayb ama daalacasho qaybaha hoose",
+    close: "Xir",
+    catSearch: "Raadi qaybo iyo qaybo hoose…",
+    found: "{n} ku habboon",
+    noCats: "Qayb la mid ah \"{q}\" ma jirto",
+    allIn: "Dhammaan {name}",
+    alertsConfigure: "Dejinta ogeysiisyada",
+    alertPrefs: "Doorashooyinka ogeysiisyada iyo xogta xiriirka",
+    alertPrefsBody: "Dooro halka Agoza ka dirto macluumaadka waqtiga dhabta ah, koodhka kormeerka iyo dalabyada.",
+    phoneLabel: "Lambarka taleefanka ee ogeysiisyada SMS",
+    emailLabel: "Cinwaanka iimaylka rasiidhada",
+    settingsSaved: "Dejinta waa la cusboonaysiiyey",
+    savePrefs: "Kaydi doorashooyinka",
+    fProtected: "La ilaaliyey",
+    fSwaps: "Isdhaafsi",
+    fOffers: "Dalabyo",
+    fListings: "Xayeysiisyo",
+    fAll: "Dhammaan",
   },
   auth: {
     titleSignup: "Samee akoon",

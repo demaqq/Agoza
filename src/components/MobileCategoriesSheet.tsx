@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { fmt } from '../i18n/translations';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CollectibleCategory } from '../types';
 import {
@@ -42,7 +43,9 @@ export const MobileCategoriesSheet: React.FC = () => {
     setIsMobileCategoriesOpen,
     filters,
     setFilters,
+    t,
   } = useMarketplace();
+  const m = t.misc;
 
   const [selectedCatId, setSelectedCatId] = useState<CollectibleCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
@@ -113,16 +116,16 @@ export const MobileCategoriesSheet: React.FC = () => {
                 className="p-1.5 rounded-xl bg-slate-100 dark:bg-[#251810] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1 text-xs font-semibold"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>All Categories</span>
+                <span>{m.allCategories}</span>
               </button>
             ) : (
               <div>
                 <h3 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Layers className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
-                  <span>Marketplace Categories</span>
+                  <span>{m.catTitle}</span>
                 </h3>
                 <span className="text-[11px] text-slate-500">
-                  Select category or explore verified subcategories
+                  {m.catSub}
                 </span>
               </div>
             )}
@@ -134,7 +137,7 @@ export const MobileCategoriesSheet: React.FC = () => {
               setSelectedCatId(null);
             }}
             className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#2d1c12] text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-            aria-label="Close"
+            aria-label={m.close}
           >
             <X className="w-4 h-4" />
           </button>
@@ -146,7 +149,7 @@ export const MobileCategoriesSheet: React.FC = () => {
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search all categories & subcategories..."
+              placeholder={m.catSearch}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full bg-white dark:bg-[#251810] text-slate-900 dark:text-white text-xs pl-8.5 pr-8 py-2 rounded-xl border border-slate-200 dark:border-[#473020] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -169,11 +172,11 @@ export const MobileCategoriesSheet: React.FC = () => {
             /* Search Results */
             <div className="space-y-2">
               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
-                Found {searchResults.length} matches
+                {fmt(m.found, { n: searchResults.length })}
               </span>
               {searchResults.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-400">
-                  No categories matching "{searchQuery}"
+                  {fmt(m.noCats, { q: searchQuery })}
                 </div>
               ) : (
                 searchResults.map(({ cat, sub }) => (
@@ -217,7 +220,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                   onClick={() => handleSelect(activeCategoryDef.id, 'all')}
                   className="px-3 py-1.5 rounded-xl bg-slate-900 text-white dark:bg-amber-400 dark:text-black text-xs font-bold shadow-xs cursor-pointer"
                 >
-                  All {activeCategoryDef.name}
+                  {fmt(m.allIn, { name: t.categoryNames[activeCategoryDef.id] || activeCategoryDef.name })}
                 </button>
               </div>
 
@@ -278,7 +281,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                 </div>
                 <div className="min-w-0">
                   <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
-                    All Treasures
+                    {m.allCategories}
                   </span>
                   <span className="text-[10px] font-serif text-slate-400 block">
                     ሁሉም ቅርሶች

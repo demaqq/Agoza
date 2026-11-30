@@ -15,6 +15,7 @@ export const ActivityFeedDrawer: React.FC = () => {
     formatPrice,
     t,
   } = useMarketplace();
+  const m = t.misc;
 
   const [filterType, setFilterType] = useState<'all' | 'escrow' | 'swap' | 'offer' | 'listing'>('all');
 
@@ -65,11 +66,11 @@ export const ActivityFeedDrawer: React.FC = () => {
         {/* Filter bar */}
         <div className="px-3 py-2 bg-slate-100 dark:bg-[#1a1009] border-b border-slate-200 dark:border-[#473020] flex gap-1.5 overflow-x-auto scrollbar-none text-xs">
           {[
-            { id: 'all', label: 'All' },
-            { id: 'escrow', label: '🛡️ Protected' },
-            { id: 'swap', label: '🔄 Swaps' },
-            { id: 'offer', label: '🏷️ Offers' },
-            { id: 'listing', label: '✨ Listings' },
+            { id: 'all', label: m.fAll },
+            { id: 'escrow', label: m.fProtected },
+            { id: 'swap', label: m.fSwaps },
+            { id: 'offer', label: m.fOffers },
+            { id: 'listing', label: m.fListings },
           ].map((tab) => (
             <button
               key={tab.id}

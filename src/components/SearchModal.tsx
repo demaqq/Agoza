@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { fmt } from '../i18n/translations';
 import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -36,7 +37,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
     setSelectedCollectible,
     formatPrice,
     setActiveView,
+    t,
   } = useMarketplace();
+  const m = t.misc;
 
   const [query, setQuery] = useState(filters.searchQuery || '');
   const [selectedCategory, setSelectedCategory] = useState<CollectibleCategory | 'all'>('all');
@@ -138,7 +141,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search phones, laptops, cars, coffee, fashion, home..."
+            placeholder={m.searchPlaceholder}
             className="flex-1 bg-transparent text-sm sm:text-base font-medium text-slate-900 dark:text-[#fbf5ef] placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none"
           />
 
@@ -147,7 +150,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               type="button"
               onClick={() => setQuery('')}
               className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
-              title="Clear search"
+              title={m.clearSearch}
+              aria-label={m.clearSearch}
             >
               <X className="w-4 h-4" />
             </button>
@@ -158,7 +162,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             onClick={onClose}
             className="px-3 py-1.5 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-[#342115] rounded-xl transition-colors cursor-pointer shrink-0"
           >
-            Cancel
+            {m.cancel}
           </button>
         </form>
 
@@ -173,7 +177,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                 : 'bg-white dark:bg-[#251810] text-slate-600 dark:text-[#b89f8b] border border-slate-200 dark:border-[#3d2516]'
             }`}
           >
-            All Items
+            {m.allItems}
           </button>
           {CATEGORIES_WITH_SUBCATEGORIES.map((cat) => (
             <button
@@ -186,7 +190,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   : 'bg-white dark:bg-[#251810] text-slate-600 dark:text-[#b89f8b] border border-slate-200 dark:border-[#3d2516]'
               }`}
             >
-              {cat.name}
+              {t.categoryNames[cat.id] || cat.name}
             </button>
           ))}
         </div>
@@ -198,7 +202,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#d4a373] uppercase tracking-wider mb-2.5">
                 <TrendingUp className="w-3.5 h-3.5" />
-                <span>Popular Searches in Ethiopia</span>
+                <span>{m.popular}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {POPULAR_SEARCH_TERMS.map((term) => (
@@ -219,8 +223,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           {/* Results count header */}
           <div className="flex items-center justify-between text-xs text-slate-500 dark:text-[#a8907f] pt-1">
             <span>
-              {matchingItems.length} {matchingItems.length === 1 ? 'result' : 'results'} found
-              {query.trim() ? ` for "${query}"` : ''}
+              {fmt(matchingItems.length === 1 ? m.resultsOne : m.resultsMany, { n: matchingItems.length })}
+              {query.trim() ? fmt(m.forQuery, { q: query }) : ''}
             </span>
             {matchingItems.length > 0 && query.trim() && (
               <button
@@ -228,7 +232,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                 onClick={() => handleExecuteSearch()}
                 className="text-[#1b5e20] dark:text-[#d4a373] font-bold hover:underline cursor-pointer flex items-center gap-1"
               >
-                <span>View all in feed</span>
+                <span>{m.viewAll}</span>
                 <ArrowRight className="w-3 h-3" />
               </button>
             )}
@@ -251,11 +255,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#d4a373] truncate">
-                      {item.category.replace('-', ' & ')}
+                      {t.categoryNames[item.category] || item.category}
                     </span>
                     <span className="text-[10px] text-slate-400">·</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {item.condition}
+                      {t.conditions[item.condition] || item.condition}
                     </span>
                   </div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#fbf5ef] truncate group-hover:text-[#1b5e20] dark:group-hover:text-[#d4a373] transition-colors">
@@ -278,7 +282,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                   </div>
                   {item.openToTrade && (
                     <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
-                      Swap
+                      {m.swap}
                     </span>
                   )}
                 </div>
@@ -306,7 +310,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
               onClick={() => handleExecuteSearch()}
               className="px-4 py-1.5 rounded-xl bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold cursor-pointer transition-colors"
             >
-              Show All Results
+              {m.showAll}
             </button>
           </div>
         )}
