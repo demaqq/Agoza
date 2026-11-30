@@ -7,7 +7,7 @@
  */
 import type { Auth, User } from 'firebase/auth';
 import type { UserAccount } from '../types';
-import { getFirebaseApp, getDb, isFirebaseConfigured, useEmulator } from './config';
+import { getFirebaseApp, getDb, isFirebaseEnabled } from './config';
 
 type AuthSdk = typeof import('firebase/auth');
 
@@ -25,12 +25,12 @@ let loadPromise: Promise<boolean> | null = null;
 function ensureAuth(): Promise<boolean> {
   if (loadPromise) return loadPromise;
   loadPromise = (async () => {
-    const app = getFirebaseApp();
+    const app = await getFirebaseApp();
     if (!app) return false;
     try {
       sdk = await import('firebase/auth');
       auth = sdk.getAuth(app);
-      if (useEmulator) sdk.connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
+      if (import.meta.env.VITE_USE_EMULATOR === 'true') sdk.connectAuthEmulator(auth, 'http://localhost:9099', { disableWarnings: true });
       return true;
     } catch (e) {
       console.warn('[firebase] Auth unavailable:', e);
@@ -40,7 +40,7 @@ function ensureAuth(): Promise<boolean> {
   return loadPromise;
 }
 
-export const isAuthAvailable = () => isFirebaseConfigured || useEmulator;
+export const isAuthAvailable = () => isFirebaseEnabled;
 
 /** Admins are granted server-side via the `isAdmin` field on users/{uid} (see firestore.rules). */
 const ADMIN_EMAILS = new Set(['admin@agoza.et', 'moderator@agoza.et']);
@@ -73,7 +73,7 @@ export async function signupUser(data: {
     sdk.sendEmailVerification(cred.user).catch((e) => console.warn('[auth] verification email failed:', e));
 
     // Profile doc is best-effort: the account exists even if this write fails.
-    const db = getDb();
+    const db = await getDb();
     if (db) {
       try {
         const { setDoc, doc, serverTimestamp } = await import('firebase/firestore');
@@ -125,7 +125,7 @@ export async function resetPassword(email: string): Promise<AuthResult> {
 }
 
 export async function fetchUserAccount(uid: string): Promise<FirebaseUserAccount | null> {
-  const db = getDb();
+  const db = await getDb();
   if (!db) return null;
   const { getDoc, doc } = await import('firebase/firestore');
   const snap = await getDoc(doc(db, 'users', uid));

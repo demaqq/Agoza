@@ -1,4 +1,5 @@
 import { fmt } from '../i18n/translations';
+import { ProductImage } from './ProductImage';
 import { getPlanText, getPlansUi } from '../i18n/plans';
 import { SUBSCRIPTION_PLANS } from '../data/plansData';
 import React, { useState } from 'react';
@@ -88,7 +89,7 @@ export const UserDashboardView: React.FC = () => {
                 {currentUser?.verified && <VerifiedBadge variant="profile" size="sm" label={d.verified} />}
                 <span className={`text-[10px] px-2 py-0.5 rounded font-mono font-bold flex items-center gap-1 border ${
                   userPlan === 'pro'
-                    ? 'bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border-amber-400'
+                    ? 'bg-slate-100 text-slate-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-400'
                     : userPlan === 'starter'
                     ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-400'
                     : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-300'
@@ -112,7 +113,7 @@ export const UserDashboardView: React.FC = () => {
           <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap">
             <button
               onClick={() => setIsPlansModalOpen(true)}
-              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 text-amber-900 dark:text-amber-300 border border-amber-400 font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+              className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 bg-slate-50 dark:bg-amber-950/40 hover:bg-slate-100 text-slate-800 dark:text-amber-300 border border-amber-400 font-bold text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
             >
               <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
               <span>{userPlan === 'free' ? d.upgradePlan : d.managePlan}</span>
@@ -132,7 +133,7 @@ export const UserDashboardView: React.FC = () => {
         {isAdmin && (
         <div className="mt-6 pt-5 border-t border-slate-100 dark:border-[#473020] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/50 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-amber-950/50 flex items-center justify-center text-emerald-700 dark:text-amber-400 shrink-0">
               <ShieldAlert className="w-4 h-4" />
             </div>
             <div>
@@ -256,13 +257,7 @@ export const UserDashboardView: React.FC = () => {
                   className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm"
                 >
                   <div className="flex items-start gap-4">
-                    <img
-                      src={ad.imageUrl}
-                      alt={ad.title}
-                      onClick={() => setSelectedCollectible(ad)}
-                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-cover cursor-pointer hover:opacity-90 transition-opacity"
-                      title="Click to view listing details"
-                    />
+                    <div onClick={() => setSelectedCollectible(ad)} className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl  cursor-pointer hover:opacity-90 transition-opacity overflow-hidden shrink-0"><ProductImage src={ad.imageUrl} alt={ad.title} category={ad.category} width={96} compact /></div>
                     <div>
                       <div className="flex items-center gap-2 mb-1">
                         <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
@@ -370,7 +365,7 @@ export const UserDashboardView: React.FC = () => {
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
                               : offer.status === 'declined'
                               ? 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-400'
-                              : 'bg-amber-100 text-amber-800 dark:bg-[#c5a059]/20 dark:text-[#c5a059]'
+                              : 'bg-slate-100 text-slate-800 dark:bg-[#c5a059]/20 dark:text-[#c5a059]'
                           }`}>
                             {statusLabel(offer.status)}
                           </span>
@@ -439,7 +434,7 @@ export const UserDashboardView: React.FC = () => {
                       <span className={`font-semibold text-[11px] px-2 py-0.5 rounded ${
                         isReleased
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
-                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+                          : 'bg-slate-100 text-slate-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}>
                         {isReleased ? `✓ ${d.completed}` : d.inTrust}
                       </span>
@@ -521,7 +516,7 @@ export const UserDashboardView: React.FC = () => {
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.cityLabel}</span>
                 <span className="text-[11px] text-slate-500">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
               </div>
-              <span className="text-amber-600 dark:text-amber-400 font-mono font-bold">
+              <span className="text-emerald-700 dark:text-amber-400 font-mono font-bold">
                 {currentUser?.city || selectedCity || 'Addis Ababa'}
               </span>
             </div>
@@ -617,7 +612,7 @@ export const UserDashboardView: React.FC = () => {
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
                 <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelBoost}</span>
-                <span className="text-xs font-bold text-amber-600 dark:text-amber-400 font-mono mt-1 block">
+                <span className="text-xs font-bold text-emerald-700 dark:text-amber-400 font-mono mt-1 block">
                   {getPlanText(activePlanDetails, language).visibilityBoost}
                 </span>
                 <span className="text-[9px] text-slate-500">{d.priority}</span>
@@ -646,7 +641,7 @@ export const UserDashboardView: React.FC = () => {
                   <p className="text-[10px] text-slate-500 mt-1">{d.starterShort}</p>
                 </div>
 
-                <div className={`p-3 rounded-xl border ${userPlan === 'pro' ? 'border-amber-400 bg-amber-50/50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
+                <div className={`p-3 rounded-xl border ${userPlan === 'pro' ? 'border-amber-400 bg-slate-50/50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold">{planName('pro')}</span>
                     <span className="font-mono font-bold text-amber-500">{formatPrice(1499)}{pu.perMonth}</span>

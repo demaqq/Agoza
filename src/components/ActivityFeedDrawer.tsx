@@ -102,7 +102,7 @@ export const ActivityFeedDrawer: React.FC = () => {
                   <div
                     className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
                       isEscrow
-                        ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-[#c5a059] border border-amber-300 dark:border-amber-800/50'
+                        ? 'bg-slate-100 dark:bg-amber-950/60 text-slate-800 dark:text-[#c5a059] border border-slate-200 dark:border-amber-800/50'
                         : isSwap
                         ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/50'
                         : isOffer

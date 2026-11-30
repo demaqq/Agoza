@@ -130,7 +130,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
       {label && (
         <label className="block text-xs font-bold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5 flex items-center justify-between">
           <span>{label}</span>
-          <span className="text-[11px] text-amber-700 dark:text-amber-400 font-semibold">
+          <span className="text-[11px] text-emerald-700 dark:text-amber-400 font-semibold">
             Pro Selector
           </span>
         </label>
@@ -139,7 +139,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
       {/* Trigger Card: Sleek, high-density, professional */}
       <div
         onClick={() => setIsOpen(true)}
-        className="group relative w-full p-3.5 rounded-2xl bg-white dark:bg-[#251810] hover:bg-amber-50/40 dark:hover:bg-[#382214] border border-slate-200 dark:border-[#473020] hover:border-[#1b5e20] dark:hover:border-[#c5a059] text-left transition-all cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between gap-3"
+        className="group relative w-full p-3.5 rounded-2xl bg-white dark:bg-[#251810] hover:bg-slate-50/40 dark:hover:bg-[#382214] border border-slate-200 dark:border-[#473020] hover:border-[#1b5e20] dark:hover:border-[#c5a059] text-left transition-all cursor-pointer shadow-xs hover:shadow-md flex items-center justify-between gap-3"
       >
         <div className="flex items-center gap-3.5 min-w-0">
           <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${currentCategoryDef.badgeColor} shadow-2xs group-hover:scale-105 transition-transform`}>
@@ -151,7 +151,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
               <span className="text-sm font-bold text-slate-900 dark:text-white truncate">
                 {currentCategoryDef.name}
               </span>
-              <span className="text-xs font-serif text-amber-700 dark:text-[#c5a059]">
+              <span className="text-xs font-serif text-emerald-700 dark:text-[#c5a059]">
                 ({currentCategoryDef.amharic})
               </span>
             </div>
@@ -192,7 +192,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
             <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-800 dark:text-amber-300 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-amber-950/60 border border-slate-200 dark:border-amber-700 text-slate-800 dark:text-amber-300 flex items-center justify-center">
                     <Layers className="w-4 h-4" />
                   </div>
                   <div>
@@ -248,7 +248,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                      className="text-emerald-700 dark:text-amber-400 hover:underline cursor-pointer"
                     >
                       Clear search
                     </button>
@@ -282,7 +282,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                                 <Icon className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block truncate">
+                                <span className="text-[10px] font-bold text-emerald-700 dark:text-amber-400 uppercase tracking-wider block truncate">
                                   {category.name}
                                 </span>
                                 <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
@@ -336,7 +336,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                           <div className="flex items-center gap-2.5 min-w-0">
                             <Icon
                               className={`w-4 h-4 shrink-0 ${
-                                isSelectedCat ? 'text-white dark:text-[#0b0c10]' : 'text-amber-600 dark:text-amber-400'
+                                isSelectedCat ? 'text-white dark:text-[#0b0c10]' : 'text-emerald-700 dark:text-amber-400'
                               }`}
                             />
                             <div className="min-w-0">
@@ -379,7 +379,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                           <h4 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                             {activeCategoryTabDef.name} Subcategories
                           </h4>
-                          <span className="text-xs font-serif text-amber-700 dark:text-[#c5a059]">
+                          <span className="text-xs font-serif text-emerald-700 dark:text-[#c5a059]">
                             ({activeCategoryTabDef.amharic})
                           </span>
                         </div>
@@ -408,7 +408,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                             className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 group ${
                               isThisSelected
                                 ? 'bg-emerald-50 dark:bg-emerald-950/40 border-[#1b5e20] dark:border-[#c5a059] shadow-xs ring-1 ring-[#1b5e20]/20 dark:ring-[#c5a059]/30'
-                                : 'bg-slate-50/80 dark:bg-[#2d1c12] border-slate-200 dark:border-[#382214] hover:bg-amber-50/50 dark:hover:bg-[#382214] hover:border-amber-300 dark:hover:border-amber-700/60'
+                                : 'bg-slate-50/80 dark:bg-[#2d1c12] border-slate-200 dark:border-[#382214] hover:bg-slate-50/50 dark:hover:bg-[#382214] hover:border-emerald-600 dark:hover:border-amber-700/60'
                             }`}
                           >
                             <div className="min-w-0 flex-1">

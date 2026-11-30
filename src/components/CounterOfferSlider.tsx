@@ -25,7 +25,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
   // Ethiopian cultural negotiation likelihood calculation
   let likelihoodText = 'Fair Market Bargain (ሚዛናዊ ድርድር)';
   let likelihoodAmharic = 'ተቀባይነት ያለው ቅናሽ';
-  let likelihoodColor = 'text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40';
+  let likelihoodColor = 'text-emerald-700 dark:text-amber-400 border-slate-200 dark:border-amber-700 bg-slate-50 dark:bg-amber-950/40';
   let gaugeWidth = 70;
 
   if (percentageOfOriginal >= 92) {
@@ -46,14 +46,14 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
   };
 
   return (
-    <div className="p-4 rounded-2xl bg-amber-50/50 dark:bg-[#1a110a] border border-amber-200 dark:border-[#422919] space-y-4">
+    <div className="p-4 rounded-2xl bg-slate-50/50 dark:bg-[#1a110a] border border-slate-200 dark:border-[#422919] space-y-4">
       {/* Header Info */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-[#f7ede2]">
-          <Tag className="w-4 h-4 text-amber-700 dark:text-[#d4a373]" />
+          <Tag className="w-4 h-4 text-emerald-700 dark:text-[#d4a373]" />
           <span>Interactive Bargain Slider (የዋጋ ድርድር)</span>
         </div>
-        <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-amber-800 dark:text-[#d4a373]">
+        <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-slate-800 dark:text-[#d4a373]">
           <CoffeeBeansIcon className="w-3.5 h-3.5" />
           <span>{percentageOfOriginal}% of Ask</span>
         </div>
@@ -132,7 +132,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
               className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border transition-all cursor-pointer min-h-[36px] ${
                 isSelected
                   ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373] shadow-xs'
-                  : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-amber-400'
+                  : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-emerald-600'
               }`}
             >
               -{pct}%
@@ -145,7 +145,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           className={`px-2.5 py-1 text-xs font-mono font-bold rounded-lg border transition-all cursor-pointer min-h-[36px] ml-auto ${
             currentOfferETB === originalPriceETB
               ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#d4a373] dark:text-[#1e130c] dark:border-[#d4a373] shadow-xs'
-              : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-amber-400'
+              : 'bg-white dark:bg-[#251810] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221] hover:border-emerald-600'
           }`}
         >
           100% Ask

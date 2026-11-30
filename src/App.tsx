@@ -37,7 +37,7 @@ const AppContent: React.FC = () => {
   const { activeView, isSearchModalOpen, setIsSearchModalOpen } = useMarketplace();
 
   return (
-    <div className="min-h-screen bg-[#fdfbf7] dark:bg-[#1e130c] text-slate-900 dark:text-[#fbf5ef] flex flex-col selection:bg-[#1b5e20]/20 dark:selection:bg-[#d4a373]/30 transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#1e130c] text-slate-900 dark:text-[#fbf5ef] flex flex-col selection:bg-[#1b5e20]/20 dark:selection:bg-[#d4a373]/30 transition-colors">
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#d4a373] focus:text-[#1e130c] focus:font-bold">
         Skip to content
       </a>

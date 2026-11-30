@@ -11,25 +11,12 @@
  *   alerts/{id}            — alert notifications
  *   userSettings/{uid}     — per-user preferences (watchlist, alert settings)
  *
- * Security rules enforce per-user scoping (see firestore.rules).
+ * The Firestore SDK is loaded on first use, so visitors who never sign in (or
+ * deployments without Firebase) never download it. Security rules enforce
+ * per-user scoping (see firestore.rules).
  */
 
-import {
-  collection,
-  doc,
-  setDoc,
-  updateDoc,
-  getDoc,
-  arrayUnion,
-  getDocs,
-  query,
-  where,
-  onSnapshot,
-  serverTimestamp,
-  type Unsubscribe,
-  type QuerySnapshot,
-  type DocumentData,
-} from 'firebase/firestore';
+import type { Unsubscribe, DocumentData, QuerySnapshot } from 'firebase/firestore';
 import { getDb } from './config';
 import type { Collectible, TradeOffer, EscrowTransaction, ChatThread, SellerReview, AlertNotification, AlertSettings } from '../types';
 
@@ -43,9 +30,14 @@ const COL = {
   userSettings: 'userSettings',
 } as const;
 
-/** Returns Firestore, or null when Firebase isn't configured (offline demo mode). */
-function requireDb() {
-  return getDb();
+type FsModule = typeof import('firebase/firestore');
+
+/** Firestore handle + SDK helpers, or null when Firebase isn't configured (offline demo mode). */
+async function fs() {
+  const db = await getDb();
+  if (!db) return null;
+  const sdk: FsModule = await import('firebase/firestore');
+  return { db, ...sdk };
 }
 
 function snapshotToData<T>(snap: QuerySnapshot): T[] {
@@ -54,118 +46,122 @@ function snapshotToData<T>(snap: QuerySnapshot): T[] {
 
 // ---- Listings ----
 export async function saveListing(listing: Collectible): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.listings, listing.id), {
-    ...listing,
-    updatedAt: serverTimestamp(),
-  }, { merge: true });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.listings, listing.id), { ...listing, updatedAt: f.serverTimestamp() }, { merge: true });
 }
 
 export async function updateListing(id: string, data: Partial<Collectible>): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await updateDoc(doc(db, COL.listings, id), { ...data, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.updateDoc(f.doc(f.db, COL.listings, id), { ...data, updatedAt: f.serverTimestamp() });
 }
 
 export async function deleteListingDoc(id: string): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await updateDoc(doc(db, COL.listings, id), {
+  const f = await fs();
+  if (!f) return;
+  await f.updateDoc(f.doc(f.db, COL.listings, id), {
     status: 'deleted',
     moderationStatus: 'deleted',
-    deletedAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+    deletedAt: f.serverTimestamp(),
+    updatedAt: f.serverTimestamp(),
   });
 }
 
 export async function fetchListings(): Promise<Collectible[]> {
-  const db = requireDb();
-  if (!db) return [];
-  const snap = await getDocs(query(collection(db, COL.listings), where('status', '==', 'active')));
+  const f = await fs();
+  if (!f) return [];
+  const snap = await f.getDocs(f.query(f.collection(f.db, COL.listings), f.where('status', '==', 'active')));
   return snapshotToData<Collectible>(snap);
 }
 
 export function subscribeToListings(cb: (items: Collectible[]) => void): Unsubscribe {
-  const db = requireDb();
-  if (!db) return () => {};
-  return onSnapshot(
-    query(collection(db, COL.listings), where('status', '==', 'active')),
-    (snap) => cb(snapshotToData<Collectible>(snap))
-  );
+  let unsub: Unsubscribe | null = null;
+  let cancelled = false;
+  fs().then((f) => {
+    if (!f || cancelled) return;
+    unsub = f.onSnapshot(
+      f.query(f.collection(f.db, COL.listings), f.where('status', '==', 'active')),
+      (snap) => cb(snapshotToData<Collectible>(snap))
+    );
+  });
+  return () => {
+    cancelled = true;
+    unsub?.();
+  };
 }
 
 // ---- Offers ----
 export async function saveOffer(offer: TradeOffer): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.offers, offer.id), { ...offer, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.offers, offer.id), { ...offer, updatedAt: f.serverTimestamp() });
 }
 
 export async function updateOfferStatus(id: string, status: TradeOffer['status'], counterAmount?: number): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  const data: DocumentData = { status, updatedAt: serverTimestamp() };
+  const f = await fs();
+  if (!f) return;
+  const data: DocumentData = { status, updatedAt: f.serverTimestamp() };
   if (counterAmount !== undefined) data.counterAmountETB = counterAmount;
-  await updateDoc(doc(db, COL.offers, id), data);
+  await f.updateDoc(f.doc(f.db, COL.offers, id), data);
 }
 
 // ---- Escrow ----
 export async function saveEscrow(order: EscrowTransaction): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.escrow, order.id), { ...order, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.escrow, order.id), { ...order, updatedAt: f.serverTimestamp() });
 }
 
 export async function updateEscrow(id: string, data: Partial<EscrowTransaction>): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await updateDoc(doc(db, COL.escrow, id), { ...data, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.updateDoc(f.doc(f.db, COL.escrow, id), { ...data, updatedAt: f.serverTimestamp() });
 }
 
 // ---- Chats ----
 export async function saveChatThread(thread: ChatThread): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.chats, thread.id), { ...thread, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.chats, thread.id), { ...thread, updatedAt: f.serverTimestamp() });
 }
 
 export async function addMessageToThread(threadId: string, message: ChatThread['messages'][number]): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await updateDoc(doc(db, COL.chats, threadId), {
-    messages: arrayUnion(message),
+  const f = await fs();
+  if (!f) return;
+  await f.updateDoc(f.doc(f.db, COL.chats, threadId), {
+    messages: f.arrayUnion(message),
     lastMessage: message.text,
-    updatedAt: serverTimestamp(),
+    updatedAt: f.serverTimestamp(),
   });
 }
 
 // ---- Reviews ----
 export async function saveReview(review: SellerReview): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.reviews, review.id), { ...review, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.reviews, review.id), { ...review, updatedAt: f.serverTimestamp() });
 }
 
 // ---- Alerts ----
 export async function saveAlert(alert: AlertNotification): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.alerts, alert.id), { ...alert, updatedAt: serverTimestamp() });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.alerts, alert.id), { ...alert, updatedAt: f.serverTimestamp() });
 }
 
 // ---- User settings (watchlist, alert settings) ----
 export async function saveUserSettings(uid: string, data: { watchlist?: string[]; alertSettings?: AlertSettings }): Promise<void> {
-  const db = requireDb();
-  if (!db) return;
-  await setDoc(doc(db, COL.userSettings, uid), { ...data, updatedAt: serverTimestamp() }, { merge: true });
+  const f = await fs();
+  if (!f) return;
+  await f.setDoc(f.doc(f.db, COL.userSettings, uid), { ...data, updatedAt: f.serverTimestamp() }, { merge: true });
 }
 
 export async function fetchUserSettings(uid: string): Promise<{ watchlist?: string[]; alertSettings?: AlertSettings } | null> {
-  const db = requireDb();
-  if (!db) return null;
-  const snap = await getDoc(doc(db, COL.userSettings, uid));
-  return snap.exists() ? (snap.data() as any) : null;
+  const f = await fs();
+  if (!f) return null;
+  const snap = await f.getDoc(f.doc(f.db, COL.userSettings, uid));
+  return snap.exists() ? (snap.data() as { watchlist?: string[]; alertSettings?: AlertSettings }) : null;
 }
 
 export default {

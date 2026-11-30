@@ -3,6 +3,7 @@ import { Collectible } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Bookmark, MapPin, ArrowRight } from 'lucide-react';
 import { VerifiedBadge } from './VerifiedBadge';
+import { ProductImage } from './ProductImage';
 import { MarketInsightBadge } from './MarketInsightBadge';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
@@ -36,39 +37,14 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible })
         className="relative aspect-[4/3] bg-[#f6f6f6] dark:bg-[#1a1009] overflow-hidden cursor-pointer"
         title="Click to view image and listing details"
       >
-        <img
-          src={collectible.imageUrl}
-          alt={collectible.title}
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300 ease-out"
-          onError={(e) => {
-            const target = e.currentTarget;
-            target.style.display = 'none';
-            if (target.nextElementSibling) {
-              (target.nextElementSibling as HTMLElement).style.display = 'flex';
-            }
-          }}
-        />
-
-        {/* Fallback Container */}
-        <div
-          style={{ display: 'none' }}
-          className="w-full h-full flex flex-col items-center justify-center bg-neutral-200 dark:bg-[#251810] p-6 text-center"
-        >
-          <div className="w-12 h-12 rounded-full bg-neutral-900/10 dark:bg-white/10 flex items-center justify-center text-neutral-900 dark:text-white mb-2 font-bold text-lg">
-            AG
-          </div>
-          <span className="text-xs text-neutral-600 dark:text-neutral-400 font-medium max-w-[180px] line-clamp-2">
-            {collectible.title}
-          </span>
+        <div className="absolute inset-0 group-hover:scale-105 transition-transform duration-300">
+          <ProductImage src={collectible.imageUrl} alt={collectible.title} category={collectible.category} width={420} />
         </div>
 
         {/* SINGLE CLEAN Image Footer: "Agoza Marketplace" Brand + City / Location */}
         <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-black/90 via-black/60 to-transparent pt-4 pb-2 px-2.5 flex items-center justify-between text-white pointer-events-none select-none z-10">
           <div className="flex items-center gap-1.5">
-            <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 border border-white/50 bg-amber-50">
+            <div className="w-4 h-4 rounded-full overflow-hidden shrink-0 border border-white/50 bg-slate-50">
               <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
             </div>
             <span className="text-[10px] font-bold tracking-wider text-white">
@@ -123,7 +99,7 @@ export const CollectibleCard: React.FC<CollectibleCardProps> = ({ collectible })
           {/* Seller Reputation */}
           <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400 mb-3">
             <span className="font-medium truncate max-w-[120px]">{collectible.seller.name}</span>
-            <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400 font-bold">
+            <span className="font-mono text-[11px] text-emerald-700 dark:text-amber-400 font-bold">
               {collectible.seller.totalTrades > 0 ? `★ ${collectible.seller.rating} (${collectible.seller.totalTrades})` : t.card.newSeller}
             </span>
           </div>

@@ -7,9 +7,9 @@ export const Footer: React.FC = () => {
   const { setActiveView, setIsPlansModalOpen, t } = useMarketplace();
 
   return (
-    <footer className="bg-[#fefce8] dark:bg-[#170e08] border-t border-amber-200/90 dark:border-[#382212] text-xs text-slate-600 dark:text-[#b8a391] pt-12 pb-24 lg:pb-12 transition-colors">
+    <footer className="bg-slate-50 dark:bg-[#170e08] border-t border-slate-200/90 dark:border-[#382212] text-xs text-slate-600 dark:text-[#b8a391] pt-12 pb-24 lg:pb-12 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-amber-200/70 dark:border-[#2e1b0e]">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-200/70 dark:border-[#2e1b0e]">
           <div>
             <div className="mb-2">
               <Logo size="sm" showText={true} />
@@ -28,7 +28,7 @@ export const Footer: React.FC = () => {
             </button>
             <button
               onClick={() => setIsPlansModalOpen(true)}
-              className="hover:text-amber-800 dark:hover:text-amber-300 font-semibold text-amber-700 dark:text-[#d4a373] transition-colors cursor-pointer"
+              className="hover:text-slate-800 dark:hover:text-amber-300 font-semibold text-emerald-700 dark:text-[#d4a373] transition-colors cursor-pointer"
             >
               {t.footer.plans}
             </button>

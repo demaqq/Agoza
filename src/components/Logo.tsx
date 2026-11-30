@@ -34,7 +34,7 @@ export const Logo: React.FC<LogoProps> = ({
   if (variant === 'attached' || variant === 'full') {
     return (
       <div className={`inline-flex items-center gap-3 px-3.5 py-2 rounded-2xl bg-white/95 dark:bg-[#1a1009]/95 border border-[#1b5e20]/30 dark:border-[#c5a059]/40 shadow-sm backdrop-blur-md transition-colors ${className}`}>
-        <div className={`relative ${iconSizes[size]} shrink-0 rounded-xl overflow-hidden shadow-xs border border-amber-400/40 bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center`}>
+        <div className={`relative ${iconSizes[size]} shrink-0 rounded-xl overflow-hidden shadow-xs border border-amber-400/40 bg-slate-50 dark:bg-amber-950/30 flex items-center justify-center`}>
           <img
             src={agozaLogoImg}
             alt="Agoza"
@@ -92,7 +92,7 @@ export const Logo: React.FC<LogoProps> = ({
             </span>
           </div>
           {subtitle && (
-            <span className="text-[9px] tracking-wide text-amber-600 dark:text-amber-400 mt-0.5 font-medium">
+            <span className="text-[9px] tracking-wide text-emerald-700 dark:text-amber-400 mt-0.5 font-medium">
               {subtitle}
             </span>
           )}

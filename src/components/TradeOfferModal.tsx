@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Tag, X, Check, ArrowRight } from 'lucide-react';
@@ -64,7 +65,7 @@ export const TradeOfferModal: React.FC = () => {
       <div className="relative w-full max-w-lg bg-white dark:bg-[#1e130c] border border-amber-900/30 dark:border-[#422919] rounded-3xl shadow-2xl overflow-hidden my-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#382316] bg-slate-50 dark:bg-[#251810]">
           <div className="flex items-center gap-2">
-            <Tag className="w-4 h-4 text-amber-700 dark:text-[#d4a373]" />
+            <Tag className="w-4 h-4 text-emerald-700 dark:text-[#d4a373]" />
             <h3 className="font-cinzel text-base font-bold text-slate-900 dark:text-[#fbf5ef]">
               {o.title}
             </h3>
@@ -84,11 +85,7 @@ export const TradeOfferModal: React.FC = () => {
               {/* Item Preview */}
               <div className="flex items-center gap-3 p-3 bg-[#251810] border border-[#382214] rounded-xl">
                 <div className="relative w-14 h-14 rounded-lg overflow-hidden shrink-0 border border-amber-400/40">
-                  <img
-                    src={selectedCollectible.imageUrl}
-                    alt={selectedCollectible.title}
-                    className="w-full h-full object-cover"
-                  />
+                  <div className="w-full h-full overflow-hidden"><ProductImage src={selectedCollectible.imageUrl} alt={selectedCollectible.title} category={selectedCollectible.category} width={56} compact /></div>
                   <div className="absolute bottom-0 inset-x-0 bg-black/85 text-[7px] font-serif text-amber-300 text-center font-bold">
                     አጎዛ
                   </div>

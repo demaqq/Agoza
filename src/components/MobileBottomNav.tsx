@@ -92,7 +92,7 @@ export const MobileBottomNav: React.FC = () => {
             }`}
           >
             <ShieldAlert className="w-5 h-5 text-amber-500" />
-            <span className="text-[10px] leading-tight tracking-tight mt-0.5 max-w-full truncate px-0.5 text-amber-600 dark:text-amber-400 font-semibold">{t.nav.admin}</span>
+            <span className="text-[10px] leading-tight tracking-tight mt-0.5 max-w-full truncate px-0.5 text-emerald-700 dark:text-amber-400 font-semibold">{t.nav.admin}</span>
           </button>
         )}
       </div>

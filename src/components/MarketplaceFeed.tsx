@@ -10,6 +10,7 @@ import { HeroBanner } from './HeroBanner';
 import { fmt } from '../i18n/translations';
 import { FilterBar } from './FilterBar';
 import { CustomerWiseBar } from './CustomerWiseBar';
+import { CategoryShowcase } from './CategoryShowcase';
 import {
   RotateCcw,
   X,
@@ -229,6 +230,8 @@ export const MarketplaceFeed: React.FC = () => {
       {/* Campaign Hero Banner */}
       <HeroBanner />
 
+      <CategoryShowcase />
+
       {/* Customer-Wise Personalization Suite */}
       <CustomerWiseBar />
 
@@ -269,10 +272,10 @@ export const MarketplaceFeed: React.FC = () => {
                     }
                     setIsBunaBlessingOpen(true);
                   }}
-                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600/10 hover:bg-amber-600/20 text-amber-900 dark:text-[#d4a373] dark:bg-[#342115] dark:hover:bg-[#452c1d] border border-amber-300 dark:border-[#473020] cursor-pointer flex items-center gap-1.5 transition-colors min-h-[36px]"
+                  className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600/10 hover:bg-amber-600/20 text-slate-800 dark:text-[#d4a373] dark:bg-[#342115] dark:hover:bg-[#452c1d] border border-slate-200 dark:border-[#473020] cursor-pointer flex items-center gap-1.5 transition-colors min-h-[36px]"
                   title="Ethiopian Buna Blessing (የቡና ምርቃት)"
                 >
-                  <JebenaIcon className="w-3.5 h-3.5 text-amber-700 dark:text-[#d4a373]" />
+                  <JebenaIcon className="w-3.5 h-3.5 text-emerald-700 dark:text-[#d4a373]" />
                   <span>{t.feed.bunaBlessing}</span>
                 </button>
 
@@ -327,7 +330,7 @@ export const MarketplaceFeed: React.FC = () => {
                 </span>
 
                 {filters.searchQuery && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100/90 text-amber-950 dark:bg-[#342115] dark:text-[#f3ddc9] border border-amber-300 dark:border-[#473020]">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-100/90 text-slate-900 dark:bg-[#342115] dark:text-[#f3ddc9] border border-slate-200 dark:border-[#473020]">
                     <span>{fmt(t.feed.searchChip, { q: filters.searchQuery })}</span>
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
@@ -419,7 +422,7 @@ export const MarketplaceFeed: React.FC = () => {
                 )}
 
                 {filters.maxPrice > 0 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 text-slate-800 dark:bg-amber-950/40 dark:text-amber-300 border border-slate-200 dark:border-amber-800">
                     <span>{fmt(t.feed.under, { price: formatPrice(filters.maxPrice) })}</span>
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, maxPrice: 0 }))}
@@ -443,9 +446,9 @@ export const MarketplaceFeed: React.FC = () => {
 
             {/* Gesture Tip Bar (dismissible) */}
             {showGestureTip && (
-              <div className="mb-5 flex items-center justify-between gap-2 p-2.5 px-3.5 rounded-xl bg-amber-100/50 dark:bg-[#251810] border border-amber-200/60 dark:border-[#3d2719] text-xs">
+              <div className="mb-5 flex items-center justify-between gap-2 p-2.5 px-3.5 rounded-xl bg-slate-100/50 dark:bg-[#251810] border border-slate-200/60 dark:border-[#3d2719] text-xs">
                 <div className="flex items-center gap-2">
-                  <CoffeeBeansIcon className="w-4 h-4 text-amber-700 dark:text-[#d4a373] shrink-0" />
+                  <CoffeeBeansIcon className="w-4 h-4 text-emerald-700 dark:text-[#d4a373] shrink-0" />
                   <span className="text-slate-700 dark:text-[#e4d4c4]">
                     <strong className="text-slate-900 dark:text-[#f8edd6]">{t.feed.tipTitle}</strong> {t.feed.tip}
                   </span>
@@ -453,7 +456,7 @@ export const MarketplaceFeed: React.FC = () => {
                 <button
                   type="button"
                   onClick={dismissGestureTip}
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-[#a8907f] dark:hover:text-white hover:bg-amber-200/50 dark:hover:bg-[#382214] cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 dark:text-[#a8907f] dark:hover:text-white hover:bg-slate-200/50 dark:hover:bg-[#382214] cursor-pointer shrink-0"
                   aria-label={t.feed.dismiss}
                   title={t.feed.dismiss}
                 >
@@ -488,9 +491,10 @@ export const MarketplaceFeed: React.FC = () => {
                     : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
                 }`}
               >
-                {sortedCollectibles.map((item) => (
+                {sortedCollectibles.map((item, index) => (
                   <CustomerGestureCard
                     key={item.id}
+                    priority={index < 4}
                     collectible={item}
                     onQuickInspect={(col) => setInspectingItem(col)}
                     onDismissItem={handleDismissItem}
@@ -500,7 +504,7 @@ export const MarketplaceFeed: React.FC = () => {
             ) : (
               /* High quality Empty State */
               <div className="py-16 text-center bg-white dark:bg-[#251810] rounded-3xl border border-slate-200 dark:border-[#422919] p-8 max-w-lg mx-auto shadow-sm">
-                <div className="w-14 h-14 rounded-full bg-amber-50 dark:bg-[#342318] border border-amber-200 dark:border-[#4d3221] flex items-center justify-center mx-auto text-amber-800 dark:text-[#d4a373] mb-4">
+                <div className="w-14 h-14 rounded-full bg-slate-50 dark:bg-[#342318] border border-slate-200 dark:border-[#4d3221] flex items-center justify-center mx-auto text-slate-800 dark:text-[#d4a373] mb-4">
                   <Search className="w-6 h-6" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-[#fbf5ef] mb-2">
@@ -514,7 +518,7 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       key={q}
                       onClick={() => setFilters((prev) => ({ ...prev, searchQuery: q }))}
-                      className="px-3 py-1 text-xs rounded-lg bg-amber-100/70 hover:bg-amber-100 text-amber-900 dark:bg-[#342115] dark:text-[#d4a373] cursor-pointer"
+                      className="px-3 py-1 text-xs rounded-lg bg-slate-100/70 hover:bg-slate-100 text-slate-800 dark:bg-[#342115] dark:text-[#d4a373] cursor-pointer"
                     >
                       {q}
                     </button>

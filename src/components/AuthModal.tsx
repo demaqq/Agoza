@@ -164,7 +164,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         {/* Top Header */}
         <div className="px-6 py-5 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl overflow-hidden border border-amber-400/40 bg-amber-50 dark:bg-amber-950/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-2xl overflow-hidden border border-amber-400/40 bg-slate-50 dark:bg-amber-950/30 flex items-center justify-center shrink-0">
               <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
             </div>
             <div>
@@ -362,8 +362,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
 
           {mode === 'signup' && (
-            <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/40 text-xs space-y-2">
-              <div className="flex items-center gap-2 text-amber-800 dark:text-amber-300 font-bold">
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-amber-950/30 border border-slate-200 dark:border-amber-900/40 text-xs space-y-2">
+              <div className="flex items-center gap-2 text-slate-800 dark:text-amber-300 font-bold">
                 <ShieldCheck className="w-4 h-4 text-amber-500" />
                 <span>{a.trustTitle}</span>
               </div>

@@ -120,9 +120,9 @@ export const MarketInsightBadge: React.FC<MarketInsightBadgeProps> = ({
       dot: 'bg-emerald-500',
     },
     'hot-item': {
-      bg: 'bg-amber-50 dark:bg-[#341d10]',
-      text: 'text-amber-900 dark:text-[#d4a373]',
-      border: 'border-amber-300 dark:border-[#52331f]',
+      bg: 'bg-slate-50 dark:bg-[#341d10]',
+      text: 'text-slate-800 dark:text-[#d4a373]',
+      border: 'border-slate-200 dark:border-[#52331f]',
       icon: Flame,
       dot: 'bg-amber-500',
     },
@@ -166,14 +166,14 @@ export const MarketInsightBadge: React.FC<MarketInsightBadgeProps> = ({
       {showTooltip && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="absolute bottom-full left-0 mb-1.5 w-56 sm:w-64 p-2.5 bg-white dark:bg-[#251810] border border-amber-200 dark:border-[#473020] rounded-xl shadow-xl z-30 text-left animate-in fade-in zoom-in-95 pointer-events-auto"
+          className="absolute bottom-full left-0 mb-1.5 w-56 sm:w-64 p-2.5 bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl shadow-xl z-30 text-left animate-in fade-in zoom-in-95 pointer-events-auto"
         >
-          <div className="flex items-center justify-between gap-1 pb-1 mb-1.5 border-b border-amber-100 dark:border-[#382214]">
-            <div className="flex items-center gap-1 text-[11px] font-bold text-amber-950 dark:text-[#f8edd6]">
-              <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-[#d4a373]" />
+          <div className="flex items-center justify-between gap-1 pb-1 mb-1.5 border-b border-slate-100 dark:border-[#382214]">
+            <div className="flex items-center gap-1 text-[11px] font-bold text-slate-900 dark:text-[#f8edd6]">
+              <Sparkles className="w-3.5 h-3.5 text-emerald-700 dark:text-[#d4a373]" />
               <span>Agoza Market Insight</span>
             </div>
-            <span className="text-[9px] uppercase font-mono px-1 py-0.2 rounded bg-amber-100 dark:bg-[#382214] text-amber-900 dark:text-[#d4a373] font-bold">
+            <span className="text-[9px] uppercase font-mono px-1 py-0.2 rounded bg-slate-100 dark:bg-[#382214] text-slate-800 dark:text-[#d4a373] font-bold">
               Live
             </span>
           </div>

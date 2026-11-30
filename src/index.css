@@ -24,8 +24,8 @@
   }
 
   html:not(.dark) body {
-    background-color: #fdfbf7; /* Warm natural linen light */
-    color: #1e130c;
+    background-color: #f8fafc; /* clean neutral light */
+    color: #0f172a;
   }
 
   /* Ge'ez script needs a little more line height and no letter-spacing/uppercase tricks. */

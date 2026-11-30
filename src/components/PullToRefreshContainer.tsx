@@ -101,11 +101,11 @@ export const PullToRefreshContainer: React.FC<PullToRefreshContainerProps> = ({
           opacity: pullDistance > 10 ? 1 : 0,
         }}
       >
-        <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-amber-50 dark:bg-[#251810] border border-amber-300 dark:border-[#4d3221] shadow-md my-auto">
+        <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#4d3221] shadow-md my-auto">
           {/* Animated Coffee Jebena & Beans */}
           <div className="relative w-8 h-8 flex items-center justify-center">
             <div
-              className={`text-amber-800 dark:text-[#d4a373] transition-transform ${
+              className={`text-slate-800 dark:text-[#d4a373] transition-transform ${
                 isRefreshing ? 'animate-spin' : ''
               }`}
               style={{
@@ -117,7 +117,7 @@ export const PullToRefreshContainer: React.FC<PullToRefreshContainerProps> = ({
 
             {/* Steaming Jebena icon overlay when threshold is met */}
             {pullProgress >= 0.9 && !isRefreshing && (
-              <div className="absolute -top-1 -right-1 text-amber-700 dark:text-[#e0b487] animate-bounce">
+              <div className="absolute -top-1 -right-1 text-emerald-700 dark:text-[#e0b487] animate-bounce">
                 <JebenaIcon className="w-3.5 h-3.5" />
               </div>
             )}
@@ -131,7 +131,7 @@ export const PullToRefreshContainer: React.FC<PullToRefreshContainerProps> = ({
                 ? 'ልቀቁት ይታደሳል (Release to Refresh)'
                 : 'ጎትተው ያድሱ (Pull to Brew Listings)'}
             </div>
-            <div className="text-[10px] text-amber-700 dark:text-[#d4a373] font-medium font-serif">
+            <div className="text-[10px] text-emerald-700 dark:text-[#d4a373] font-medium font-serif">
               {isRefreshing ? 'Fetching updated verified ads...' : 'Medium Roast Refresh'}
             </div>
           </div>

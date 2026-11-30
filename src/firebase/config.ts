@@ -1,12 +1,12 @@
 /**
  * Single source of truth for the Firebase app.
  *
- * Firebase is optional at runtime: when the VITE_FIREBASE_* variables are
- * missing (local dev, preview builds) the marketplace keeps working on its
- * local cache instead of crashing on `auth/invalid-api-key`.
+ * Firebase is optional at runtime AND loaded lazily: the SDK (~450 KB) is only
+ * downloaded when the project is configured and a feature actually needs it.
+ * Without VITE_FIREBASE_* values the marketplace runs on its local cache.
  */
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
-import { initializeFirestore, connectFirestoreEmulator, type Firestore } from 'firebase/firestore';
+import type { FirebaseApp } from 'firebase/app';
+import type { Firestore } from 'firebase/firestore';
 
 const env = import.meta.env;
 
@@ -31,32 +31,35 @@ export const isFirebaseConfigured =
 
 export const useEmulator = env.VITE_USE_EMULATOR === 'true';
 
-let app: FirebaseApp | null = null;
-let db: Firestore | null = null;
+export const isFirebaseEnabled = isFirebaseConfigured || useEmulator;
 
-export function getFirebaseApp(): FirebaseApp | null {
-  if (!isFirebaseConfigured && !useEmulator) return null;
-  if (!app) {
-    app = getApps()[0] ?? initializeApp(firebaseConfig);
-  }
-  return app;
+let appPromise: Promise<FirebaseApp | null> | null = null;
+let dbPromise: Promise<Firestore | null> | null = null;
+
+export function getFirebaseApp(): Promise<FirebaseApp | null> {
+  if (!isFirebaseEnabled) return Promise.resolve(null);
+  appPromise ??= import('firebase/app').then(({ initializeApp, getApps }) => getApps()[0] ?? initializeApp(firebaseConfig));
+  return appPromise;
 }
 
-export function getDb(): Firestore | null {
-  if (db) return db;
-  const fbApp = getFirebaseApp();
-  if (!fbApp) return null;
-  try {
-    // ignoreUndefinedProperties: optional fields (e.g. flagReason: undefined) would otherwise reject writes.
-    db = initializeFirestore(fbApp, { ignoreUndefinedProperties: true });
-    if (useEmulator) connectFirestoreEmulator(db, 'localhost', 8080);
-  } catch (e) {
-    console.warn('[firebase] Firestore unavailable:', e);
-    db = null;
-  }
-  return db;
+export function getDb(): Promise<Firestore | null> {
+  dbPromise ??= (async () => {
+    const app = await getFirebaseApp();
+    if (!app) return null;
+    try {
+      const { initializeFirestore, connectFirestoreEmulator } = await import('firebase/firestore');
+      // ignoreUndefinedProperties: optional fields (e.g. flagReason: undefined) would otherwise reject writes.
+      const db = initializeFirestore(app, { ignoreUndefinedProperties: true });
+      if (useEmulator) connectFirestoreEmulator(db, 'localhost', 8080);
+      return db;
+    } catch (e) {
+      console.warn('[firebase] Firestore unavailable:', e);
+      return null;
+    }
+  })();
+  return dbPromise;
 }
 
-if (!isFirebaseConfigured && !useEmulator && import.meta.env.DEV) {
+if (!isFirebaseEnabled && import.meta.env.DEV) {
   console.info('[firebase] VITE_FIREBASE_* not set — running in offline demo mode (accounts disabled).');
 }

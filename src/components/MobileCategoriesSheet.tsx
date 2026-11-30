@@ -184,7 +184,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                     className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-[#382214] bg-slate-50 dark:bg-[#2d1c12] text-left flex items-center justify-between gap-2"
                   >
                     <div>
-                      <span className="text-[10px] font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
+                      <span className="text-[10px] font-bold text-emerald-700 dark:text-amber-400 uppercase tracking-wider block">
                         {cat.name}
                       </span>
                       <span className="text-xs font-bold text-slate-900 dark:text-white block">
@@ -207,7 +207,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                     {activeCategoryDef.name}
                   </h4>
-                  <span className="text-xs font-serif text-amber-700 dark:text-[#c5a059]">
+                  <span className="text-xs font-serif text-emerald-700 dark:text-[#c5a059]">
                     {activeCategoryDef.amharic}
                   </span>
                 </div>
@@ -273,7 +273,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                     : 'border-slate-200 dark:border-[#382214] bg-slate-50 dark:bg-[#2d1c12]'
                 }`}
               >
-                <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-amber-950/60 border border-slate-200 dark:border-amber-800 text-emerald-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Sparkles className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -310,7 +310,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                         <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                           {cat.name}
                         </span>
-                        <span className="text-[10px] font-serif text-amber-700 dark:text-[#c5a059] block truncate">
+                        <span className="text-[10px] font-serif text-emerald-700 dark:text-[#c5a059] block truncate">
                           {cat.amharic}
                         </span>
                       </div>

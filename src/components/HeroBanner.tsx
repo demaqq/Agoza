@@ -20,10 +20,10 @@ export const HeroBanner: React.FC = () => {
   ];
 
   return (
-    <section className="relative overflow-hidden bg-[#140c07] text-white">
+    <section className="relative overflow-hidden bg-[#0f3d14] dark:bg-[#140c07] text-white">
       {/* Decorative background: warm coffee gradient + subtle tibeb-inspired stripe */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,163,115,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,94,32,0.35),transparent_60%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(244,196,48,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(46,125,50,0.55),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top_right,rgba(212,163,115,0.28),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(27,94,32,0.35),transparent_60%)]" />
         <div className="absolute bottom-0 inset-x-0 h-1.5 flex">
           <span className="flex-1 bg-[#1b8a3a]" />
           <span className="flex-1 bg-[#f4c430]" />

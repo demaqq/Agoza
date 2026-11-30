@@ -121,10 +121,10 @@ export const FilterBar: React.FC = () => {
             {/* All Categories Suite Trigger */}
             <button
               onClick={() => setIsMobileCategoriesOpen(true)}
-              className="px-3 py-2 text-xs font-bold rounded-2xl whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center gap-1.5 border bg-amber-50/90 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100 dark:hover:bg-amber-900/60 shadow-2xs"
+              className="px-3 py-2 text-xs font-bold rounded-2xl whitespace-nowrap transition-all duration-200 cursor-pointer shrink-0 flex items-center gap-1.5 border bg-slate-50/90 dark:bg-amber-950/50 text-slate-800 dark:text-amber-300 border-slate-200 dark:border-amber-800 hover:bg-slate-100 dark:hover:bg-amber-900/60 shadow-2xs"
               title={t.filters.browseAll}
             >
-              <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Layers className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-400" />
               <span>{t.filters.browseAll}</span>
             </button>
 
@@ -148,7 +148,7 @@ export const FilterBar: React.FC = () => {
                     className={`w-3.5 h-3.5 shrink-0 transition-transform group-hover:scale-110 ${
                       isActive
                         ? 'text-white dark:text-[#1e130c]'
-                        : 'text-amber-600 dark:text-amber-400'
+                        : 'text-emerald-700 dark:text-amber-400'
                     }`}
                   />
                   <span>{categoryName(cat.id)}</span>
@@ -255,7 +255,7 @@ export const FilterBar: React.FC = () => {
               {filters.subcategory && filters.subcategory !== 'all' && (
                 <button
                   onClick={() => handleSubcategoryClick('all')}
-                  className="text-[11px] text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-[11px] text-emerald-700 dark:text-amber-400 hover:underline flex items-center gap-1 cursor-pointer font-medium"
                 >
                   <span>{fmt(t.filters.showAll, { name: categoryName(activeCategoryDef.id) })}</span>
                   <X className="w-3 h-3" />
