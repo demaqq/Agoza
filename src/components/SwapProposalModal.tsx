@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ArrowLeftRight, X, Check } from 'lucide-react';
+import { fmt } from '../i18n/translations';
 
 export const SwapProposalModal: React.FC = () => {
   const {
@@ -8,9 +10,12 @@ export const SwapProposalModal: React.FC = () => {
     setIsSwapModalOpen,
     selectedCollectible,
     formatPrice,
+    currentUser,
+    t,
     submitOffer,
     userListings,
   } = useMarketplace();
+  const w = t.swap;
 
   const [offeredTitle, setOfferedTitle] = useState('');
   const [offeredImage, setOfferedImage] = useState('/src/assets/images/antique_ethiopian_cross_1790762204479.jpg');
@@ -19,6 +24,7 @@ export const SwapProposalModal: React.FC = () => {
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
 
+  useDialog(isSwapModalOpen && !!selectedCollectible, () => setIsSwapModalOpen(false));
   if (!isSwapModalOpen || !selectedCollectible) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -28,14 +34,17 @@ export const SwapProposalModal: React.FC = () => {
     submitOffer({
       collectibleId: selectedCollectible.id,
       collectibleTitle: selectedCollectible.title,
-      buyerName: 'You (Collector)',
-      buyerAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
-      buyerLocation: 'Addis Ababa',
+      buyerName: currentUser?.name || 'You',
+      buyerAvatar: currentUser?.avatar || '',
+      buyerLocation: currentUser?.city || 'Addis Ababa',
       type: 'swap-trade',
       offeredItemTitle: offeredTitle,
       offeredItemImage: offeredImage,
       cashAdjustmentETB: finalAdjustment,
-      message: message || `Greetings! Proposing a collector swap of "${offeredTitle}" with ${finalAdjustment === 0 ? 'an even exchange' : finalAdjustment > 0 ? `an additional ${formatPrice(finalAdjustment)} payment from my side` : `a ${formatPrice(Math.abs(finalAdjustment))} adjustment from your side`}.`,
+      message: message || fmt(w.defaultMessage, {
+        item: offeredTitle,
+        terms: finalAdjustment === 0 ? w.msgEven : finalAdjustment > 0 ? fmt(w.msgIPay, { price: formatPrice(finalAdjustment) }) : fmt(w.msgSellerPays, { price: formatPrice(Math.abs(finalAdjustment)) }),
+      }),
     });
 
     setIsSubmitted(true);
@@ -46,17 +55,18 @@ export const SwapProposalModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-xl bg-[#1a1009] border border-[#473020] rounded-2xl shadow-2xl overflow-hidden my-auto">
         <div className="flex items-center justify-between px-6 py-4 border-b border-[#473020] bg-[#1a1009]">
           <div className="flex items-center gap-2">
             <ArrowLeftRight className="w-4 h-4 text-emerald-400" />
             <h3 className="font-cinzel text-base font-bold text-[#f5f6f8]">
-              Propose Collectible Swap
+              {w.title}
             </h3>
           </div>
           <button
             onClick={() => setIsSwapModalOpen(false)}
+            aria-label={t.common.close}
             className="p-1.5 rounded-lg bg-[#251810] text-[#a8907f] hover:text-white border border-[#5a3a24] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -75,7 +85,7 @@ export const SwapProposalModal: React.FC = () => {
                     className="w-12 h-12 rounded-lg object-cover"
                   />
                   <div>
-                    <span className="text-[10px] text-[#a8907f] uppercase block">You Want to Receive</span>
+                    <span className="text-[10px] text-[#a8907f] uppercase block">{w.receive}</span>
                     <span className="font-semibold text-[#f1f2f6] line-clamp-1">{selectedCollectible.title}</span>
                     <span className="font-mono text-[#c5a059]">{formatPrice(selectedCollectible.priceETB)}</span>
                   </div>
@@ -85,12 +95,12 @@ export const SwapProposalModal: React.FC = () => {
               {/* What You Are Offering */}
               <div className="space-y-3">
                 <label className="block text-xs font-semibold text-[#a8907f] uppercase tracking-wider">
-                  Item You Are Offering in Swap
+                  {w.offering}
                 </label>
 
                 <input
                   type="text"
-                  placeholder="e.g., 1968 Omega Seamaster 300 or 19th C. Harari Silver Amulet"
+                  placeholder={w.offeringPlaceholder}
                   value={offeredTitle}
                   onChange={(e) => setOfferedTitle(e.target.value)}
                   className="w-full bg-[#2d1c12] border border-[#473020] rounded-xl px-4 py-2.5 text-xs text-[#f2f3f6] focus:outline-none focus:border-[#c5a059]"
@@ -99,17 +109,17 @@ export const SwapProposalModal: React.FC = () => {
 
                 {/* Authentic Photo Upload for Swapped Item */}
                 <div className="space-y-1.5">
-                  <span className="text-[11px] text-[#a8907f]">Photo of your offered item:</span>
+                  <span className="text-[11px] text-[#a8907f]">{w.photo}</span>
                   <input
                     type="url"
-                    placeholder="Photo URL or image link (https://...)"
+                    placeholder={w.photoPlaceholder}
                     value={offeredImage}
                     onChange={(e) => setOfferedImage(e.target.value)}
                     className="w-full bg-[#2d1c12] border border-[#473020] rounded-xl px-4 py-2 text-xs text-[#f2f3f6] focus:outline-none focus:border-[#c5a059]"
                   />
                   {offeredImage && (
                     <div className="mt-2 w-20 h-16 rounded-lg overflow-hidden border border-[#473020]">
-                      <img src={offeredImage} alt="Offered swap" className="w-full h-full object-cover" />
+                      <img src={offeredImage} alt="" className="w-full h-full object-cover" />
                     </div>
                   )}
                 </div>
@@ -118,7 +128,7 @@ export const SwapProposalModal: React.FC = () => {
               {/* Cash Balancing */}
               <div>
                 <label className="block text-xs font-semibold text-[#a8907f] uppercase tracking-wider mb-2">
-                  Cash Balance / Value Adjustment
+                  {w.cash}
                 </label>
                 <div className="grid grid-cols-3 gap-2 mb-2">
                   <button
@@ -130,7 +140,7 @@ export const SwapProposalModal: React.FC = () => {
                         : 'bg-[#251810] border-[#473020] text-[#a8907f]'
                     }`}
                   >
-                    Even Swap (0 Br)
+                    {w.even}
                   </button>
                   <button
                     type="button"
@@ -141,7 +151,7 @@ export const SwapProposalModal: React.FC = () => {
                         : 'bg-[#251810] border-[#473020] text-[#a8907f]'
                     }`}
                   >
-                    + I Pay Difference
+                    + {w.iPay}
                   </button>
                   <button
                     type="button"
@@ -152,7 +162,7 @@ export const SwapProposalModal: React.FC = () => {
                         : 'bg-[#251810] border-[#473020] text-[#a8907f]'
                     }`}
                   >
-                    - Seller Pays Difference
+                    − {w.sellerPays}
                   </button>
                 </div>
 
@@ -164,7 +174,7 @@ export const SwapProposalModal: React.FC = () => {
                       step={500}
                       value={cashAdjustment}
                       onChange={(e) => setCashAdjustment(Number(e.target.value))}
-                      placeholder="Cash adjustment in Br"
+                      placeholder={w.cashPlaceholder}
                       className="w-full bg-[#2d1c12] border border-[#473020] rounded-xl px-4 py-2.5 text-sm font-mono text-[#f5f6f8] focus:outline-none focus:border-[#c5a059]"
                       required
                     />
@@ -178,13 +188,13 @@ export const SwapProposalModal: React.FC = () => {
               {/* Note */}
               <div>
                 <label className="block text-xs font-semibold text-[#a8907f] uppercase tracking-wider mb-2">
-                  Proposal Note
+                  {w.noteLabel}
                 </label>
                 <textarea
                   rows={2}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share details regarding condition, original papers, or preferred inspection hub..."
+                  placeholder={w.notePlaceholder}
                   className="w-full bg-[#2d1c12] border border-[#473020] rounded-xl p-3 text-xs text-[#f2f3f6] focus:outline-none focus:border-[#c5a059] resize-none"
                 />
               </div>
@@ -195,7 +205,7 @@ export const SwapProposalModal: React.FC = () => {
                   className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <ArrowLeftRight className="w-4 h-4" />
-                  <span>Send Swap Proposal</span>
+                  <span>{w.send}</span>
                 </button>
               </div>
             </form>
@@ -205,10 +215,10 @@ export const SwapProposalModal: React.FC = () => {
                 <Check className="w-7 h-7 stroke-[2.5]" />
               </div>
               <h4 className="font-cinzel text-lg font-bold text-[#f5f6f8]">
-                Swap Proposal Transmitted
+                {w.successTitle}
               </h4>
               <p className="text-xs text-[#a8907f] max-w-xs mx-auto">
-                The seller has been notified of your trade offer. Both items will undergo verified inspection at the safe hub if agreed.
+                {w.successBody}
               </p>
             </div>
           )}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Zap,
@@ -13,6 +14,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { SAFE_HUBS } from '../data/mockData';
+import { fmt } from '../i18n/translations';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
 export const QuickBuyModal: React.FC = () => {
@@ -23,9 +25,11 @@ export const QuickBuyModal: React.FC = () => {
     formatPrice,
     createEscrowOrder,
     currentUser,
+    t,
     setIsChatOpen,
     setActiveView,
   } = useMarketplace();
+  const q = t.quickBuy;
 
   const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe-birr' | 'card'>('telebirr');
   const [selectedHub, setSelectedHub] = useState<string>(SAFE_HUBS[0]?.name || 'CBE Main Tower Hub (Bole)');
@@ -36,26 +40,12 @@ export const QuickBuyModal: React.FC = () => {
   } | null>(null);
 
   useEffect(() => {
-    if (isQuickBuyOpen) {
-      document.body.style.overflow = 'hidden';
-      setOrderConfirmed(null);
-      setIsProcessing(false);
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isQuickBuyOpen) return;
+    setOrderConfirmed(null);
+    setIsProcessing(false);
+  }, [isQuickBuyOpen]);
 
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isQuickBuyOpen) {
-        setIsQuickBuyOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
-    };
-  }, [isQuickBuyOpen, setIsQuickBuyOpen]);
-
+  useDialog(isQuickBuyOpen && !!quickBuyItem, () => setIsQuickBuyOpen(false));
   if (!isQuickBuyOpen || !quickBuyItem) return null;
 
   const handleExecuteQuickBuy = () => {
@@ -101,7 +91,7 @@ export const QuickBuyModal: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/65 backdrop-blur-xs animate-in fade-in duration-200">
       <div
         className="w-full max-w-lg bg-[#fffdf7] dark:bg-[#1e130c] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-amber-200/80 dark:border-[#382214] overflow-hidden flex flex-col max-h-[92vh] animate-in slide-in-from-bottom-6 sm:zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
@@ -114,13 +104,13 @@ export const QuickBuyModal: React.FC = () => {
             </div>
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-[#fbf5ef] flex items-center gap-1.5">
-                <span>Quick Buy</span>
+                <span>{q.title}</span>
                 <span className="text-[10px] font-mono font-normal uppercase px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-                  1-Tap Escrow
+                  {q.badge}
                 </span>
               </h3>
               <p className="text-[10px] text-slate-500 dark:text-[#a8907f]">
-                Fast, secure checkout backed by CBE Trust
+                {q.subtitle}
               </p>
             </div>
           </div>
@@ -128,7 +118,7 @@ export const QuickBuyModal: React.FC = () => {
           <button
             onClick={handleClose}
             className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl cursor-pointer"
-            aria-label="Close"
+            aria-label={q.close}
           >
             <X className="w-5 h-5" />
           </button>
@@ -147,22 +137,19 @@ export const QuickBuyModal: React.FC = () => {
                 />
                 <div className="flex-1 min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#d4a373] block truncate">
-                    {quickBuyItem.category.replace('-', ' ')} · {quickBuyItem.condition}
+                    {t.categoryNames[quickBuyItem.category] || quickBuyItem.category} · {t.conditions[quickBuyItem.condition] || quickBuyItem.condition}
                   </span>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
                     {quickBuyItem.title}
                   </h4>
                   <div className="flex items-center gap-2 mt-0.5 text-[11px] text-slate-500 dark:text-[#b89f8b]">
-                    <span>Seller: {quickBuyItem.seller.name}</span>
-                    <span>★ {quickBuyItem.seller.rating}</span>
+                    <span>{fmt(q.seller, { name: quickBuyItem.seller.name })}</span>
+                    {quickBuyItem.seller.totalTrades > 0 && <span>★ {quickBuyItem.seller.rating}</span>}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <span className="text-sm sm:text-base font-extrabold font-mono text-[#1b5e20] dark:text-[#d4a373]">
                     {formatPrice(quickBuyItem.priceETB)}
-                  </span>
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 block font-medium">
-                    0 Br Escrow Fee
                   </span>
                 </div>
               </div>
@@ -170,7 +157,7 @@ export const QuickBuyModal: React.FC = () => {
               {/* Saved Payment Method Selection */}
               <div>
                 <label className="block text-xs font-bold text-slate-800 dark:text-[#e4d2c3] mb-2 uppercase tracking-wider">
-                  Saved Payment Method (One-Tap)
+                  {q.method}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {/* Telebirr */}
@@ -190,7 +177,6 @@ export const QuickBuyModal: React.FC = () => {
                       )}
                     </div>
                     <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">Telebirr</div>
-                    <div className="text-[10px] text-slate-500 font-mono">0911 •••• 77</div>
                   </button>
 
                   {/* CBE Birr */}
@@ -210,7 +196,6 @@ export const QuickBuyModal: React.FC = () => {
                       )}
                     </div>
                     <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">CBE Birr</div>
-                    <div className="text-[10px] text-slate-500 font-mono">•••• 4892</div>
                   </button>
 
                   {/* Saved Card */}
@@ -229,8 +214,7 @@ export const QuickBuyModal: React.FC = () => {
                         <Check className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
                       )}
                     </div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">Saved Card</div>
-                    <div className="text-[10px] text-slate-500 font-mono">Visa •• 3192</div>
+                    <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">{q.card}</div>
                   </button>
                 </div>
               </div>
@@ -240,11 +224,8 @@ export const QuickBuyModal: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">
                     <MapPin className="w-3.5 h-3.5 text-amber-600 dark:text-[#d4a373]" />
-                    <span>In-Person Exchange Station</span>
+                    <span>{q.hub}</span>
                   </div>
-                  <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
-                    CBE Officer Stationed
-                  </span>
                 </div>
                 <select
                   value={selectedHub}
@@ -258,7 +239,7 @@ export const QuickBuyModal: React.FC = () => {
                   ))}
                 </select>
                 <p className="text-[10px] text-slate-500 dark:text-[#a8907f]">
-                  Funds stay safely in escrow until you physically test and approve the item at the hub.
+                  {q.hubNote}
                 </p>
               </div>
 
@@ -266,7 +247,7 @@ export const QuickBuyModal: React.FC = () => {
               <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-300">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span className="text-[11px] leading-snug">
-                  <strong>Zero-Risk Buyer Protection:</strong> Instant refund if condition doesn&apos;t match.
+                  <strong>{q.protection}</strong> {q.protectionBody}
                 </span>
               </div>
 
@@ -281,18 +262,18 @@ export const QuickBuyModal: React.FC = () => {
                   {isProcessing ? (
                     <>
                       <span className="w-4 h-4 border-2 border-white/40 border-t-white dark:border-black/40 dark:border-t-black rounded-full animate-spin" />
-                      <span>Locking Escrow Funds...</span>
+                      <span>{q.processing}</span>
                     </>
                   ) : (
                     <>
                       <Zap className="w-4 h-4 fill-current" />
-                      <span>1-Tap Buy Now · {formatPrice(quickBuyItem.priceETB)}</span>
+                      <span>{fmt(q.buy, { price: formatPrice(quickBuyItem.priceETB) })}</span>
                     </>
                   )}
                 </button>
                 <div className="mt-2 text-center text-[10px] text-slate-400 dark:text-[#88776b] flex items-center justify-center gap-1">
                   <Lock className="w-3 h-3 text-emerald-600" />
-                  <span>256-bit encrypted escrow holding with Commercial Bank of Ethiopia</span>
+                  <span>{q.demo}</span>
                 </div>
               </div>
             </>
@@ -305,26 +286,26 @@ export const QuickBuyModal: React.FC = () => {
 
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                  Escrow Locked Successfully!
+                  {q.okLabel}
                 </span>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1">
-                  Your Deal is Secured
+                  {q.okTitle}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-[#a8907f] max-w-sm mx-auto mt-1">
-                  Funds for &ldquo;{quickBuyItem.title}&rdquo; are held in safe escrow until your in-person inspection.
+                  {fmt(q.okBody, { title: quickBuyItem.title })}
                 </p>
               </div>
 
               {/* Inspection PIN Box */}
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-[#27180e] border border-amber-300 dark:border-[#473020] max-w-sm mx-auto text-center space-y-1">
                 <span className="text-[10px] font-bold text-amber-800 dark:text-[#d4a373] uppercase tracking-wider">
-                  In-Person Inspection PIN (ማረጋገጫ ኮድ)
+                  {q.pinLabel}
                 </span>
                 <div className="text-xl font-mono font-extrabold text-[#1b5e20] dark:text-[#d4a373] tracking-widest">
                   {orderConfirmed.inspectionPin}
                 </div>
                 <p className="text-[10px] text-slate-500">
-                  Show this PIN to the CBE Safe Hub agent when receiving your item.
+                  {q.pinNote}
                 </p>
               </div>
 
@@ -334,7 +315,7 @@ export const QuickBuyModal: React.FC = () => {
                   onClick={handleGoToDashboard}
                   className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#251810] dark:hover:bg-[#342115] text-slate-800 dark:text-[#f1f2f6] text-xs font-bold cursor-pointer transition-colors"
                 >
-                  Track in Vault
+                  {q.track}
                 </button>
                 <button
                   type="button"
@@ -345,7 +326,7 @@ export const QuickBuyModal: React.FC = () => {
                   className="py-2.5 px-3 rounded-xl bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] text-xs font-bold cursor-pointer transition-colors flex items-center justify-center gap-1"
                 >
                   <MessageSquare className="w-3.5 h-3.5" />
-                  <span>Chat Seller</span>
+                  <span>{q.chat}</span>
                 </button>
               </div>
             </div>

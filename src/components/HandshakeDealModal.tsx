@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { CustomerDealAgreement } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -30,6 +31,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
   const { formatPrice, setIsEscrowModalOpen, setSelectedCollectible, collectibles } = useMarketplace();
   const [copied, setCopied] = useState(false);
 
+  useDialog(isOpen && !!deal, onClose);
   if (!isOpen || !deal) return null;
 
   const handleCopyDealCode = () => {
@@ -53,7 +55,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
+      role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
       onClick={onClose}
     >
       <div

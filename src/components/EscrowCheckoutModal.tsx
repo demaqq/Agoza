@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SAFE_HUBS } from '../data/mockData';
 import { ShieldCheck, X, Check, Lock, Building2, Truck, Key } from 'lucide-react';
+import { fmt } from '../i18n/translations';
 
 export const EscrowCheckoutModal: React.FC = () => {
   const {
@@ -10,7 +12,11 @@ export const EscrowCheckoutModal: React.FC = () => {
     selectedCollectible,
     formatPrice,
     createEscrowOrder,
+    escrowOrders,
+    currentUser,
+    t,
   } = useMarketplace();
+  const e = t.escrow;
 
   const [handoffMethod, setHandoffMethod] = useState<'safe-hub-meetup' | 'secure-escrow-courier'>(
     'safe-hub-meetup'
@@ -19,8 +25,17 @@ export const EscrowCheckoutModal: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe-birr' | 'bank-wire' | 'card'>('telebirr');
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
-  const [inspectionCode, setInspectionCode] = useState<string | null>(null);
+  const inspectionCode = escrowOrders.find((o) => o.id === confirmedOrderId)?.inspectionCode ?? null;
 
+  // Start fresh each time the dialog opens (Escape/backdrop close used to leave the confirmation showing).
+  useEffect(() => {
+    if (isEscrowModalOpen) {
+      setConfirmedOrderId(null);
+      setIsProcessing(false);
+    }
+  }, [isEscrowModalOpen]);
+
+  useDialog(isEscrowModalOpen && !!selectedCollectible, () => setIsEscrowModalOpen(false));
   if (!isEscrowModalOpen || !selectedCollectible) return null;
 
   const handleConfirmEscrow = () => {
@@ -33,15 +48,14 @@ export const EscrowCheckoutModal: React.FC = () => {
         priceETB: selectedCollectible.priceETB,
         sellerId: selectedCollectible.seller.id,
         sellerName: selectedCollectible.seller.name,
-        buyerId: 'buyer-me',
-        buyerName: 'Dawit Bekele',
+        buyerId: currentUser?.id || 'buyer-me',
+        buyerName: currentUser?.name || 'You',
         handoffMethod,
         selectedHub,
         paymentMethod,
       });
 
       setConfirmedOrderId(orderId);
-      setInspectionCode('AGOZA-9921-VERIFIED');
       setIsProcessing(false);
     }, 1200);
   };
@@ -49,22 +63,22 @@ export const EscrowCheckoutModal: React.FC = () => {
   const handleClose = () => {
     setIsEscrowModalOpen(false);
     setConfirmedOrderId(null);
-    setInspectionCode(null);
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
       <div className="relative w-full max-w-2xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl shadow-2xl overflow-hidden my-auto transition-colors">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009]">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-[#1b5e20] dark:text-[#c5a059]" />
             <h3 className="font-cinzel text-lg font-bold text-slate-900 dark:text-[#f5f6f8]">
-              {confirmedOrderId ? 'Buyer Protection Activated' : 'Secure Purchase & Buyer Safeguard'}
+              {confirmedOrderId ? e.titleDone : e.title}
             </h3>
           </div>
           <button
             onClick={handleClose}
+            aria-label={e.close}
             className="p-1.5 rounded-lg bg-slate-200 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -92,7 +106,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     {selectedCollectible.title}
                   </h4>
                   <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#a8907f] mt-0.5">
-                    <span>Seller: {selectedCollectible.seller.name}</span>
+                    <span>{fmt(e.seller, { name: selectedCollectible.seller.name })}</span>
                     <span aria-hidden="true">·</span>
                     <span className="text-[#1b5e20] dark:text-[#c5a059] font-mono font-bold">
                       {formatPrice(selectedCollectible.priceETB)}
@@ -105,20 +119,20 @@ export const EscrowCheckoutModal: React.FC = () => {
               <div className="bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl p-4">
                 <h5 className="text-xs font-semibold uppercase tracking-wider text-[#1b5e20] dark:text-[#c5a059] mb-3 flex items-center gap-1.5">
                   <Lock className="w-3.5 h-3.5" />
-                  <span>How Agoza Buyer Safeguard Protects You</span>
+                  <span>{e.howTitle}</span>
                 </h5>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020]">
-                    <span className="font-mono text-xs font-bold text-[#1b5e20] dark:text-[#c5a059] block mb-1">01. Safe Hold</span>
-                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">Funds are held securely by Agoza Trust; seller is not paid upfront.</p>
+                    <span className="font-mono text-xs font-bold text-[#1b5e20] dark:text-[#c5a059] block mb-1">01. {e.step1T}</span>
+                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step1B}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020]">
-                    <span className="font-mono text-xs font-bold text-[#1b5e20] dark:text-[#c5a059] block mb-1">02. Physical Inspection</span>
-                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">Inspect item at verified safe hub or upon courier arrival with your private code.</p>
+                    <span className="font-mono text-xs font-bold text-[#1b5e20] dark:text-[#c5a059] block mb-1">02. {e.step2T}</span>
+                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step2B}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020]">
-                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-[#48bb78] block mb-1">03. Approval</span>
-                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">Funds only released when you confirm physical authenticity and complete satisfaction.</p>
+                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-[#48bb78] block mb-1">03. {e.step3T}</span>
+                    <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step3B}</p>
                   </div>
                 </div>
               </div>
@@ -126,7 +140,7 @@ export const EscrowCheckoutModal: React.FC = () => {
               {/* Handoff Method Selection */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
-                  Select Safe Handoff Method
+                  {e.methodLabel}
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   <button
@@ -140,9 +154,9 @@ export const EscrowCheckoutModal: React.FC = () => {
                   >
                     <div className="flex items-center gap-2 font-semibold text-xs text-slate-900 dark:text-[#f1f2f6] mb-1">
                       <Building2 className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
-                      <span>Safe Hub Meetup</span>
+                      <span>{e.meetup}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">Meet at verified bank tower or partner business hub.</p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.meetupDesc}</p>
                   </button>
 
                   <button
@@ -156,9 +170,9 @@ export const EscrowCheckoutModal: React.FC = () => {
                   >
                     <div className="flex items-center gap-2 font-semibold text-xs text-slate-900 dark:text-[#f1f2f6] mb-1">
                       <Truck className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
-                      <span>Verified Courier Delivery</span>
+                      <span>{e.courier}</span>
                     </div>
-                    <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">Secure doorstep courier with inspection window.</p>
+                    <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.courierDesc}</p>
                   </button>
                 </div>
               </div>
@@ -167,7 +181,7 @@ export const EscrowCheckoutModal: React.FC = () => {
               {handoffMethod === 'safe-hub-meetup' && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
-                    Verified Safe Hub Location
+                    {e.hubLabel}
                   </label>
                   <select
                     value={selectedHub}
@@ -186,14 +200,14 @@ export const EscrowCheckoutModal: React.FC = () => {
               {/* Payment Methods */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
-                  Deposit Protected Funds via
+                  {e.payLabel}
                 </label>
                 <div className="grid grid-cols-4 gap-2 text-xs">
                   {[
-                    { id: 'telebirr', name: 'Telebirr', sub: 'Instant' },
-                    { id: 'cbe-birr', name: 'CBE Birr', sub: 'Instant' },
-                    { id: 'bank-wire', name: 'Bank Transfer', sub: 'Direct' },
-                    { id: 'card', name: 'Credit/Debit', sub: 'Global' },
+                    { id: 'telebirr', name: 'Telebirr', sub: e.instant },
+                    { id: 'cbe-birr', name: 'CBE Birr', sub: e.instant },
+                    { id: 'bank-wire', name: e.bank, sub: e.direct },
+                    { id: 'card', name: e.card, sub: e.global },
                   ].map((p) => (
                     <button
                       key={p.id}
@@ -215,15 +229,15 @@ export const EscrowCheckoutModal: React.FC = () => {
               {/* Pricing breakdown */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs space-y-1.5 font-mono">
                 <div className="flex justify-between text-slate-600 dark:text-[#a8907f]">
-                  <span>Item Subtotal:</span>
+                  <span>{e.subtotal}</span>
                   <span>{formatPrice(selectedCollectible.priceETB)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-[#a8907f]">
-                  <span>Buyer Safeguard Fee (1.5%):</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">Covered by Promotion (0 Br)</span>
+                  <span>{e.feeLabel}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{e.feeValue}</span>
                 </div>
                 <div className="flex justify-between text-slate-900 dark:text-[#f5f6f8] font-bold pt-2 border-t border-slate-200 dark:border-[#473020] text-sm">
-                  <span>Total Protected Deposit:</span>
+                  <span>{e.total}</span>
                   <span className="text-[#1b5e20] dark:text-[#c5a059]">{formatPrice(selectedCollectible.priceETB)}</span>
                 </div>
               </div>
@@ -236,11 +250,11 @@ export const EscrowCheckoutModal: React.FC = () => {
                 className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
               >
                 {isProcessing ? (
-                  <span>Securing Protected Funds...</span>
+                  <span>{e.processing}</span>
                 ) : (
                   <>
                     <Lock className="w-4 h-4 stroke-[2.5]" />
-                    <span>Deposit {formatPrice(selectedCollectible.priceETB)} with Buyer Safeguard</span>
+                    <span>{fmt(e.deposit, { price: formatPrice(selectedCollectible.priceETB) })}</span>
                   </>
                 )}
               </button>
@@ -254,10 +268,10 @@ export const EscrowCheckoutModal: React.FC = () => {
 
               <div>
                 <h4 className="font-cinzel text-xl font-bold text-slate-900 dark:text-[#f5f6f8] mb-1">
-                  Payment Successfully Secured & Protected
+                  {e.doneTitle}
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-[#a8907f] max-w-md mx-auto">
-                  The funds are locked safely in the Agoza vault. The seller ({selectedCollectible.seller.name}) has been notified to meet at your chosen safe hub.
+                  {fmt(e.doneBody, { name: selectedCollectible.seller.name })}
                 </p>
               </div>
 
@@ -265,15 +279,15 @@ export const EscrowCheckoutModal: React.FC = () => {
               <div className="bg-slate-50 dark:bg-[#382214] border border-slate-200 dark:border-[#5a3a24] rounded-xl p-5 max-w-md mx-auto text-left">
                 <div className="flex items-center justify-between text-xs text-slate-600 dark:text-[#a8907f] mb-2">
                   <span className="flex items-center gap-1.5 text-[#1b5e20] dark:text-[#c5a059] font-bold">
-                    <Key className="w-3.5 h-3.5" /> Private Inspection Code
+                    <Key className="w-3.5 h-3.5" /> {e.codeLabel}
                   </span>
-                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400 font-bold">DO NOT SHARE BEFORE INSPECTION</span>
+                  <span className="font-mono text-[10px] text-amber-600 dark:text-amber-400 font-bold">{e.noShare}</span>
                 </div>
                 <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-600 dark:text-emerald-400 tracking-wider">
                   {inspectionCode}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#a8907f] mt-3">
-                  Only provide this code to the seller once you have physically held, appraised, and verified the item at the safe meetup hub.
+                  {e.codeNote}
                 </p>
               </div>
 
@@ -283,7 +297,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                   onClick={handleClose}
                   className="px-6 py-2.5 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow cursor-pointer transition-colors"
                 >
-                  Done & View Order
+                  {e.view}
                 </button>
               </div>
             </div>

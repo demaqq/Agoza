@@ -3,6 +3,7 @@ import { MarketplaceProvider, useMarketplace } from './context/MarketplaceContex
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Lazy-load view components (only load when navigated to)
 const MarketplaceFeed = lazy(() => import('./components/MarketplaceFeed').then(m => ({ default: m.MarketplaceFeed })));
@@ -25,29 +26,39 @@ const MobileCategoriesSheet = lazy(() => import('./components/MobileCategoriesSh
 const SearchModal = lazy(() => import('./components/SearchModal').then(m => ({ default: m.SearchModal })));
 const QuickBuyModal = lazy(() => import('./components/QuickBuyModal').then(m => ({ default: m.QuickBuyModal })));
 
-const ViewFallback = () => <div className="h-full flex items-center justify-center" />;
-const ModalFallback = () => <div className="h-24 flex items-center justify-center" />;
+const ViewFallback = () => (
+  <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
+    <span className="sr-only">Loading…</span>
+    <span className="h-8 w-8 rounded-full border-2 border-[#d4a373]/30 border-t-[#d4a373] animate-spin motion-reduce:animate-none" />
+  </div>
+);
 
 const AppContent: React.FC = () => {
   const { activeView, isSearchModalOpen, setIsSearchModalOpen } = useMarketplace();
 
   return (
     <div className="min-h-screen bg-[#fdfbf7] dark:bg-[#1e130c] text-slate-900 dark:text-[#fbf5ef] flex flex-col selection:bg-[#1b5e20]/20 dark:selection:bg-[#d4a373]/30 transition-colors">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-[#d4a373] focus:text-[#1e130c] focus:font-bold">
+        Skip to content
+      </a>
       <Header />
 
       {/* Main View Router */}
-      <div className="flex-1">
-        <Suspense fallback={<ViewFallback />}>
-          {activeView === 'marketplace' && <MarketplaceFeed />}
-          {activeView === 'vault' && <MyVaultView />}
-          {activeView === 'user-dashboard' && <UserDashboardView />}
-          {activeView === 'admin-dashboard' && <AdminDashboardView />}
-          {activeView === 'plans' && <PlansView />}
-        </Suspense>
-      </div>
+      <main id="main-content" className="flex-1">
+        <ErrorBoundary key={activeView}>
+          <Suspense fallback={<ViewFallback />}>
+            {activeView === 'marketplace' && <MarketplaceFeed />}
+            {activeView === 'vault' && <MyVaultView />}
+            {activeView === 'user-dashboard' && <UserDashboardView />}
+            {activeView === 'admin-dashboard' && <AdminDashboardView />}
+            {activeView === 'plans' && <PlansView />}
+          </Suspense>
+        </ErrorBoundary>
+      </main>
 
       {/* Global Modals & Drawers (lazy-loaded) */}
-      <Suspense fallback={<ModalFallback />}>
+      <ErrorBoundary fallback={() => null}>
+      <Suspense fallback={null}>
         <CollectibleDetailModal />
         <PlansModal />
         <EscrowCheckoutModal />
@@ -61,6 +72,7 @@ const AppContent: React.FC = () => {
         <SearchModal isOpen={isSearchModalOpen} onClose={() => setIsSearchModalOpen(false)} />
         <QuickBuyModal />
       </Suspense>
+      </ErrorBoundary>
 
       {/* Mobile-First Sticky Bottom Navigation Bar */}
       <MobileBottomNav />
