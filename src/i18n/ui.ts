@@ -414,6 +414,67 @@ export interface UiStrings {
     fListings: string;
     fAll: string;
   };
+  post: {
+    title: string;
+    photoUnique: string;
+    photoOk: string;
+    listingTitle: string;
+    titlePh: string;
+    category: string;
+    condition: string;
+    city: string;
+    rarity: string;
+    created: string;
+    price: string;
+    pricePh: string;
+    area: string;
+    areaPh: string;
+    photos: string;
+    photosHint: string;
+    activePlan: string;
+    photosUsed: string;
+    upgradeStarter: string;
+    upgradePro: string;
+    uploading: string;
+    dropHint: string;
+    dropSupport: string;
+    uploaded: string;
+    addAngle: string;
+    primary: string;
+    removePhoto: string;
+    urlPh: string;
+    details: string;
+    detailsPh: string;
+    hub: string;
+    shareNote: string;
+    btnPublish: string;
+    btnProhibited: string;
+    btnDupPhoto: string;
+    btnDupItem: string;
+    btnUploading: string;
+    successTitle: string;
+    successBody: string;
+    shareTitle: string;
+    shareBtn: string;
+    marketTitle: string;
+    similarFound: string;
+    marketBody: string;
+    similarLabel: string;
+    updatePrice: string;
+    keepPrice: string;
+    done: string;
+    doneBody: string;
+    r1: string;
+    r2: string;
+    r3: string;
+    r4: string;
+    r5: string;
+    y1: string;
+    y2: string;
+    y3: string;
+    y4: string;
+    y5: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -864,6 +925,67 @@ const en: UiStrings = {
     fOffers: "Offers",
     fListings: "Listings",
     fAll: "All",
+  },
+  post: {
+    title: "Post an ad",
+    photoUnique: "To keep Agoza trustworthy and avoid duplicate ads, please upload a real, different photo of your item.",
+    photoOk: "Photo uploaded and checked.",
+    listingTitle: "Listing title",
+    titlePh: "e.g. Toyota RAV4 2022 Hybrid AWD or iPhone 15 Pro 256GB",
+    category: "Category and subcategory",
+    condition: "Condition",
+    city: "City",
+    rarity: "Listing priority",
+    created: "Model year",
+    price: "Price in Birr",
+    pricePh: "e.g. 45000",
+    area: "Area or specs",
+    areaPh: "e.g. Bole Medhanialem or Piazza",
+    photos: "Item photos",
+    photosHint: "Upload real photos of your item: drag and drop, choose a file, or use your camera.",
+    activePlan: "Plan:",
+    photosUsed: "{n} / {max} photos used",
+    upgradeStarter: "Upgrade to Starter ({price}) for 4 photos",
+    upgradePro: "Upgrade to Pro ({price}) for 10 photos",
+    uploading: "Uploading and stamping…",
+    dropHint: "Choose a photo from your device or drag it here",
+    dropSupport: "JPG, PNG or WEBP. Camera capture works on mobile.",
+    uploaded: "Uploaded photos ({n})",
+    addAngle: "+ Add another angle",
+    primary: "Main photo",
+    removePhoto: "Remove photo",
+    urlPh: "Or paste an image link (https://…)",
+    details: "Details and features",
+    detailsPh: "Condition, accessories, warranty, battery health, customs status…",
+    hub: "Safe meetup hub",
+    shareNote: "After you publish, you can open ready-made share previews for Telegram and Facebook.",
+    btnPublish: "Publish ad",
+    btnProhibited: "Prohibited item: remove banned words to continue",
+    btnDupPhoto: "Duplicate photo: upload a different photo to continue",
+    btnDupItem: "Duplicate item: change the photo to continue",
+    btnUploading: "Uploading photo…",
+    successTitle: "Ad published",
+    successBody: "Your ad is live on Agoza.",
+    shareTitle: "Share your ad",
+    shareBtn: "View share previews",
+    marketTitle: "Market price review",
+    similarFound: "{n} similar items found",
+    marketBody: "We compare similar listings so prices stay fair for buyers. You can keep your price or match the lowest one.",
+    similarLabel: "Similar listings on Agoza:",
+    updatePrice: "Update to competitive price ({price})",
+    keepPrice: "Keep my asking price ({price})",
+    done: "Done, view in marketplace",
+    doneBody: "Done",
+    r1: "Standard",
+    r2: "Fast handshake",
+    r3: "High demand",
+    r4: "Premium",
+    r5: "Custom",
+    y1: "2024 – 2025 (latest)",
+    y2: "2020 – 2023",
+    y3: "2015 – 2019",
+    y4: "2010 – 2014",
+    y5: "Before 2010",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1323,6 +1445,67 @@ const am: DeepPartial<UiStrings> = {
     fListings: "ማስታወቂያዎች",
     fAll: "ሁሉም",
   },
+  post: {
+    title: "ማስታወቂያ ይለጥፉ",
+    photoUnique: "አጎዛን የታመነ ለማድረግና የተደጋገሙ ማስታወቂያዎችን ለማስቀረት፣ እባክዎ የዕቃዎን እውነተኛና የተለየ ፎቶ ይጫኑ።",
+    photoOk: "ፎቶው ተጭኗል፤ ተረጋግጧል።",
+    listingTitle: "የማስታወቂያ ርዕስ",
+    titlePh: "ለምሳሌ፦ ቶዮታ ራቭ4 2022 ሃይብሪድ ወይም አይፎን 15 ፕሮ 256GB",
+    category: "ምድብና ንዑስ ምድብ",
+    condition: "ሁኔታ",
+    city: "ከተማ",
+    rarity: "የማስታወቂያ ቅድሚያ",
+    created: "የሞዴል ዓመት",
+    price: "ዋጋ በብር",
+    pricePh: "ለምሳሌ፦ 45000",
+    area: "አካባቢ ወይም ዝርዝር መግለጫ",
+    areaPh: "ለምሳሌ፦ ቦሌ መድኃኔዓለም ወይም ፒያሳ",
+    photos: "የዕቃው ፎቶዎች",
+    photosHint: "የዕቃዎን እውነተኛ ፎቶዎች ይጫኑ፦ ይጎትቱና ይልቀቁ፣ ፋይል ይምረጡ ወይም ካሜራ ይጠቀሙ።",
+    activePlan: "ዕቅድ፦",
+    photosUsed: "{n} / {max} ፎቶዎች ጥቅም ላይ ውለዋል",
+    upgradeStarter: "ለ4 ፎቶዎች ወደ ስታርተር ({price}) ያሻሽሉ",
+    upgradePro: "ለ10 ፎቶዎች ወደ ፕሮ ({price}) ያሻሽሉ",
+    uploading: "በመጫንና ምልክት በማድረግ ላይ…",
+    dropHint: "ከመሣሪያዎ ፎቶ ይምረጡ ወይም እዚህ ይጎትቱ",
+    dropSupport: "JPG፣ PNG ወይም WEBP። በሞባይል ካሜራ መጠቀም ይቻላል።",
+    uploaded: "የተጫኑ ፎቶዎች ({n})",
+    addAngle: "+ ሌላ አቅጣጫ ጨምር",
+    primary: "ዋና ፎቶ",
+    removePhoto: "ፎቶ አስወግድ",
+    urlPh: "ወይም የምስል ሊንክ ይለጥፉ (https://…)",
+    details: "ዝርዝርና ባህሪያት",
+    detailsPh: "ሁኔታ፣ መለዋወጫዎች፣ ዋስትና፣ የባትሪ ጤና፣ የጉምሩክ ሁኔታ…",
+    hub: "ደህንነቱ የተጠበቀ የመገናኛ ማዕከል",
+    shareNote: "ከለጠፉ በኋላ ለቴሌግራምና ለፌስቡክ የተዘጋጁ የማጋራት ቅድመ እይታዎችን መክፈት ይችላሉ።",
+    btnPublish: "ማስታወቂያ ለጥፍ",
+    btnProhibited: "የተከለከለ ዕቃ፦ ለመቀጠል የተከለከሉ ቃላትን ያስወግዱ",
+    btnDupPhoto: "የተደጋገመ ፎቶ፦ ለመቀጠል የተለየ ፎቶ ይጫኑ",
+    btnDupItem: "የተደጋገመ ዕቃ፦ ለመቀጠል ፎቶውን ይቀይሩ",
+    btnUploading: "ፎቶ በመጫን ላይ…",
+    successTitle: "ማስታወቂያ ተለጥፏል",
+    successBody: "ማስታወቂያዎ በአጎዛ ላይ ንቁ ነው።",
+    shareTitle: "ማስታወቂያዎን ያጋሩ",
+    shareBtn: "የማጋራት ቅድመ እይታ ይመልከቱ",
+    marketTitle: "የገበያ ዋጋ ግምገማ",
+    similarFound: "{n} ተመሳሳይ ዕቃዎች ተገኝተዋል",
+    marketBody: "ዋጋ ለገዢዎች ፍትሐዊ እንዲሆን ተመሳሳይ ማስታወቂያዎችን እናወዳድራለን። ዋጋዎን ማቆየት ወይም ከዝቅተኛው ጋር ማስተካከል ይችላሉ።",
+    similarLabel: "በአጎዛ ላይ ተመሳሳይ ማስታወቂያዎች፦",
+    updatePrice: "ወደ ተወዳዳሪ ዋጋ አዘምን ({price})",
+    keepPrice: "የጠየቅኩትን ዋጋ አቆይ ({price})",
+    done: "ተጠናቋል፣ በገበያው ይመልከቱ",
+    doneBody: "ተጠናቋል",
+    r1: "መደበኛ",
+    r2: "ፈጣን ስምምነት",
+    r3: "ከፍተኛ ፍላጎት",
+    r4: "ፕሪሚየም",
+    r5: "ልዩ",
+    y1: "2024 – 2025 (አዲስ)",
+    y2: "2020 – 2023",
+    y3: "2015 – 2019",
+    y4: "2010 – 2014",
+    y5: "ከ2010 በፊት",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -1780,6 +1963,67 @@ const ti: DeepPartial<UiStrings> = {
     fOffers: "ዋጋታት",
     fListings: "መወዓውዒታት",
     fAll: "ኩሉ",
+  },
+  post: {
+    title: "መወዓውዒ ለጥፍ",
+    photoUnique: "ኣጎዛ ዝኣመን ክኸውንን ተደጋጋሚ መወዓውዒታት ክንከላኸልን፣ በጃኻ ሓቀኛን ሓድሽን ፎቶ ኣቕሓኻ ኣጽዕን።",
+    photoOk: "ፎቶ ተጻዒኑ፤ ተረጋጊጹ።",
+    listingTitle: "ኣርእስቲ መወዓውዒ",
+    titlePh: "ንኣብነት፦ ቶዮታ ራቭ4 2022 ሃይብሪድ ወይ ኣይፎን 15 ፕሮ 256GB",
+    category: "ምድብን ንኡስ ምድብን",
+    condition: "ኩነታት",
+    city: "ከተማ",
+    rarity: "ቀዳምነት መወዓውዒ",
+    created: "ዓመት ሞዴል",
+    price: "ዋጋ ብብር",
+    pricePh: "ንኣብነት፦ 45000",
+    area: "ከባቢ ወይ ዝርዝር",
+    areaPh: "ንኣብነት፦ ቦሌ መድሃኒዓለም ወይ ፒያሳ",
+    photos: "ፎቶታት ኣቕሓ",
+    photosHint: "ሓቀኛ ፎቶታት ኣቕሓኻ ኣጽዕን፦ ስሓብን ኣእቱን፣ ፋይል ምረጽ ወይ ካሜራ ተጠቐም።",
+    activePlan: "መደብ፦",
+    photosUsed: "{n} / {max} ፎቶታት ተጠቒሙ",
+    upgradeStarter: "ን4 ፎቶታት ናብ ስታርተር ({price}) ኣማዕቅብ",
+    upgradePro: "ን10 ፎቶታት ናብ ፕሮ ({price}) ኣማዕቅብ",
+    uploading: "ይጽዕን ኣሎ…",
+    dropHint: "ካብ መሳርሒኻ ፎቶ ምረጽ ወይ ኣብዚ ስሓብ",
+    dropSupport: "JPG፣ PNG ወይ WEBP። ኣብ ተንቀሳቓሲ ካሜራ ይሰርሕ።",
+    uploaded: "ዝተጻዕኑ ፎቶታት ({n})",
+    addAngle: "+ ካልእ ኩርናዕ ወስኽ",
+    primary: "ቀዳማይ ፎቶ",
+    removePhoto: "ፎቶ ኣልግስ",
+    urlPh: "ወይ ሊንክ ስእሊ ለጥፍ (https://…)",
+    details: "ዝርዝርን ባህርያትን",
+    detailsPh: "ኩነታት፣ መተሓሓዚታት፣ ውሕስነት፣ ጥዕና ባተሪ፣ ኩነታት ጉምሩክ…",
+    hub: "ውሑስ ማእከል ርክብ",
+    shareNote: "ምስ ለጠፍካ ንቴሌግራምን ፌስቡክን ዝተዳለወ ቅድመ-ርኣይታ ምክፋል ከተኽፍት ትኽእል።",
+    btnPublish: "መወዓውዒ ለጥፍ",
+    btnProhibited: "ዝተኸልከለ ኣቕሓ፦ ንምቕጻል ዝተኸልከሉ ቃላት ኣልግስ",
+    btnDupPhoto: "ተደጋጋሚ ፎቶ፦ ንምቕጻል ካልእ ፎቶ ኣጽዕን",
+    btnDupItem: "ተደጋጋሚ ኣቕሓ፦ ንምቕጻል ፎቶ ቀይር",
+    btnUploading: "ፎቶ ይጽዕን ኣሎ…",
+    successTitle: "መወዓውዒ ተለጢፉ",
+    successBody: "መወዓውዒኻ ኣብ ኣጎዛ ንጡፍ እዩ።",
+    shareTitle: "መወዓውዒኻ ኣካፍል",
+    shareBtn: "ቅድመ-ርኣይታ ምክፋል ርአ",
+    marketTitle: "ግምገማ ዋጋ ዕዳጋ",
+    similarFound: "{n} ተመሳሳሊ ኣቑሑ ተረኺቦም",
+    marketBody: "ዋጋ ንዓደግቲ ፍትሓዊ ክኸውን ተመሳሳሊ መወዓውዒታት የወዳድር። ዋጋኻ ከተጽንሕ ወይ ምስ ዝተሓተ ከተመዓራርዮ ትኽእል።",
+    similarLabel: "ተመሳሳሊ መወዓውዒታት ኣብ ኣጎዛ፦",
+    updatePrice: "ናብ ተወዳዳሪ ዋጋ ኣዘምን ({price})",
+    keepPrice: "ዝሓተትክዎ ዋጋ ሕዝ ({price})",
+    done: "ተወዲኡ፣ ኣብ ዕዳጋ ርአ",
+    doneBody: "ተወዲኡ",
+    r1: "ልሙድ",
+    r2: "ቅልጡፍ ስምምዕ",
+    r3: "ልዑል ድሌት",
+    r4: "ፕሪሚየም",
+    r5: "ፍሉይ",
+    y1: "2024 – 2025 (ሓድሽ)",
+    y2: "2020 – 2023",
+    y3: "2015 – 2019",
+    y4: "2010 – 2014",
+    y5: "ቅድሚ 2010",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -2239,6 +2483,67 @@ const om: DeepPartial<UiStrings> = {
     fListings: "Beeksisota",
     fAll: "Hunda",
   },
+  post: {
+    title: "Beeksisa maxxansi",
+    photoUnique: "Agoza amanamaa gochuuf fi beeksisa irra deddeebi'aa dhorkuuf, maaloo suuraa dhugaa fi garaagarummaa qabu meeshaa keetii olkaa'i.",
+    photoOk: "Suuraan olkaa'ameera; mirkanaa'eera.",
+    listingTitle: "Mata-duree beeksisaa",
+    titlePh: "Fkn: Toyota RAV4 2022 Hybrid AWD ykn iPhone 15 Pro 256GB",
+    category: "Ramaddii fi ramaddii xixiqqaa",
+    condition: "Haala",
+    city: "Magaalaa",
+    rarity: "Dursa beeksisaa",
+    created: "Waggaa moodeelaa",
+    price: "Gatii Birriin",
+    pricePh: "Fkn: 45000",
+    area: "Naannoo ykn ibsa",
+    areaPh: "Fkn: Boolee Medhaanyaalam ykn Piyaassaa",
+    photos: "Suuraawwan meeshaa",
+    photosHint: "Suuraa dhugaa meeshaa keetii olkaa'i: harkisii gadi gadi dhiisi, faayila filadhu ykn kaameraa fayyadami.",
+    activePlan: "Karoora:",
+    photosUsed: "Suuraan {n} / {max} fayyadameera",
+    upgradeStarter: "Suuraa 4 argachuuf gara Starter ({price}) guddisi",
+    upgradePro: "Suuraa 10 argachuuf gara Pro ({price}) guddisi",
+    uploading: "Olkaa'aa jira…",
+    dropHint: "Suuraa meeshaa kee irraa filadhu ykn asitti harkisi",
+    dropSupport: "JPG, PNG ykn WEBP. Bilbila irratti kaameraan ni hojjeta.",
+    uploaded: "Suuraawwan olkaa'aman ({n})",
+    addAngle: "+ Kutaa biraa dabali",
+    primary: "Suuraa ijoo",
+    removePhoto: "Suuraa haqi",
+    urlPh: "Ykn liinkii suuraa maxxansi (https://…)",
+    details: "Ibsa fi amaloota",
+    detailsPh: "Haala, meeshaalee dabalataa, wabii, fayyaa baatarii, haala gumurukii…",
+    hub: "Wiirtuu wal arguu nageenya qabu",
+    shareNote: "Erga maxxansitee booda Telegram fi Facebook'f ilaalcha qoodinsaa qophaa'e banuu dandeessa.",
+    btnPublish: "Beeksisa maxxansi",
+    btnProhibited: "Meeshaa dhorkame: itti fufuuf jechoota dhorkaman haqi",
+    btnDupPhoto: "Suuraa irra deddeebi'e: itti fufuuf suuraa biraa olkaa'i",
+    btnDupItem: "Meeshaa irra deddeebi'e: itti fufuuf suuraa jijjiiri",
+    btnUploading: "Suuraa olkaa'aa jira…",
+    successTitle: "Beeksisni maxxanfameera",
+    successBody: "Beeksisni kee Agoza irratti jira.",
+    shareTitle: "Beeksisa kee qoodi",
+    shareBtn: "Ilaalcha qoodinsaa ilaali",
+    marketTitle: "Sakatta'a gatii gabaa",
+    similarFound: "Meeshaaleen walfakkaatan {n} argamaniiru",
+    marketBody: "Gatiin bitattootaaf sirrii akka ta'uuf beeksisota walfakkaatan wal-bira qabna. Gatii kee tursuu ykn kan gadi aanaa waliin walqixa gochuu dandeessa.",
+    similarLabel: "Beeksisota walfakkaatan Agoza irratti:",
+    updatePrice: "Gara gatii dorgomaatti haaromsi ({price})",
+    keepPrice: "Gatii gaafadhe tursi ({price})",
+    done: "Xumurameera, gabaa keessatti ilaali",
+    doneBody: "Xumurameera",
+    r1: "Idilee",
+    r2: "Walii galtee saffisaa",
+    r3: "Fedhii olaanaa",
+    r4: "Premiyeemii",
+    r5: "Addaa",
+    y1: "2024 – 2025 (haaraa)",
+    y2: "2020 – 2023",
+    y3: "2015 – 2019",
+    y4: "2010 – 2014",
+    y5: "2010 dura",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -2696,6 +3001,67 @@ const so: DeepPartial<UiStrings> = {
     fOffers: "Dalabyo",
     fListings: "Xayeysiisyo",
     fAll: "Dhammaan",
+  },
+  post: {
+    title: "Dhig xayeysiis",
+    photoUnique: "Si Agoza loogu aamino oo xayeysiisyo soo noqnoqda looga fogaado, fadlan soo geli sawir dhab ah oo kala duwan oo alaabtaada ah.",
+    photoOk: "Sawirka waa la geliyey oo la hubiyey.",
+    listingTitle: "Cinwaanka xayeysiiska",
+    titlePh: "Tus: Toyota RAV4 2022 Hybrid AWD ama iPhone 15 Pro 256GB",
+    category: "Qaybta iyo qaybta hoose",
+    condition: "Xaalad",
+    city: "Magaalo",
+    rarity: "Mudnaanta xayeysiiska",
+    created: "Sannadka model-ka",
+    price: "Qiimaha Birr",
+    pricePh: "Tus: 45000",
+    area: "Aagga ama faahfaahin",
+    areaPh: "Tus: Bole Medhanialem ama Piazza",
+    photos: "Sawirrada alaabta",
+    photosHint: "Soo geli sawirro dhab ah oo alaabtaada ah: jiid oo dhig, dooro fayl ama isticmaal kaamerada.",
+    activePlan: "Qorshe:",
+    photosUsed: "{n} / {max} sawir ayaa la isticmaalay",
+    upgradeStarter: "U kordhi Starter ({price}) si aad u hesho 4 sawir",
+    upgradePro: "U kordhi Pro ({price}) si aad u hesho 10 sawir",
+    uploading: "Waa la gelinayaa…",
+    dropHint: "Ka dooro sawir qalabkaaga ama halkan ku jiid",
+    dropSupport: "JPG, PNG ama WEBP. Kaamerada ayaa ka shaqeysa mobilka.",
+    uploaded: "Sawirrada la geliyey ({n})",
+    addAngle: "+ Ku dar dhinac kale",
+    primary: "Sawirka ugu weyn",
+    removePhoto: "Ka saar sawirka",
+    urlPh: "Ama ku dheji xiriirka sawirka (https://…)",
+    details: "Faahfaahin iyo sifooyin",
+    detailsPh: "Xaalad, qaybo dheeraad ah, damaanad, caafimaadka batteriga, xaaladda kastamka…",
+    hub: "Xarunta kulanka ee ammaan ah",
+    shareNote: "Kadib markaad dhigto, waxaad furi kartaa horudhac diyaarsan oo loogu talagalay Telegram iyo Facebook.",
+    btnPublish: "Dhig xayeysiiska",
+    btnProhibited: "Alaab mamnuuc ah: ka saar ereyada la mamnuucay si aad u sii socoto",
+    btnDupPhoto: "Sawir soo noqnoqday: soo geli sawir kale si aad u sii socoto",
+    btnDupItem: "Alaab soo noqnoqday: bedel sawirka si aad u sii socoto",
+    btnUploading: "Sawirka waa la gelinayaa…",
+    successTitle: "Xayeysiiska waa la dhigay",
+    successBody: "Xayeysiiskaagu wuu nool yahay Agoza.",
+    shareTitle: "La wadaag xayeysiiskaaga",
+    shareBtn: "Eeg horudhacyada wadaagista",
+    marketTitle: "Dib u eegista qiimaha suuqa",
+    similarFound: "{n} alaab oo la mid ah ayaa la helay",
+    marketBody: "Waxaan isbarbardhignaa xayeysiisyo la mid ah si qiimuhu ugu cadaalad ahaado iibsadayaasha. Waad ilaalin kartaa qiimahaaga ama waad la mid ka dhigi kartaa kan ugu hooseeya.",
+    similarLabel: "Xayeysiisyo la mid ah Agoza:",
+    updatePrice: "U cusboonaysii qiime tartan ah ({price})",
+    keepPrice: "Ilaali qiimaha aan weydiiyay ({price})",
+    done: "Dhammaaday, ka eeg suuqa",
+    doneBody: "Dhammaaday",
+    r1: "Caadi",
+    r2: "Heshiis degdeg ah",
+    r3: "Baahi sare",
+    r4: "Premium",
+    r5: "Gaar ah",
+    y1: "2024 – 2025 (cusub)",
+    y2: "2020 – 2023",
+    y3: "2015 – 2019",
+    y4: "2010 – 2014",
+    y5: "Kahor 2010",
   },
   auth: {
     titleSignup: "Samee akoon",
