@@ -10,7 +10,6 @@ import { HeroBanner } from './HeroBanner';
 import { fmt } from '../i18n/translations';
 import { FilterBar } from './FilterBar';
 import { CustomerWiseBar } from './CustomerWiseBar';
-import { CategoryShowcase } from './CategoryShowcase';
 import {
   RotateCcw,
   X,
@@ -165,6 +164,9 @@ export const MarketplaceFeed: React.FC = () => {
       }
 
       // 6. Max Budget Filter
+      if (filters.minPrice > 0 && item.priceETB < filters.minPrice) {
+        return false;
+      }
       if (filters.maxPrice > 0 && item.priceETB > filters.maxPrice) {
         return false;
       }
@@ -222,6 +224,7 @@ export const MarketplaceFeed: React.FC = () => {
     (filters.condition && filters.condition !== 'all') ||
     filters.openToTradeOnly ||
     filters.verifiedSellersOnly ||
+    filters.minPrice > 0 ||
     filters.maxPrice > 0
   );
 
@@ -229,8 +232,6 @@ export const MarketplaceFeed: React.FC = () => {
     <div className="bg-slate-50 dark:bg-[#1e130c] transition-colors pb-16 lg:pb-0 min-h-screen">
       {/* Campaign Hero Banner */}
       <HeroBanner />
-
-      <CategoryShowcase />
 
       {/* Customer-Wise Personalization Suite */}
       <CustomerWiseBar />
@@ -421,11 +422,11 @@ export const MarketplaceFeed: React.FC = () => {
                   </span>
                 )}
 
-                {filters.maxPrice > 0 && (
+                {(filters.maxPrice > 0 || filters.minPrice > 0) && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-50 text-slate-800 dark:bg-amber-950/40 dark:text-amber-300 border border-slate-200 dark:border-amber-800">
-                    <span>{fmt(t.feed.under, { price: formatPrice(filters.maxPrice) })}</span>
+                    <span>{filters.minPrice > 0 && filters.maxPrice > 0 ? `${formatPrice(filters.minPrice)} – ${formatPrice(filters.maxPrice)}` : filters.minPrice > 0 ? `${formatPrice(filters.minPrice)}+` : fmt(t.feed.under, { price: formatPrice(filters.maxPrice) })}</span>
                     <button
-                      onClick={() => setFilters((prev) => ({ ...prev, maxPrice: 0 }))}
+                      onClick={() => setFilters((prev) => ({ ...prev, minPrice: 0, maxPrice: 0 }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
                       title="Remove budget filter"
                     >

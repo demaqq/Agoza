@@ -475,6 +475,17 @@ export interface UiStrings {
     y4: string;
     y5: string;
   };
+  fbar: {
+    price: string;
+    min: string;
+    max: string;
+    apply: string;
+    clear: string;
+    verified: string;
+    anyPrice: string;
+    presets: string;
+    upTo: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -986,6 +997,17 @@ const en: UiStrings = {
     y3: "2015 – 2019",
     y4: "2010 – 2014",
     y5: "Before 2010",
+  },
+  fbar: {
+    price: "Price",
+    min: "Min",
+    max: "Max",
+    apply: "Apply",
+    clear: "Clear",
+    verified: "Verified sellers",
+    anyPrice: "Any price",
+    presets: "Quick ranges",
+    upTo: "Up to {price}",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1506,6 +1528,17 @@ const am: DeepPartial<UiStrings> = {
     y4: "2010 – 2014",
     y5: "ከ2010 በፊት",
   },
+  fbar: {
+    price: "ዋጋ",
+    min: "ዝቅተኛ",
+    max: "ከፍተኛ",
+    apply: "ተግብር",
+    clear: "አጽዳ",
+    verified: "የተረጋገጡ ሻጮች",
+    anyPrice: "ማንኛውም ዋጋ",
+    presets: "ፈጣን ክልሎች",
+    upTo: "እስከ {price}",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -2024,6 +2057,17 @@ const ti: DeepPartial<UiStrings> = {
     y3: "2015 – 2019",
     y4: "2010 – 2014",
     y5: "ቅድሚ 2010",
+  },
+  fbar: {
+    price: "ዋጋ",
+    min: "ዝተሓተ",
+    max: "ዝለዓለ",
+    apply: "ተግብር",
+    clear: "ኣጽሪ",
+    verified: "ዝተረጋገጹ ሸየጥቲ",
+    anyPrice: "ዝኾነ ዋጋ",
+    presets: "ቅልጡፍ ደረታት",
+    upTo: "ክሳብ {price}",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -2544,6 +2588,17 @@ const om: DeepPartial<UiStrings> = {
     y4: "2010 – 2014",
     y5: "2010 dura",
   },
+  fbar: {
+    price: "Gatii",
+    min: "Xiqqaa",
+    max: "Olaanaa",
+    apply: "Fayyadami",
+    clear: "Haqi",
+    verified: "Gurgurtoota mirkanaa'an",
+    anyPrice: "Gatii kamiyyuu",
+    presets: "Daangaawwan saffisaa",
+    upTo: "Hanga {price}",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -3062,6 +3117,17 @@ const so: DeepPartial<UiStrings> = {
     y3: "2015 – 2019",
     y4: "2010 – 2014",
     y5: "Kahor 2010",
+  },
+  fbar: {
+    price: "Qiimo",
+    min: "Ugu yaraan",
+    max: "Ugu badnaan",
+    apply: "Codsii",
+    clear: "Tirtir",
+    verified: "Iibiyeyaal la xaqiijiyey",
+    anyPrice: "Qiime kasta",
+    presets: "Xadad degdeg ah",
+    upTo: "Ilaa {price}",
   },
   auth: {
     titleSignup: "Samee akoon",
