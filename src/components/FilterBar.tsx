@@ -277,7 +277,7 @@ export const FilterBar: React.FC = () => {
                     <Icon className="h-3.5 w-3.5" style={{ color: art.accent }} strokeWidth={1.8} aria-hidden="true" />
                   </span>
                   <span>{categoryName(cat.id)}</span>
-                  {count > 0 && <span className={`tabular-nums text-[11px] ${isActive ? 'opacity-70' : 'text-slate-400 dark:text-[#a8907f]'}`}>{count}</span>}
+                  {count > 0 && <span className={`tabular-nums text-[11px] ${isActive ? 'opacity-90' : 'text-slate-500 dark:text-[#a8907f]'}`}>{count}</span>}
                 </button>
               );
             })}
@@ -418,7 +418,7 @@ export const FilterBar: React.FC = () => {
                     <span>{sub.name}</span>
                     <span
                       className={`text-[10px] font-serif opacity-75 hidden sm:inline ${
-                        isSubActive ? 'text-emerald-100 dark:text-amber-950' : 'text-slate-400'
+                        isSubActive ? 'text-emerald-100 dark:text-amber-950' : 'text-slate-500'
                       }`}
                     >
                       · {sub.amharic}

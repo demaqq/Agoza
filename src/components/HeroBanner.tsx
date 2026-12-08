@@ -1,6 +1,6 @@
 import React from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
-import { ArrowRight, Plus, ShieldCheck, MapPin, Tag } from 'lucide-react';
+import { ArrowRight, Plus, ShieldCheck, MapPin, Tag, Languages } from 'lucide-react';
 import { ETHIOPIAN_CITIES } from '../data/citiesData';
 
 export const HeroBanner: React.FC = () => {
@@ -16,7 +16,7 @@ export const HeroBanner: React.FC = () => {
   const stats = [
     { icon: Tag, value: activeCount.toLocaleString('en-US'), label: t.hero.statListings },
     { icon: MapPin, value: `${cityCount}+`, label: t.hero.statCities },
-    { icon: ShieldCheck, value: '100%', label: t.hero.statProtected },
+    { icon: Languages, value: '5', label: t.hero.statLanguages },
   ];
 
   return (
@@ -70,20 +70,20 @@ export const HeroBanner: React.FC = () => {
         </div>
 
         {/* Trust stats */}
-        <dl className="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:w-56">
+        <ul className="grid grid-cols-3 lg:grid-cols-1 gap-3 lg:w-56">
           {stats.map(({ icon: Icon, value, label }) => (
-            <div
+            <li
               key={label}
               className="rounded-2xl bg-white/[0.06] border border-white/10 backdrop-blur-sm p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center gap-1 lg:gap-3"
             >
               <Icon className="w-5 h-5 text-[#d4a373] shrink-0" aria-hidden="true" />
               <div>
-                <dd className="text-lg sm:text-2xl font-black tabular-nums leading-none">{value}</dd>
-                <dt className="text-[11px] sm:text-xs text-[#c4b19f] mt-1 leading-snug">{label}</dt>
+                <span className="block text-lg sm:text-2xl font-black tabular-nums leading-none">{value}</span>
+                <span className="block text-[11px] sm:text-xs text-[#e4d4c4] mt-1 leading-snug">{label}</span>
               </div>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
   );

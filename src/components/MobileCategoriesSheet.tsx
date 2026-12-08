@@ -124,7 +124,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                   <Layers className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
                   <span>{m.catTitle}</span>
                 </h3>
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">
                   {m.catSub}
                 </span>
               </div>
@@ -136,7 +136,7 @@ export const MobileCategoriesSheet: React.FC = () => {
               setIsMobileCategoriesOpen(false);
               setSelectedCatId(null);
             }}
-            className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#2d1c12] text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+            className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-[#2d1c12] text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer dark:text-[#a8907f]"
             aria-label={m.close}
           >
             <X className="w-4 h-4" />
@@ -146,7 +146,7 @@ export const MobileCategoriesSheet: React.FC = () => {
         {/* Search Bar */}
         <div className="px-4 py-2.5 bg-slate-50 dark:bg-[#1a1009] border-b border-slate-100 dark:border-[#382214]">
           <div className="relative flex items-center">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 pointer-events-none dark:text-[#a8907f]" />
             <input
               type="text"
               placeholder={m.catSearch}
@@ -158,8 +158,7 @@ export const MobileCategoriesSheet: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1"
-              >
+                className="absolute right-2.5 text-slate-500 hover:text-slate-600 dark:hover:text-white p-1 dark:text-[#a8907f]" aria-label={t.common.close}>
                 <X className="w-3 h-3" />
               </button>
             )}
@@ -171,11 +170,11 @@ export const MobileCategoriesSheet: React.FC = () => {
           {searchResults ? (
             /* Search Results */
             <div className="space-y-2">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+              <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block dark:text-[#a8907f]">
                 {fmt(m.found, { n: searchResults.length })}
               </span>
               {searchResults.length === 0 ? (
-                <div className="py-8 text-center text-xs text-slate-400">
+                <div className="py-8 text-center text-xs text-slate-500 dark:text-[#a8907f]">
                   {fmt(m.noCats, { q: searchQuery })}
                 </div>
               ) : (
@@ -193,11 +192,11 @@ export const MobileCategoriesSheet: React.FC = () => {
                       <span className="text-xs font-bold text-slate-900 dark:text-white block">
                         {sub.name}
                       </span>
-                      <span className="text-[10px] font-serif text-slate-400">
+                      <span className="text-[10px] font-serif text-slate-500 dark:text-[#a8907f]">
                         {sub.amharic}
                       </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-slate-400" />
+                    <ChevronRight className="w-4 h-4 text-slate-500 dark:text-[#a8907f]" />
                   </button>
                 ))
               )}
@@ -256,7 +255,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                             : 'border border-slate-300 dark:border-slate-600'
                         }`}
                       >
-                        {isSelectedSub ? <Check className="w-3 h-3 stroke-[3]" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+                        {isSelectedSub ? <Check className="w-3 h-3 stroke-[3]" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-500 dark:text-[#a8907f]" />}
                       </div>
                     </button>
                   );
@@ -283,7 +282,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                   <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                     {m.allCategories}
                   </span>
-                  <span className="text-[10px] font-serif text-slate-400 block">
+                  <span className="text-[10px] font-serif text-slate-500 block dark:text-[#a8907f]">
                     ሁሉም ቅርሶች
                   </span>
                 </div>
@@ -319,7 +318,7 @@ export const MobileCategoriesSheet: React.FC = () => {
                       </div>
                     </div>
 
-                    <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                    <ChevronRight className="w-3.5 h-3.5 text-slate-500 shrink-0 dark:text-[#a8907f]" />
                   </button>
                 );
               })}

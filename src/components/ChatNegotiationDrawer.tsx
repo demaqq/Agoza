@@ -140,8 +140,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setIsChatOpen(false)}
-              className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
-            >
+              className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -153,7 +152,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
             {/* Search Inbox */}
             <div className="p-3 border-b border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810]">
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 pointer-events-none dark:text-[#a8907f]" />
                 <input
                   type="text"
                   placeholder={m.chatSearch}
@@ -185,7 +184,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                         <span className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate group-hover:text-[#1b5e20] dark:group-hover:text-[#c5a059]">
                           {thread.sellerName}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono shrink-0 ml-1">
+                        <span className="text-[10px] text-slate-500 font-mono shrink-0 ml-1 dark:text-[#a8907f]">
                           {thread.lastTimestamp}
                         </span>
                       </div>
@@ -210,7 +209,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   </button>
                 ))
               ) : (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-[#a8907f]">
                   {fmt(m.chatNone, { q: inboxSearch })}
                 </div>
               )}
@@ -266,7 +265,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                     key={msg.id}
                     className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                   >
-                    <span className="text-[10px] text-slate-400 mb-1 px-1">
+                    <span className="text-[10px] text-slate-500 mb-1 px-1 dark:text-[#a8907f]">
                       {msg.senderName} · {msg.timestamp}
                     </span>
 
@@ -294,8 +293,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setIsSliderOpen(false)}
-                    className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:text-[#a8907f] cursor-pointer"
-                  >
+                    className="p-1 rounded-md text-slate-500 hover:text-slate-600 dark:text-[#a8907f] cursor-pointer" aria-label={t.common.close}>
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>

@@ -283,7 +283,7 @@ export const Header: React.FC = () => {
                       }`}
                     >
                       <span className="font-medium">{c.id === 'all' ? t.filters.allCities : c.name}</span>
-                      <span className="font-serif text-[11px] text-slate-400">{c.amharic}</span>
+                      <span className="font-serif text-[11px] text-slate-500 dark:text-[#a8907f]">{c.amharic}</span>
                     </button>
                   ))}
                 </div>
@@ -298,7 +298,7 @@ export const Header: React.FC = () => {
               aria-label={t.header.search}
             >
               <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
-              <span className="truncate max-w-[80px] 2xl:max-w-[140px] text-slate-500 dark:text-[#a8907f] font-medium">{t.header.search}</span>
+              <span className="truncate max-w-[80px] 2xl:max-w-[140px] text-slate-600 dark:text-[#a8907f] font-medium">{t.header.search}</span>
               <kbd className="hidden 2xl:inline text-[9px] bg-white dark:bg-black/40 px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#473020] font-mono ml-auto">⌘K</kbd>
             </button>
 
@@ -487,7 +487,7 @@ export const Header: React.FC = () => {
                         <Search className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
                         <span>{t.header.seoInspector}</span>
                       </div>
-                      <ExternalLink className="w-3 h-3 text-slate-400" />
+                      <ExternalLink className="w-3 h-3 text-slate-500 dark:text-[#a8907f]" />
                     </button>
 
                     <button
@@ -501,7 +501,7 @@ export const Header: React.FC = () => {
                         <ShieldAlert className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-400" />
                         <span>{t.header.adminModeration}</span>
                       </div>
-                      <ChevronDown className="w-3 h-3 text-slate-400 -rotate-90" />
+                      <ChevronDown className="w-3 h-3 text-slate-500 -rotate-90 dark:text-[#a8907f]" />
                     </button>
                   </div>
                   )}
@@ -532,7 +532,7 @@ export const Header: React.FC = () => {
                 {currentUser ? currentUser.name.split(' ')[0] : t.header.signIn}
               </span>
               {currentUser && (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
               )}
             </button>
 
@@ -675,8 +675,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSeoModal(false)}
-                className="p-1.5 rounded-xl bg-white dark:bg-[#2d1c12] text-slate-600 dark:text-[#d5c3b1] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer"
-              >
+                className="p-1.5 rounded-xl bg-white dark:bg-[#2d1c12] text-slate-600 dark:text-[#d5c3b1] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer" aria-label={t.common.close}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -745,7 +744,7 @@ export const Header: React.FC = () => {
                     />
                   </div>
                   <div className="p-3.5 space-y-1">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">
+                    <span className="text-[10px] font-mono text-slate-500 uppercase dark:text-[#a8907f]">
                       agoza.et · {metaSnapshot.ogType.toUpperCase()}
                     </span>
                     <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1">
@@ -764,7 +763,7 @@ export const Header: React.FC = () => {
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                     Schema.org Structured Data (JSON-LD) Injected:
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                     ✓ Validated for Rich Snippets
                   </span>
                 </div>

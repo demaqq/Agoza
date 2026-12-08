@@ -118,7 +118,7 @@ export const QuickBuyModal: React.FC = () => {
 
           <button
             onClick={handleClose}
-            className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl cursor-pointer"
+            className="p-1.5 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-xl cursor-pointer dark:text-[#a8907f]"
             aria-label={q.close}
           >
             <X className="w-5 h-5" />
@@ -168,7 +168,7 @@ export const QuickBuyModal: React.FC = () => {
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <Smartphone className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                       {paymentMethod === 'telebirr' && (
                         <Check className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
                       )}
@@ -242,7 +242,7 @@ export const QuickBuyModal: React.FC = () => {
 
               {/* Escrow Guarantee Pill */}
               <div className="p-2.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex items-center gap-2 text-xs text-emerald-900 dark:text-emerald-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
                 <span className="text-[11px] leading-snug">
                   <strong>{q.protection}</strong> {q.protectionBody}
                 </span>
@@ -268,8 +268,8 @@ export const QuickBuyModal: React.FC = () => {
                     </>
                   )}
                 </button>
-                <div className="mt-2 text-center text-[10px] text-slate-400 dark:text-[#88776b] flex items-center justify-center gap-1">
-                  <Lock className="w-3 h-3 text-emerald-600" />
+                <div className="mt-2 text-center text-[10px] text-slate-500 dark:text-[#88776b] flex items-center justify-center gap-1">
+                  <Lock className="w-3 h-3 text-emerald-700" />
                   <span>{q.demo}</span>
                 </div>
               </div>
@@ -301,7 +301,7 @@ export const QuickBuyModal: React.FC = () => {
                 <div className="text-xl font-mono font-extrabold text-[#1b5e20] dark:text-[#d4a373] tracking-widest">
                   {orderConfirmed.inspectionPin}
                 </div>
-                <p className="text-[10px] text-slate-500">
+                <p className="text-[10px] text-slate-500 dark:text-[#a8907f]">
                   {q.pinNote}
                 </p>
               </div>

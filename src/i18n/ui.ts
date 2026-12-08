@@ -52,6 +52,7 @@ export interface UiStrings {
     statListings: string;
     statCities: string;
     statProtected: string;
+    statLanguages: string;
   };
   feed: {
     listingsAvailable: string;
@@ -576,6 +577,7 @@ const en: UiStrings = {
     statListings: 'Active listings',
     statCities: 'Cities covered',
     statProtected: 'Buyer protection',
+    statLanguages: 'Languages',
   },
   feed: {
     listingsAvailable: '{count} listings available',
@@ -1116,6 +1118,7 @@ const am: DeepPartial<UiStrings> = {
     statListings: 'ንቁ ማስታወቂያዎች',
     statCities: 'ከተሞች',
     statProtected: 'የገዢ ጥበቃ',
+    statLanguages: 'ቋንቋዎች',
   },
   feed: {
     listingsAvailable: '{count} ማስታወቂያዎች ይገኛሉ',
@@ -1654,6 +1657,7 @@ const ti: DeepPartial<UiStrings> = {
     statListings: 'ንጡፋት መወዓውዒታት',
     statCities: 'ከተማታት',
     statProtected: 'ሓለዋ ዓዳጊ',
+    statLanguages: 'ቋንቋታት',
   },
   feed: {
     listingsAvailable: '{count} መወዓውዒታት ይርከቡ',
@@ -2192,6 +2196,7 @@ const om: DeepPartial<UiStrings> = {
     statListings: 'Beeksisota hojii irra jiran',
     statCities: 'Magaalota',
     statProtected: 'Eegumsa bitaa',
+    statLanguages: 'Afaanota',
   },
   feed: {
     listingsAvailable: 'Beeksisota {count} ni argamu',
@@ -2730,6 +2735,7 @@ const so: DeepPartial<UiStrings> = {
     statListings: 'Xayeysiisyo firfircoon',
     statCities: 'Magaalooyin',
     statProtected: 'Ilaalinta iibsadaha',
+    statLanguages: 'Luqadaha',
   },
   feed: {
     listingsAvailable: '{count} xayeysiis ayaa diyaar ah',

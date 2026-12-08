@@ -300,7 +300,7 @@ export const MarketplaceFeed: React.FC = () => {
                     className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                       viewMode === 'grid'
                         ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c]'
-                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                     title={t.feed.gridView}
                     aria-label={t.feed.gridView}
@@ -313,7 +313,7 @@ export const MarketplaceFeed: React.FC = () => {
                     className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                       viewMode === 'compact'
                         ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c]'
-                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                     title={t.feed.compactView}
                     aria-label={t.feed.compactView}
@@ -328,7 +328,7 @@ export const MarketplaceFeed: React.FC = () => {
             {/* Active Filter Badges Strip (Instant 1-Click Clear) */}
             {hasActiveFilters && (
               <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-[11px] font-semibold text-slate-400 dark:text-[#a8907f] mr-1">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f] mr-1">
                   {t.feed.activeFilters}
                 </span>
 

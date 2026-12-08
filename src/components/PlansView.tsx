@@ -84,7 +84,7 @@ export const PlansView: React.FC = () => {
 
         {/* Current Active Plan Pill */}
         <div className="pt-2 flex items-center justify-center gap-2 text-xs font-mono">
-          <span className="text-slate-500">{u.currentLabel}</span>
+          <span className="text-slate-500 dark:text-[#a8907f]">{u.currentLabel}</span>
           <span className="font-bold px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 uppercase">
             {fmt(u.currentActive, { plan: getPlanText(SUBSCRIPTION_PLANS.find((p) => p.id === userPlan) || SUBSCRIPTION_PLANS[0], language).name })}
           </span>
@@ -104,7 +104,7 @@ export const PlansView: React.FC = () => {
                   {fmt(u.checkoutTitle, { name: getPlanText(checkoutPlan, language).name })}
                 </h3>
                 <span className="text-xs text-slate-600 dark:text-slate-300">
-                  {u.amountDue} <strong className="font-mono text-emerald-600 dark:text-emerald-400 text-sm">{formatPrice(checkoutPlan.priceETB)} {u.perMonth}</strong>
+                  {u.amountDue} <strong className="font-mono text-emerald-700 dark:text-emerald-400 text-sm">{formatPrice(checkoutPlan.priceETB)} {u.perMonth}</strong>
                 </span>
               </div>
             </div>
@@ -112,7 +112,7 @@ export const PlansView: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedPlanForCheckout(null)}
-              className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+              className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white underline cursor-pointer dark:text-[#a8907f]"
             >
               {u.cancel}
             </button>
@@ -136,7 +136,7 @@ export const PlansView: React.FC = () => {
                   <span className="font-bold text-xs">Telebirr</span>
                   <Phone className="w-3.5 h-3.5 text-[#0072ce]" />
                 </div>
-                <span className="text-[10px] text-slate-500 block">{u.instant}</span>
+                <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.instant}</span>
               </button>
 
               <button
@@ -152,7 +152,7 @@ export const PlansView: React.FC = () => {
                   <span className="font-bold text-xs">CBE Birr</span>
                   <Building className="w-3.5 h-3.5 text-[#7b1480]" />
                 </div>
-                <span className="text-[10px] text-slate-500 block">{u.cbeApp}</span>
+                <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.cbeApp}</span>
               </button>
 
               <button
@@ -168,7 +168,7 @@ export const PlansView: React.FC = () => {
                   <span className="font-bold text-xs">Chapa</span>
                   <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
                 </div>
-                <span className="text-[10px] text-slate-500 block">{u.card}</span>
+                <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.card}</span>
               </button>
 
               <button
@@ -184,7 +184,7 @@ export const PlansView: React.FC = () => {
                   <span className="font-bold text-xs">Awash Birr</span>
                   <Building className="w-3.5 h-3.5 text-emerald-700" />
                 </div>
-                <span className="text-[10px] text-slate-500 block">{u.awashApp}</span>
+                <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.awashApp}</span>
               </button>
             </div>
           </div>
@@ -228,7 +228,7 @@ export const PlansView: React.FC = () => {
 
           {paymentSuccess && (
             <div className="p-3 bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 rounded-xl text-xs flex items-center gap-2 font-bold animate-in fade-in">
-              <Check className="w-4 h-4 text-emerald-600" />
+              <Check className="w-4 h-4 text-emerald-700" />
               <span>{activatedMsg}</span>
             </div>
           )}
@@ -304,25 +304,25 @@ export const PlansView: React.FC = () => {
                 {/* Plan Highlights Box */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#140c07] border border-slate-100 dark:border-[#473020] space-y-2 mb-6 text-xs font-mono">
                   <div className="flex justify-between">
-                    <span className="text-slate-500">{u.labelListings}</span>
+                    <span className="text-slate-500 dark:text-[#a8907f]">{u.labelListings}</span>
                     <strong className="text-slate-900 dark:text-white">
                       {plan.maxListings === 'Unlimited' ? u.unlimited : fmt(u.listings, { count: plan.maxListings })}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">{u.labelPhotos}</span>
+                    <span className="text-slate-500 dark:text-[#a8907f]">{u.labelPhotos}</span>
                     <strong className="text-slate-900 dark:text-white">
                       {fmt(u.photos, { count: plan.maxPhotosPerListing })}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">{u.labelFee}</span>
-                    <strong className="text-emerald-600 dark:text-emerald-400">
+                    <span className="text-slate-500 dark:text-[#a8907f]">{u.labelFee}</span>
+                    <strong className="text-emerald-700 dark:text-emerald-400">
                       {plan.commissionEscrowRate === 0 ? u.feeFree : `${plan.commissionEscrowRate}%`}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">{u.labelBoost}</span>
+                    <span className="text-slate-500 dark:text-[#a8907f]">{u.labelBoost}</span>
                     <strong className="text-emerald-700 dark:text-amber-400">
                       {pt.visibilityBoost}
                     </strong>
@@ -331,7 +331,7 @@ export const PlansView: React.FC = () => {
 
                 {/* Features List */}
                 <div className="space-y-2.5 mb-8 text-xs">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1 dark:text-[#a8907f]">
                     {u.featuresIncluded}
                   </span>
                   {plan.features.map((feat, idx) => (
@@ -339,7 +339,7 @@ export const PlansView: React.FC = () => {
                       {feat.included ? (
                         <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                       ) : (
-                        <X className="w-4 h-4 text-slate-400 dark:text-slate-600 shrink-0 mt-0.5" />
+                        <X className="w-4 h-4 text-slate-500 dark:text-slate-600 shrink-0 mt-0.5" />
                       )}
                       <span
                         className={
@@ -347,7 +347,7 @@ export const PlansView: React.FC = () => {
                             ? feat.highlight
                               ? 'font-bold text-slate-900 dark:text-white'
                               : 'text-slate-700 dark:text-slate-300'
-                            : 'text-slate-400 dark:text-slate-600 line-through'
+                            : 'text-slate-500 dark:text-slate-600 line-through'
                         }
                       >
                         {pt.features[idx]}
@@ -431,7 +431,7 @@ export const PlansView: React.FC = () => {
         <div className="space-y-3 flex flex-col justify-between">
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#382214] border border-slate-200 dark:border-[#473020] space-y-2 text-xs">
             <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-emerald-700" />
               <span>{u.guaranteeTitle}</span>
             </div>
             <p className="text-slate-600 dark:text-slate-300 leading-relaxed">

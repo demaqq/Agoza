@@ -381,8 +381,7 @@ export const ListCollectibleModal: React.FC = () => {
           </div>
           <button
             onClick={() => setIsListModalOpen(false)}
-            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer"
-          >
+            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -420,7 +419,7 @@ export const ListCollectibleModal: React.FC = () => {
               {repetitionResult && !repetitionResult.isDuplicate && (
                 <div className="p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xs">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <span className="font-medium">
                       ✓ {t.post.photoOk}
                     </span>
@@ -508,7 +507,7 @@ export const ListCollectibleModal: React.FC = () => {
                       className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-slate-900 dark:text-[#f5f6f8] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
                       required
                     />
-                    <div className="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">
+                    <div className="absolute right-3 top-2.5 text-xs text-slate-500 font-mono dark:text-[#a8907f]">
                       {priceETB > 0 ? `≈ ${formatPrice(priceETB)}` : ''}
                     </div>
                   </div>
@@ -733,10 +732,11 @@ export const ListCollectibleModal: React.FC = () => {
 
               {/* Designated Safe Hub */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
+                <label htmlFor="post-hub" className="block text-xs font-bold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
                   {t.post.hub} *
                 </label>
                 <select
+                  id="post-hub"
                   value={safeMeetupSpot}
                   onChange={(e) => setSafeMeetupSpot(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -841,25 +841,25 @@ export const ListCollectibleModal: React.FC = () => {
                 {/* Market Benchmark Range */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-white dark:bg-[#1e130c] rounded-xl border border-slate-200 dark:border-[#473020] text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Your Listing</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Your Listing</span>
                     <span className="font-bold text-slate-900 dark:text-white">
                       {formatPrice(priceUpdatedTo || priceETB)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Lowest on Agoza</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Lowest on Agoza</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       {formatPrice(marketReport.lowestPrice)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Market Average</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Market Average</span>
                     <span className="font-bold text-slate-700 dark:text-slate-300">
                       {formatPrice(marketReport.averageMarketPrice)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Suggested Competitive</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Suggested Competitive</span>
                     <span className="font-bold text-[#1b5e20] dark:text-[#c5a059]">
                       {formatPrice(marketReport.recommendedCompetitivePrice)}
                     </span>
@@ -895,13 +895,13 @@ export const ListCollectibleModal: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 dark:text-[#a8907f]">
                             <span>Condition: {sugg.item.condition}</span>
                             <span>·</span>
                             <span
                               className={`font-mono font-bold ${
                                 sugg.priceDifferenceETB < 0
-                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
                                   : 'text-slate-600 dark:text-slate-400'
                               }`}
                             >
@@ -931,7 +931,7 @@ export const ListCollectibleModal: React.FC = () => {
                 {/* Price Adjustment Suggestion & Actions */}
                 {priceUpdatedTo ? (
                   <div className="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                     <span>Listing price updated to competitive rate of {formatPrice(priceUpdatedTo)}!</span>
                   </div>
                 ) : marketReport.hasPriceDiscrepancy ? (
@@ -980,13 +980,13 @@ export const ListCollectibleModal: React.FC = () => {
           ) : (
             /* Standard Success Confirmation (when no similar items found) */
             <div className="text-center py-12 space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-600 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-600 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <Check className="w-7 h-7 stroke-[2.5]" />
               </div>
               <h4 className="font-cinzel text-lg font-bold text-slate-900 dark:text-[#f5f6f8]">
                 {t.post.successTitle}
               </h4>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto">
+              <p className="text-xs text-slate-500 max-w-xs mx-auto dark:text-[#a8907f]">
                 {t.post.successBody}
               </p>
               <button

@@ -128,7 +128,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step2B}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020]">
-                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-[#48bb78] block mb-1">03. {e.step3T}</span>
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-[#48bb78] block mb-1">03. {e.step3T}</span>
                     <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step3B}</p>
                   </div>
                 </div>
@@ -217,7 +217,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                       }`}
                     >
                       <span className="block font-medium truncate">{p.name}</span>
-                      <span className="text-[10px] text-slate-400 dark:text-[#a8907f]">{p.sub}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-[#a8907f]">{p.sub}</span>
                     </button>
                   ))}
                 </div>
@@ -231,7 +231,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-[#a8907f]">
                   <span>{e.feeLabel}</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{e.feeValue}</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{e.feeValue}</span>
                 </div>
                 <div className="flex justify-between text-slate-900 dark:text-[#f5f6f8] font-bold pt-2 border-t border-slate-200 dark:border-[#473020] text-sm">
                   <span>{e.total}</span>
@@ -259,7 +259,7 @@ export const EscrowCheckoutModal: React.FC = () => {
           ) : (
             /* Confirmation View */
             <div className="text-center py-6 space-y-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400 dark:border-emerald-600 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <Check className="w-8 h-8 stroke-[2.5]" />
               </div>
 
@@ -280,7 +280,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                   </span>
                   <span className="font-mono text-[10px] text-emerald-700 dark:text-amber-400 font-bold">{e.noShare}</span>
                 </div>
-                <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-600 dark:text-emerald-400 tracking-wider">
+                <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-700 dark:text-emerald-400 tracking-wider">
                   {inspectionCode}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#a8907f] mt-3">

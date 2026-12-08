@@ -85,6 +85,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 rounded-xl bg-white dark:bg-[#342318] text-slate-500 dark:text-[#d7beaa] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#4d3221] cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+            aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
@@ -166,7 +167,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
             {/* Meetup Hub & Contract Hash */}
             <div className="pt-2 border-t border-slate-200 dark:border-[#382316] grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
               <div>
-                <span className="text-slate-400 dark:text-[#9e8471] block">Inspection Safe Hub:</span>
+                <span className="text-slate-500 dark:text-[#9e8471] block">Inspection Safe Hub:</span>
                 <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] flex items-center gap-1">
                   <MapPin className="w-3 h-3 text-emerald-700 dark:text-[#d4a373]" />
                   <span>{deal.safeHub}</span>
@@ -174,7 +175,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
               </div>
 
               <div>
-                <span className="text-slate-400 dark:text-[#9e8471] block">Contract Hash:</span>
+                <span className="text-slate-500 dark:text-[#9e8471] block">Contract Hash:</span>
                 <button
                   type="button"
                   onClick={handleCopyDealCode}
@@ -182,7 +183,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
                 >
                   <span>{deal.contractHash}</span>
                   <Copy className="w-3 h-3" />
-                  {copied && <span className="text-emerald-600 dark:text-emerald-400 font-bold">Copied!</span>}
+                  {copied && <span className="text-emerald-700 dark:text-emerald-400 font-bold">Copied!</span>}
                 </button>
               </div>
             </div>
@@ -190,7 +191,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
 
           {/* Customer Protection Notice */}
           <div className="flex items-center gap-2 p-3 rounded-xl bg-slate-50 dark:bg-[#1a110a] border border-slate-200 dark:border-[#382316] text-[11px] text-slate-600 dark:text-[#c5a059] text-left">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>
               <strong>Customer Security Notice:</strong> Both parties are protected under Agoza's verified physical handoff protocol. Payment stays in escrow until physical inspection.
             </span>

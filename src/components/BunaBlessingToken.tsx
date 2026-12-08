@@ -135,6 +135,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
           <button
             onClick={onClose}
             className="p-1.5 rounded-xl bg-white dark:bg-[#342318] text-slate-500 dark:text-[#d7beaa] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#4d3221] cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
+            aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
@@ -188,7 +189,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
           <div className="p-6 space-y-5 bg-white dark:bg-[#1e130c]">
             {isBlessingSent ? (
               <div className="py-8 text-center space-y-3 animate-in zoom-in-95">
-                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-500 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-500 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                   <Check className="w-8 h-8 stroke-[2.5]" />
                 </div>
                 <h4 className="text-base font-bold text-slate-900 dark:text-[#fbf5ef]">
@@ -206,7 +207,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
                     <CoffeeSackIcon className="w-6 h-6" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-[10px] text-slate-400 dark:text-[#a8907f] uppercase font-bold tracking-wider">
+                    <div className="text-[10px] text-slate-500 dark:text-[#a8907f] uppercase font-bold tracking-wider">
                       Blessing Recipient:
                     </div>
                     <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
@@ -321,7 +322,7 @@ export const BunaBlessingToken: React.FC<BunaBlessingTokenProps> = ({
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-400'
                           : canAfford
                           ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c] hover:opacity-90 shadow-xs'
-                          : 'bg-slate-200 dark:bg-[#342318] text-slate-400 dark:text-slate-600 cursor-not-allowed'
+                          : 'bg-slate-200 dark:bg-[#342318] text-slate-500 dark:text-slate-600 cursor-not-allowed'
                       }`}
                     >
                       {isRedeemed ? (

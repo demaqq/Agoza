@@ -180,8 +180,7 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
                   type="button"
                   onClick={() => setIsLightboxOpen(false)}
                   className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-700 text-white cursor-pointer transition-colors"
-                  title="Close viewer"
-                >
+                  title="Close viewer" aria-label={t.common.close}>
                   <X className="w-4 h-4" />
                 </button>
               </div>

@@ -149,7 +149,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer"
+              className="p-1.5 text-slate-500 hover:text-slate-600 dark:hover:text-slate-200 rounded-lg cursor-pointer dark:text-[#a8907f]"
               title={m.clearSearch}
               aria-label={m.clearSearch}
             >
@@ -257,7 +257,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#d4a373] truncate">
                       {t.categoryNames[item.category] || item.category}
                     </span>
-                    <span className="text-[10px] text-slate-400">·</span>
+                    <span className="text-[10px] text-slate-500 dark:text-[#a8907f]">·</span>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
                       {t.conditions[item.condition] || item.condition}
                     </span>
@@ -281,7 +281,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
                     {formatPrice(item.priceETB)}
                   </div>
                   {item.openToTrade && (
-                    <span className="text-[9px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-[9px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800">
                       {m.swap}
                     </span>
                   )}
@@ -290,7 +290,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
             ))}
 
             {matchingItems.length === 0 && (
-              <div className="text-center py-8 text-slate-400 dark:text-slate-500 space-y-2">
+              <div className="text-center py-8 text-slate-500 dark:text-slate-500 space-y-2">
                 <Search className="w-8 h-8 mx-auto opacity-40 text-emerald-700" />
                 <p className="text-xs font-medium">No verified listings match &ldquo;{query}&rdquo;</p>
                 <p className="text-[11px]">Try checking spelling or browsing popular categories</p>

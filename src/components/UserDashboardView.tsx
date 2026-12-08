@@ -235,8 +235,8 @@ export const UserDashboardView: React.FC = () => {
           </div>
 
           {userListings.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
-              <Package className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
+            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500 dark:text-[#a8907f]">
+              <Package className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-500 dark:text-[#a8907f]" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
                 {d.noAdsTitle}
               </h3>
@@ -336,8 +336,8 @@ export const UserDashboardView: React.FC = () => {
           </div>
 
           {tradeOffers.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
-              <Tag className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
+            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500 dark:text-[#a8907f]">
+              <Tag className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-500 dark:text-[#a8907f]" />
               <p className="text-xs">{d.noOffers}</p>
             </div>
           ) : (
@@ -356,7 +356,7 @@ export const UserDashboardView: React.FC = () => {
                           <span className="text-xs font-bold text-slate-900 dark:text-white">
                             {offer.buyerName}
                           </span>
-                          <span className="text-[11px] text-slate-500">· {offer.createdAt}</span>
+                          <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">· {offer.createdAt}</span>
                           <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded font-bold ${
                             offer.status === 'accepted'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
@@ -426,7 +426,7 @@ export const UserDashboardView: React.FC = () => {
                   className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-5 flex flex-col justify-between shadow-sm"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-100 dark:border-[#473020]">
+                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-100 dark:border-[#473020] dark:text-[#a8907f]">
                       <span className="font-mono">Order: {order.id}</span>
                       <span className={`font-semibold text-[11px] px-2 py-0.5 rounded ${
                         isReleased
@@ -446,7 +446,7 @@ export const UserDashboardView: React.FC = () => {
                         <span className="font-mono text-sm font-bold text-[#1b5e20] dark:text-[#c5a059]">
                           {formatPrice(order.priceETB)}
                         </span>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5 dark:text-[#a8907f]">
                           {fmt(d.hub, { name: order.selectedHub })}
                         </p>
                       </div>
@@ -455,7 +455,7 @@ export const UserDashboardView: React.FC = () => {
                     <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
                       <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                         <span>{d.code}</span>
-                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold tracking-wider">
+                        <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold tracking-wider">
                           {order.inspectionCode}
                         </span>
                       </div>
@@ -474,7 +474,7 @@ export const UserDashboardView: React.FC = () => {
                       <span>{d.verifyRelease}</span>
                     </button>
                   ) : (
-                    <div className="text-center py-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div className="text-center py-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                       {d.dealDone}
                     </div>
                   )}
@@ -507,7 +507,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.cityLabel}</span>
-                <span className="text-[11px] text-slate-500">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
               </div>
               <span className="text-emerald-700 dark:text-amber-400 font-mono font-bold">
                 {currentUser?.city || selectedCity || 'Addis Ababa'}
@@ -517,7 +517,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.telegram}</span>
-                <span className="text-[11px] text-slate-500">{d.telegramHint}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{d.telegramHint}</span>
               </div>
               <span className="font-mono text-blue-500 dark:text-blue-400 font-bold">
                 {currentUser?.telegramUsername || '—'}
@@ -527,7 +527,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.phone}</span>
-                <span className="text-[11px] text-slate-500">{currentUser?.phone || '—'}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{currentUser?.phone || '—'}</span>
               </div>
               
             </div>
@@ -535,7 +535,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.rating}</span>
-                <span className="text-[11px] text-slate-500">{d.ratingHint}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{d.ratingHint}</span>
               </div>
               <span className="font-bold font-mono text-amber-500">{d.noRating}</span>
             </div>
@@ -580,35 +580,35 @@ export const UserDashboardView: React.FC = () => {
             {/* Quota & Feature Usage Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelListings}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelListings}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
                   {userListings.length} / {activePlanDetails.maxListings === 'Unlimited' ? d.unlimitedInf : fmt(d.maxN, { n: activePlanDetails.maxListings })}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.activeAds}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.activeAds}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelPhotos}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelPhotos}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
                   {fmt(pu.photos, { count: activePlanDetails.maxPhotosPerListing })}
                 </span>
-                <span className="text-[9px] text-emerald-600 dark:text-emerald-400">{d.highRes}</span>
+                <span className="text-[9px] text-emerald-700 dark:text-emerald-400">{d.highRes}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelFee}</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1 block">
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelFee}</span>
+                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono mt-1 block">
                   {activePlanDetails.commissionEscrowRate === 0 ? pu.feeFree : `${activePlanDetails.commissionEscrowRate}%`}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.platformFee}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.platformFee}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelBoost}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelBoost}</span>
                 <span className="text-xs font-bold text-emerald-700 dark:text-amber-400 font-mono mt-1 block">
                   {getPlanText(activePlanDetails, language).visibilityBoost}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.priority}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.priority}</span>
               </div>
             </div>
 
@@ -621,9 +621,9 @@ export const UserDashboardView: React.FC = () => {
                 <div className={`p-3 rounded-xl border ${userPlan === 'free' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold">{planName('free')}</span>
-                    <span className="font-mono text-slate-500">{formatPrice(0)}</span>
+                    <span className="font-mono text-slate-500 dark:text-[#a8907f]">{formatPrice(0)}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.freeShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.freeShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'starter' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
@@ -631,7 +631,7 @@ export const UserDashboardView: React.FC = () => {
                     <span className="font-bold">{planName('starter')}</span>
                     <span className="font-mono font-bold text-[#1b5e20] dark:text-[#c5a059]">{formatPrice(699)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.starterShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.starterShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'pro' ? 'border-amber-400 bg-slate-50/50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
@@ -639,7 +639,7 @@ export const UserDashboardView: React.FC = () => {
                     <span className="font-bold">{planName('pro')}</span>
                     <span className="font-mono font-bold text-amber-500">{formatPrice(1499)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.proShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.proShort}</p>
                 </div>
               </div>
             </div>

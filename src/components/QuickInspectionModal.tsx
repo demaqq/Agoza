@@ -182,6 +182,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             onClick={onClose}
             className="p-2 rounded-xl bg-white dark:bg-[#342318] text-slate-500 dark:text-[#d7beaa] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#4d3221] cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
             title="Close inspection"
+            aria-label="Close"
           >
             <X className="w-4 h-4" />
           </button>
@@ -276,7 +277,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
                   {collectible.category.replace('-', ' ')}
                 </span>
                 {collectible.subcategory && (
-                  <span className="text-[10px] text-slate-400 dark:text-[#a8907f]">
+                  <span className="text-[10px] text-slate-500 dark:text-[#a8907f]">
                     · {collectible.subcategory.replace('-', ' ')}
                   </span>
                 )}
@@ -292,7 +293,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             </div>
 
             <div className="text-right shrink-0">
-              <span className="text-[10px] text-slate-400 dark:text-[#a8907f] block font-medium">Asking Price</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#a8907f] block font-medium">Asking Price</span>
               <span className="font-mono text-xl sm:text-2xl font-black text-[#1b5e20] dark:text-[#d4a373]">
                 {formatPrice(collectible.priceETB)}
               </span>
@@ -302,26 +303,26 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           {/* Quick Specifications Pill Matrix */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-400 dark:text-[#9e8471] block">Condition</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Condition</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate block">
                 {collectible.condition}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-400 dark:text-[#9e8471] block">Created / Era</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Created / Era</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate block">
                 {collectible.era || 'Authentic'}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-400 dark:text-[#9e8471] block">Location</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Location</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-emerald-700 dark:text-[#d4a373] shrink-0" />
                 <span>{collectible.seller.city || 'Addis Ababa'}</span>
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-400 dark:text-[#9e8471] block">Safe Hub</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Safe Hub</span>
               <span className="font-semibold text-emerald-700 dark:text-emerald-400 truncate block">
                 CBE / Telebirr Hub
               </span>

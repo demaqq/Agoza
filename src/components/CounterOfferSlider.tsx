@@ -63,7 +63,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
       {/* Numerical Display and Difference */}
       <div className="flex items-baseline justify-between p-3 rounded-xl bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#4d3221]">
         <div>
-          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-[#a8907f] block">
+          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
             {m.yourOffer}
           </span>
           <span className="font-mono text-xl sm:text-2xl font-black text-[#1b5e20] dark:text-[#d4a373]">
@@ -71,7 +71,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           </span>
         </div>
         <div className="text-right">
-          <span className="text-[10px] text-slate-400 dark:text-[#a8907f] block">
+          <span className="text-[10px] text-slate-500 dark:text-[#a8907f] block">
             {isDiscount ? m.savings : m.aboveAsk}
           </span>
           <span
@@ -95,7 +95,7 @@ export const CounterOfferSlider: React.FC<CounterOfferSliderProps> = ({
           onChange={(e) => onChange(Number(e.target.value))}
           className="w-full h-2.5 bg-slate-200 dark:bg-[#342318] rounded-lg appearance-none cursor-pointer accent-[#1b5e20] dark:accent-[#d4a373]"
         />
-        <div className="flex justify-between text-[10px] font-mono text-slate-400 dark:text-[#9e8471]">
+        <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-[#9e8471]">
           <span>{fmt(m.min, { price: formatPrice(minOffer) })}</span>
           <span>{fmt(m.askingPrice, { price: formatPrice(originalPriceETB) })}</span>
           <span>{fmt(m.max, { price: formatPrice(maxOffer) })}</span>

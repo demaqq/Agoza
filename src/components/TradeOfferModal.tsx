@@ -113,7 +113,7 @@ export const TradeOfferModal: React.FC = () => {
 
               {/* Message to Seller */}
               <div>
-                <label htmlFor="offer-note" className="block text-xs font-semibold text-slate-400 dark:text-[#a8907f] uppercase tracking-wider mb-2">
+                <label htmlFor="offer-note" className="block text-xs font-semibold text-slate-500 dark:text-[#a8907f] uppercase tracking-wider mb-2">
                   {o.noteLabel}
                 </label>
                 <textarea

@@ -100,8 +100,7 @@ export const PlansModal: React.FC = () => {
               setSelectedPlanForCheckout(null);
               setIsPlansModalOpen(false);
             }}
-            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer"
-          >
+            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label="Close">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -129,7 +128,7 @@ export const PlansModal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedPlanForCheckout(null)}
-                  className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+                  className="text-xs text-slate-500 hover:text-slate-900 dark:hover:text-white underline cursor-pointer dark:text-[#a8907f]"
                 >
                   {u.cancel}
                 </button>
@@ -154,7 +153,7 @@ export const PlansModal: React.FC = () => {
                       <span className="font-bold text-xs">Telebirr</span>
                       <Phone className="w-3.5 h-3.5 text-[#0072ce]" />
                     </div>
-                    <span className="text-[10px] text-slate-500 block">{u.instant}</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.instant}</span>
                   </button>
 
                   <button
@@ -170,7 +169,7 @@ export const PlansModal: React.FC = () => {
                       <span className="font-bold text-xs">CBE Birr</span>
                       <Building className="w-3.5 h-3.5 text-[#7b1480]" />
                     </div>
-                    <span className="text-[10px] text-slate-500 block">{u.cbeApp}</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.cbeApp}</span>
                   </button>
 
                   <button
@@ -186,7 +185,7 @@ export const PlansModal: React.FC = () => {
                       <span className="font-bold text-xs">Chapa</span>
                       <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
                     </div>
-                    <span className="text-[10px] text-slate-500 block">{u.card}</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.card}</span>
                   </button>
 
                   <button
@@ -202,7 +201,7 @@ export const PlansModal: React.FC = () => {
                       <span className="font-bold text-xs">Awash Birr</span>
                       <Building className="w-3.5 h-3.5 text-emerald-700" />
                     </div>
-                    <span className="text-[10px] text-slate-500 block">{u.awashApp}</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">{u.awashApp}</span>
                   </button>
                 </div>
               </div>
@@ -251,7 +250,7 @@ export const PlansModal: React.FC = () => {
 
               {paymentSuccess && (
                 <div className="p-3 bg-emerald-100 dark:bg-emerald-950 text-emerald-900 dark:text-emerald-200 rounded-xl text-xs flex items-center gap-2 font-bold animate-in fade-in">
-                  <Check className="w-4 h-4 text-emerald-600" />
+                  <Check className="w-4 h-4 text-emerald-700" />
                   <span>{activatedPlanName}</span>
                 </div>
               )}
@@ -329,25 +328,25 @@ export const PlansModal: React.FC = () => {
                     {/* Key Limits Overview */}
                     <div className="p-3 rounded-2xl bg-slate-50 dark:bg-[#140c07] border border-slate-100 dark:border-[#473020] space-y-1.5 mb-5 text-xs font-mono">
                       <div className="flex justify-between">
-                        <span className="text-slate-500">{u.labelListings}</span>
+                        <span className="text-slate-500 dark:text-[#a8907f]">{u.labelListings}</span>
                         <strong className="text-slate-900 dark:text-white">
                           {plan.maxListings === 'Unlimited' ? u.unlimited : fmt(u.listings, { count: plan.maxListings })}
                         </strong>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">{u.labelPhotos}</span>
+                        <span className="text-slate-500 dark:text-[#a8907f]">{u.labelPhotos}</span>
                         <strong className="text-slate-900 dark:text-white">
                           {fmt(u.photos, { count: plan.maxPhotosPerListing })}
                         </strong>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">{u.labelFee}</span>
-                        <strong className="text-emerald-600 dark:text-emerald-400">
+                        <span className="text-slate-500 dark:text-[#a8907f]">{u.labelFee}</span>
+                        <strong className="text-emerald-700 dark:text-emerald-400">
                           {plan.commissionEscrowRate === 0 ? u.feeFree : `${plan.commissionEscrowRate}%`}
                         </strong>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">{u.labelBoost}</span>
+                        <span className="text-slate-500 dark:text-[#a8907f]">{u.labelBoost}</span>
                         <strong className="text-emerald-700 dark:text-amber-400">
                           {pt.visibilityBoost}
                         </strong>
@@ -356,7 +355,7 @@ export const PlansModal: React.FC = () => {
 
                     {/* Features List */}
                     <div className="space-y-2 mb-6 text-xs">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 block mb-1">
+                      <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 block mb-1 dark:text-[#a8907f]">
                         {u.featuresIncluded}
                       </span>
                       {plan.features.map((feat, idx) => (
@@ -364,7 +363,7 @@ export const PlansModal: React.FC = () => {
                           {feat.included ? (
                             <Check className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                           ) : (
-                            <X className="w-4 h-4 text-slate-400 dark:text-slate-600 shrink-0 mt-0.5" />
+                            <X className="w-4 h-4 text-slate-500 dark:text-slate-600 shrink-0 mt-0.5" />
                           )}
                           <span
                             className={
@@ -372,7 +371,7 @@ export const PlansModal: React.FC = () => {
                                 ? feat.highlight
                                   ? 'font-bold text-slate-900 dark:text-white'
                                   : 'text-slate-700 dark:text-slate-300'
-                                : 'text-slate-400 dark:text-slate-600 line-through'
+                                : 'text-slate-500 dark:text-slate-600 line-through'
                             }
                           >
                             {pt.features[idx]}
@@ -436,7 +435,7 @@ export const PlansModal: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-[#473020] text-slate-500">
+                  <tr className="border-b border-slate-200 dark:border-[#473020] text-slate-500 dark:text-[#a8907f]">
                     <th scope="col" className="py-2.5 pr-4">{u.colFeature}</th>
                     {SUBSCRIPTION_PLANS.map((p) => (
                       <th key={p.id} scope="col" className="py-2.5 px-3 font-bold">
@@ -469,7 +468,7 @@ export const PlansModal: React.FC = () => {
 
         {/* Modal Footer */}
         <div className="px-6 py-4 border-t border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-slate-500">
+          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#a8907f]">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
             <span>{u.footerPay} {u.demo}</span>
           </div>

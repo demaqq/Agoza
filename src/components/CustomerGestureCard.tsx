@@ -191,20 +191,12 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
         <div className="p-4 flex-1 flex flex-col justify-between">
           <div>
             {/* Metadata Row: Category + Subcategory + Condition */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-              <span className="font-bold uppercase tracking-wider text-[10px] text-[#1b5e20] dark:text-[#d4a373]">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5 min-w-0" title={collectible.subcategory ? getSubcategoryLabel(collectible.category, collectible.subcategory, language) : undefined}>
+              <span className="font-bold uppercase tracking-wider text-[10px] text-[#1b5e20] dark:text-[#d4a373] truncate">
                 {t.categoryNames[collectible.category] || collectible.category}
               </span>
-              {collectible.subcategory && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
-                    {getSubcategoryLabel(collectible.category, collectible.subcategory, language)}
-                  </span>
-                </>
-              )}
               <span aria-hidden="true">·</span>
-              <span className="text-[10px]">{t.conditions[collectible.condition] || collectible.condition}</span>
+              <span className="text-[10px] whitespace-nowrap">{t.conditions[collectible.condition] || collectible.condition}</span>
             </div>
 
             {/* Title with Verified Badge */}
@@ -231,7 +223,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
           <div className="pt-3 border-t border-slate-100 dark:border-[#3d2719] mt-2">
             <div className="flex items-start justify-between gap-2 mb-3">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-[#a8907f] block">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                   {t.listingPrice}
                 </span>
                 <span className="font-mono text-base sm:text-lg font-bold text-[#1b5e20] dark:text-[#d4a373] tabular-nums whitespace-nowrap">
@@ -245,7 +237,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                   <span className="font-medium">{collectible.seller.name}</span>
                   {isSellerVerified && <VerifiedBadge variant="seller" size="xs" label={t.card.verifiedSeller} />}
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-slate-500 font-mono dark:text-[#a8907f]">
                   {collectible.seller.totalTrades > 0 ? `★ ${collectible.seller.rating} (${collectible.seller.totalTrades})` : t.card.newSeller}
                 </span>
               </div>

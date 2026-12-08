@@ -118,49 +118,49 @@ export const AdminDashboardView: React.FC = () => {
       {/* Overview Stat Metric Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1 dark:text-[#a8907f]">
             Total Classified Ads
           </span>
           <span className="text-2xl font-bold font-mono text-slate-900 dark:text-white">
             {collectibles.length}
           </span>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium block mt-1">
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium block mt-1">
             100% Verified Sellers
           </span>
         </div>
 
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1 dark:text-[#a8907f]">
             Safety Violations / Flagged
           </span>
           <span className="text-2xl font-bold font-mono text-emerald-700 dark:text-amber-400">
             {flaggedCount}
           </span>
-          <span className="text-[11px] text-slate-500 block mt-1">
+          <span className="text-[11px] text-slate-500 block mt-1 dark:text-[#a8907f]">
             Zero Tolerance on Drugs
           </span>
         </div>
 
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1 dark:text-[#a8907f]">
             Total Marketplace Value
           </span>
           <span className="text-xl sm:text-2xl font-bold font-mono text-[#1b5e20] dark:text-[#c5a059] truncate block">
             {formatPrice(totalValueETB)}
           </span>
-          <span className="text-[11px] text-slate-500 block mt-1">
+          <span className="text-[11px] text-slate-500 block mt-1 dark:text-[#a8907f]">
             Catalog inventory
           </span>
         </div>
 
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 shadow-sm">
-          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+          <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1 dark:text-[#a8907f]">
             Verified Safe Hubs
           </span>
           <span className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">
             5 Hubs
           </span>
-          <span className="text-[11px] text-emerald-600 dark:text-emerald-400 block mt-1">
+          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block mt-1">
             99.8% Safety Record
           </span>
         </div>
@@ -209,7 +209,7 @@ export const AdminDashboardView: React.FC = () => {
             <span className="text-xs font-bold uppercase text-slate-600 dark:text-slate-300">
               Classified Items Under Surveillance
             </span>
-            <span className="text-[11px] text-slate-500 font-mono">
+            <span className="text-[11px] text-slate-500 font-mono dark:text-[#a8907f]">
               Real-time synchronization
             </span>
           </div>
@@ -235,7 +235,7 @@ export const AdminDashboardView: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] uppercase font-bold text-slate-500">
+                        <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-[#a8907f]">
                           {item.category.replace('-', ' ')}
                         </span>
                         {isFlagged ? (
@@ -253,7 +253,7 @@ export const AdminDashboardView: React.FC = () => {
                         {item.title}
                       </h4>
 
-                      <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
+                      <div className="flex items-center gap-3 text-xs text-slate-500 mt-1 dark:text-[#a8907f]">
                         <span className="font-mono font-bold text-[#1b5e20] dark:text-[#c5a059]">
                           {formatPrice(item.priceETB)}
                         </span>
@@ -327,7 +327,7 @@ export const AdminDashboardView: React.FC = () => {
               <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                 Illegal drugs, cannabis/weed, tramadol, opioids, hallucinogens, prescription medications without pharmacy license, and chemical precursors.
               </p>
-              <div className="text-[10px] font-mono text-slate-500">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-[#a8907f]">
                 Active Keywords: drug, weed, narcotic, cocaine, cannabis, tramadol, ዕጸ-ፋርስ
               </div>
             </div>
@@ -340,7 +340,7 @@ export const AdminDashboardView: React.FC = () => {
               <p className="text-slate-600 dark:text-slate-300 text-[11px] leading-relaxed">
                 Firearms, rifles, pistols, military ammunition, explosive devices, poison, hazardous radioactive chemicals, and prohibited military uniforms.
               </p>
-              <div className="text-[10px] font-mono text-slate-500">
+              <div className="text-[10px] font-mono text-slate-500 dark:text-[#a8907f]">
                 Active Keywords: gun, weapon, ammo, bullet, explosive, poison, ብረት መሳሪያ, ቦምብ
               </div>
             </div>
@@ -367,13 +367,13 @@ export const AdminDashboardView: React.FC = () => {
               >
                 <div>
                   <span className="font-bold text-slate-900 dark:text-white block">{usr.name}</span>
-                  <span className="text-[11px] text-slate-500">{usr.role}</span>
+                  <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{usr.role}</span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> KYC Verified
                   </span>
-                  <span className="font-mono text-slate-500">Trust: {usr.score}</span>
+                  <span className="font-mono text-slate-500 dark:text-[#a8907f]">Trust: {usr.score}</span>
                 </div>
               </div>
             ))}
