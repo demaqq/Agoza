@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ShareButtons } from './ShareButtons';
 import { getPlanText } from '../i18n/plans';
 import { fmt } from '../i18n/translations';
 import { useDialog } from '../hooks/useDialog';
@@ -356,13 +357,6 @@ export const ListCollectibleModal: React.FC = () => {
     setCreatedItemId(res.id || null);
     setIsSuccess(true);
 
-    // If no similar items exist at different prices, close automatically after 1.5s
-    if (intel.similarCount === 0) {
-      setTimeout(() => {
-        setIsSuccess(false);
-        setIsListModalOpen(false);
-      }, 1500);
-    }
   };
 
   return (
@@ -747,7 +741,7 @@ export const ListCollectibleModal: React.FC = () => {
 
               <p className="text-[11px] text-slate-500 dark:text-[#a8907f] flex items-center gap-1.5">
                 <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.post.shareNote}</span>
+                <span>{t.share.note}</span>
               </p>
 
               {/* Submit CTA */}
@@ -801,21 +795,16 @@ export const ListCollectibleModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Share previews (no claims about audiences or auto-posting) */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs flex items-center justify-between gap-3">
-                <strong className="text-slate-900 dark:text-white flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-[#0088cc]" aria-hidden="true" />
-                  {t.post.shareTitle}
-                </strong>
-                <button
-                  type="button"
-                  onClick={() => setIsSocialModalOpen(true)}
-                  className="px-2.5 py-1 bg-[#0088cc] hover:bg-[#0077b5] text-white rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer shadow-xs"
-                >
-                  <Share2 className="w-3 h-3" />
-                  <span>{t.post.shareBtn}</span>
-                </button>
-              </div>
+              {/* Share the new listing */}
+              {createdItemId && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs space-y-2">
+                  <strong className="text-slate-900 dark:text-white flex items-center gap-2">
+                    <Radio className="w-4 h-4 text-[#0088cc]" aria-hidden="true" />
+                    {t.post.shareTitle}
+                  </strong>
+                  <ShareButtons itemId={createdItemId} title={title} price={formatPrice(priceUpdatedTo || priceETB)} />
+                </div>
+              )}
 
               {/* Price Suggestion & Transparency Banner */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24] space-y-3">
@@ -985,6 +974,11 @@ export const ListCollectibleModal: React.FC = () => {
               <p className="text-xs text-slate-500 max-w-xs mx-auto dark:text-[#a8907f]">
                 {t.post.successBody}
               </p>
+              {createdItemId && (
+                <div className="flex justify-center">
+                  <ShareButtons itemId={createdItemId} title={title} price={formatPrice(priceETB)} />
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => setIsListModalOpen(false)}

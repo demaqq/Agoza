@@ -503,6 +503,11 @@ export interface UiStrings {
     readFail: string;
     aiRejected: string;
   };
+  share: {
+    copy: string;
+    copied: string;
+    note: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1042,6 +1047,11 @@ const en: UiStrings = {
     dupPhoto: "This photo is already used in another listing. Please upload your own photo of the item.",
     readFail: "We couldn't read that image. Try a JPG or PNG photo.",
     aiRejected: "Our safety check flagged this listing. Edit the title or description and try again.",
+  },
+  share: {
+    copy: "Copy link",
+    copied: "Link copied",
+    note: "After you publish, share your ad on Telegram, Facebook or WhatsApp.",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1590,6 +1600,11 @@ const am: DeepPartial<UiStrings> = {
     readFail: "ምስሉን ማንበብ አልቻልንም። JPG ወይም PNG ፎቶ ይሞክሩ።",
     aiRejected: "የደህንነት ፍተሻችን ይህን ማስታወቂያ ጠቁሟል። ርዕሱን ወይም መግለጫውን አስተካክለው እንደገና ይሞክሩ።",
   },
+  share: {
+    copy: "ሊንክ ቅዳ",
+    copied: "ሊንኩ ተቀድቷል",
+    note: "ከለጠፉ በኋላ ማስታወቂያዎን በቴሌግራም፣ በፌስቡክ ወይም በዋትስአፕ ያጋሩ።",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -2136,6 +2151,11 @@ const ti: DeepPartial<UiStrings> = {
     dupPhoto: "እዚ ፎቶ ኣብ ካልእ መወዓውዒ ተጠቒሙ እዩ። በጃኻ ናይ ገዛእ ርእስኻ ፎቶ ኣጽዕን።",
     readFail: "ነቲ ስእሊ ከነንብቦ ኣይከኣልናን። JPG ወይ PNG ፈትን።",
     aiRejected: "ምርምራ ድሕንነትና ነዚ መወዓውዒ ኣመልኪቱ። ኣርእስቲ ወይ መግለጺ ኣመሓይሽ ደጊምካ ፈትን።",
+  },
+  share: {
+    copy: "ሊንክ ቅዳሕ",
+    copied: "ሊንክ ተቐዲሑ",
+    note: "ምስ ለጠፍካ መወዓውዒኻ ብቴሌግራም፣ ፌስቡክ ወይ ዋትስኣፕ ኣካፍል።",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -2684,6 +2704,11 @@ const om: DeepPartial<UiStrings> = {
     readFail: "Suuraa sana dubbisuu hin dandeenye. Suuraa JPG ykn PNG yaali.",
     aiRejected: "Sakatta'iinsi nageenyaa beeksisa kana mallatteesseera. Mata-duree ykn ibsa sirreessiitii irra deebi'ii yaali.",
   },
+  share: {
+    copy: "Liinkii garagalchi",
+    copied: "Liinkiin garagalfameera",
+    note: "Erga maxxansitee booda beeksisa kee Telegram, Facebook ykn WhatsApp irratti qoodi.",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -3230,6 +3255,11 @@ const so: DeepPartial<UiStrings> = {
     dupPhoto: "Sawirkan waxaa lagu isticmaalay xayeysiis kale. Fadlan soo geli sawirkaaga alaabta.",
     readFail: "Ma aannu akhriyi karin sawirkaas. Isku day sawir JPG ama PNG ah.",
     aiRejected: "Hubintayada ammaanka ayaa calaamadaysay xayeysiiskan. Wax ka beddel cinwaanka ama sharaxaadda oo isku day mar kale.",
+  },
+  share: {
+    copy: "Koobi xiriirka",
+    copied: "Xiriirka waa la koobiyeeyey",
+    note: "Kadib markaad dhigto, la wadaag xayeysiiskaaga Telegram, Facebook ama WhatsApp.",
   },
   auth: {
     titleSignup: "Samee akoon",
