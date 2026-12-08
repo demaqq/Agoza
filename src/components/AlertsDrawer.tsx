@@ -56,21 +56,6 @@ export const AlertsDrawer: React.FC = () => {
     setTimeout(() => setSettingsSaved(false), 2000);
   };
 
-  const handleTestSms = () => {
-    sendAlert(
-      'sms',
-      'Agoza Test SMS Alert',
-      `[EthioTelecom/Safaricom] Test notification sent to ${alertSettings.phoneNumber}. Safe inspection alert active.`
-    );
-  };
-
-  const handleTestEmail = () => {
-    sendAlert(
-      'email',
-      'Agoza Test Email Dispatch',
-      `Test email delivered to ${alertSettings.emailAddress}. Your collectible trade alerts and inspection receipts are properly configured.`
-    );
-  };
 
   return (
     <div
@@ -151,25 +136,6 @@ export const AlertsDrawer: React.FC = () => {
         {/* Body */}
         {activeTab !== 'settings' ? (
           <div className="flex-1 flex flex-col min-h-0 bg-slate-50/50 dark:bg-transparent">
-            {/* Quick Test dispatch trigger strip */}
-            <div className="p-2.5 bg-slate-100 dark:bg-[#2d1c12] border-b border-slate-200 dark:border-[#473020] flex items-center justify-between text-xs">
-              <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">Instant Verification:</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleTestSms}
-                  className="px-2 py-1 bg-white dark:bg-[#473020] hover:bg-emerald-50 dark:hover:bg-[#473020] text-[11px] text-emerald-700 dark:text-[#48bb78] rounded-lg border border-emerald-300 dark:border-emerald-900/60 cursor-pointer flex items-center gap-1 transition-colors font-medium shadow-xs"
-                >
-                  <Smartphone className="w-3 h-3" /> Test SMS
-                </button>
-                <button
-                  onClick={handleTestEmail}
-                  className="px-2 py-1 bg-white dark:bg-[#473020] hover:bg-blue-50 dark:hover:bg-[#473020] text-[11px] text-blue-700 dark:text-[#63b3ed] rounded-lg border border-blue-300 dark:border-blue-900/60 cursor-pointer flex items-center gap-1 transition-colors font-medium shadow-xs"
-                >
-                  <Mail className="w-3 h-3" /> Test Email
-                </button>
-              </div>
-            </div>
-
             {/* Notification logs list */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {filteredAlerts.length === 0 ? (
@@ -211,7 +177,7 @@ export const AlertsDrawer: React.FC = () => {
 
                       <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[#382214] text-[10px] text-slate-500 dark:text-[#8a7565]">
                         <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <CheckCircle2 className="w-2.5 h-2.5" /> Delivered Successfully
+                          <CheckCircle2 className="w-2.5 h-2.5" /> {t.extra.shownInApp}
                         </span>
                         {item.metadata?.code && (
                           <span className="font-mono text-[#1b5e20] dark:text-[#c5a059] font-bold">

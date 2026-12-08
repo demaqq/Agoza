@@ -680,7 +680,7 @@ export const CollectibleDetailModal: React.FC = () => {
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs">
                 <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-slate-800 dark:text-[#f0f1f5] block">Designated Safe Trade Hub:</span>
+                  <span className="font-bold text-slate-800 dark:text-[#f0f1f5] block">{t.extra.safeHub}</span>
                   <span className="text-slate-600 dark:text-[#c4b19f]">{selectedCollectible.safeMeetupSpot}</span>
                 </div>
               </div>

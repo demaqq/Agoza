@@ -486,6 +486,14 @@ export interface UiStrings {
     presets: string;
     upTo: string;
   };
+  extra: {
+    shownInApp: string;
+    safeHub: string;
+    inspectImage: string;
+    removeFilter: string;
+    verifiedListingTitle: string;
+    verifiedSellerTitle: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1008,6 +1016,14 @@ const en: UiStrings = {
     anyPrice: "Any price",
     presets: "Quick ranges",
     upTo: "Up to {price}",
+  },
+  extra: {
+    shownInApp: "Shown in app",
+    safeHub: "Safe meetup hub:",
+    inspectImage: "View full image",
+    removeFilter: "Remove filter",
+    verifiedListingTitle: "Listing checked by Agoza",
+    verifiedSellerTitle: "Seller identity verified",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1539,6 +1555,14 @@ const am: DeepPartial<UiStrings> = {
     presets: "ፈጣን ክልሎች",
     upTo: "እስከ {price}",
   },
+  extra: {
+    shownInApp: "በመተግበሪያው ውስጥ ታይቷል",
+    safeHub: "ደህንነቱ የተጠበቀ የመገናኛ ማዕከል፦",
+    inspectImage: "ሙሉ ምስሉን ይመልከቱ",
+    removeFilter: "ማጣሪያውን አስወግድ",
+    verifiedListingTitle: "ማስታወቂያው በአጎዛ ተረጋግጧል",
+    verifiedSellerTitle: "የሻጩ ማንነት ተረጋግጧል",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -2068,6 +2092,14 @@ const ti: DeepPartial<UiStrings> = {
     anyPrice: "ዝኾነ ዋጋ",
     presets: "ቅልጡፍ ደረታት",
     upTo: "ክሳብ {price}",
+  },
+  extra: {
+    shownInApp: "ኣብ ኣፕ ተራእዩ",
+    safeHub: "ውሑስ ማእከል ርክብ፦",
+    inspectImage: "ምሉእ ስእሊ ርአ",
+    removeFilter: "መጻረዪ ኣልግስ",
+    verifiedListingTitle: "መወዓውዒ ብኣጎዛ ተረጋጊጹ",
+    verifiedSellerTitle: "መንነት ሸያጢ ተረጋጊጹ",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -2599,6 +2631,14 @@ const om: DeepPartial<UiStrings> = {
     presets: "Daangaawwan saffisaa",
     upTo: "Hanga {price}",
   },
+  extra: {
+    shownInApp: "Appii keessatti mul'ateera",
+    safeHub: "Wiirtuu wal arguu nageenya qabu:",
+    inspectImage: "Suuraa guutuu ilaali",
+    removeFilter: "Calaltuu haqi",
+    verifiedListingTitle: "Beeksisni Agoza'n mirkanaa'eera",
+    verifiedSellerTitle: "Eenyummaan gurgurtaa mirkanaa'eera",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -3128,6 +3168,14 @@ const so: DeepPartial<UiStrings> = {
     anyPrice: "Qiime kasta",
     presets: "Xadad degdeg ah",
     upTo: "Ilaa {price}",
+  },
+  extra: {
+    shownInApp: "Waxaa lagu muujiyey app-ka",
+    safeHub: "Xarunta kulanka ee ammaan ah:",
+    inspectImage: "Eeg sawirka oo dhan",
+    removeFilter: "Ka saar shaandhada",
+    verifiedListingTitle: "Xayeysiiska waxaa hubiyey Agoza",
+    verifiedSellerTitle: "Aqoonsiga iibiyaha waa la xaqiijiyey",
   },
   auth: {
     titleSignup: "Samee akoon",

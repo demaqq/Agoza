@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useMarketplace } from '../context/MarketplaceContext';
 import { CategoryArt } from './CategoryArt';
 import { sizedImage } from '../utils/image';
 import type { CollectibleCategory } from '../types';
@@ -29,6 +30,7 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
   allowZoom = true,
   onImageClick,
 }) => {
+  const { t } = useMarketplace();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
@@ -114,10 +116,11 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
               setIsLightboxOpen(true);
             }}
             className="absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 backdrop-blur-xs text-white p-1.5 rounded-lg cursor-pointer flex items-center gap-1 text-[10px] font-semibold border border-white/20 hover:bg-black/90 shadow-md z-10"
-            title="Inspect full image"
+            title={t.extra.inspectImage}
+            aria-label={t.extra.inspectImage}
           >
             <Eye className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">Inspect</span>
+            <span className="hidden sm:inline">{t.card.inspect}</span>
           </button>
         )}
       </div>

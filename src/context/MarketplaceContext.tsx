@@ -272,7 +272,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           item.title?.toLowerCase().includes('lalibela cross')
         );
         if (!hasRelics && Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          // Refresh catalogue fields of the seeded demo listings (fixes cached copies
+          // that carried subcategory ids which don't exist in the category list).
+          const seed = new Map(INITIAL_COLLECTIBLES.map((c) => [c.id, c]));
+          return parsed.map((item: Collectible) => {
+            const fresh = seed.get(item.id);
+            return fresh
+              ? { ...item, category: fresh.category, subcategory: fresh.subcategory, seller: { ...item.seller, phone: fresh.seller.phone } }
+              : item;
+          });
         }
       }
     } catch (e) {
@@ -394,7 +402,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [escrowOrders, setEscrowOrders] = useState<EscrowTransaction[]>(() => loadJSON('agoza_escrow', INITIAL_ESCROW_ORDERS));
   const [chatThreads, setChatThreads] = useState<ChatThread[]>(() => loadJSON('agoza_chats_v2', INITIAL_CHAT_THREADS));
   const [activityFeed, setActivityFeed] = useState<ActivityItem[]>(() => loadJSON('agoza_activity', INITIAL_ACTIVITIES));
-  const [alertNotifications, setAlertNotifications] = useState<AlertNotification[]>(() => loadJSON('agoza_alerts', INITIAL_ALERTS));
+  const [alertNotifications, setAlertNotifications] = useState<AlertNotification[]>(() => {
+    const saved = loadJSON<AlertNotification[]>('agoza_alerts', INITIAL_ALERTS);
+    // Older builds seeded alerts with a real email/phone; drop those cached copies.
+    const LEAKED = new Set(['kirtasnetwork@gmail.com', '+251 91 199 8877']);
+    return Array.isArray(saved) ? saved.filter((a) => !LEAKED.has(a.recipient)) : INITIAL_ALERTS;
+  });
 
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(() =>
     loadJSON<AlertSettings>('agoza_alert_settings', {

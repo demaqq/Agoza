@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getSubcategoryLabel } from '../data/categoriesData';
 import { Collectible } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useTouchGestures } from '../hooks/useTouchGestures';
@@ -28,6 +29,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
     toggleWatchlist,
     setIsOfferModalOpen,
     t,
+    language,
   } = useMarketplace();
 
   const isSaved = watchlist.includes(collectible.id);
@@ -196,8 +198,8 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
               {collectible.subcategory && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 capitalize">
-                    {collectible.subcategory.replace(/-/g, ' ')}
+                  <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[140px]">
+                    {getSubcategoryLabel(collectible.category, collectible.subcategory, language)}
                   </span>
                 </>
               )}

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { getSubcategoryLabel } from '../data/categoriesData';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CustomerGestureCard } from './CustomerGestureCard';
 import { PullToRefreshContainer } from './PullToRefreshContainer';
@@ -34,6 +35,7 @@ export const MarketplaceFeed: React.FC = () => {
     setSelectedCollectible,
     formatPrice,
     t,
+    language,
   } = useMarketplace();
 
   // Gesture tip is dismissible and remembered per device.
@@ -336,7 +338,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove search filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -349,7 +352,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, category: 'all', subcategory: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove category filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -358,11 +362,12 @@ export const MarketplaceFeed: React.FC = () => {
 
                 {filters.subcategory && filters.subcategory !== 'all' && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                    <span className="capitalize">{filters.subcategory.replace(/-/g, ' ')}</span>
+                    <span>{getSubcategoryLabel(filters.category, filters.subcategory, language)}</span>
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, subcategory: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove subcategory filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -376,7 +381,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, city: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove city filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -389,7 +395,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, location: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove location filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -402,7 +409,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, condition: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove condition filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -415,7 +423,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, openToTradeOnly: false }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove swap filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -428,7 +437,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, minPrice: 0, maxPrice: 0 }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove budget filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
