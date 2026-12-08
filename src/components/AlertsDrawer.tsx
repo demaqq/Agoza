@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Bell,
@@ -26,17 +27,7 @@ export const AlertsDrawer: React.FC = () => {
   const [emailInput, setEmailInput] = useState(alertSettings.emailAddress);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsAlertsOpen(false);
-      }
-    };
-    if (isAlertsOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAlertsOpen, setIsAlertsOpen]);
+  useDialog(isAlertsOpen, () => setIsAlertsOpen(false));
 
   if (!isAlertsOpen) return null;
 

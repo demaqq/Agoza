@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   X,
@@ -55,14 +56,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setPassword('');
   }, [isOpen, initialMode]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen]);
+  useDialog(isOpen, () => onCloseRef.current());
 
   if (!isOpen) return null;
 

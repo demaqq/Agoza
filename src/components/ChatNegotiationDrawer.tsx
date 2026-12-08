@@ -1,4 +1,5 @@
 import { fmt } from '../i18n/translations';
+import { useDialog } from '../hooks/useDialog';
 import { ProductImage } from './ProductImage';
 import { Avatar } from './Avatar';
 import React, { useState } from 'react';
@@ -37,17 +38,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
   const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [chatCounterPrice, setChatCounterPrice] = useState<number>(0);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsChatOpen(false);
-      }
-    };
-    if (isChatOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isChatOpen, setIsChatOpen]);
+  useDialog(isChatOpen, () => setIsChatOpen(false));
 
   // Active thread lookup (if activeChatThreadId is null, user is in the "All Chats / Inbox" view)
   const activeThread = activeChatThreadId

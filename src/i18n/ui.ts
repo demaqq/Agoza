@@ -495,6 +495,14 @@ export interface UiStrings {
     verifiedListingTitle: string;
     verifiedSellerTitle: string;
   };
+  postErr: {
+    needPhoto: string;
+    badPrice: string;
+    safetyTitle: string;
+    dupPhoto: string;
+    readFail: string;
+    aiRejected: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1026,6 +1034,14 @@ const en: UiStrings = {
     removeFilter: "Remove filter",
     verifiedListingTitle: "Listing checked by Agoza",
     verifiedSellerTitle: "Seller identity verified",
+  },
+  postErr: {
+    needPhoto: "Add at least one photo of your item.",
+    badPrice: "Enter a price in Birr greater than 0.",
+    safetyTitle: "This item can't be listed",
+    dupPhoto: "This photo is already used in another listing. Please upload your own photo of the item.",
+    readFail: "We couldn't read that image. Try a JPG or PNG photo.",
+    aiRejected: "Our safety check flagged this listing. Edit the title or description and try again.",
   },
   auth: {
     titleSignup: "Create your account",
@@ -1566,6 +1582,14 @@ const am: DeepPartial<UiStrings> = {
     verifiedListingTitle: "ማስታወቂያው በአጎዛ ተረጋግጧል",
     verifiedSellerTitle: "የሻጩ ማንነት ተረጋግጧል",
   },
+  postErr: {
+    needPhoto: "የዕቃዎን ቢያንስ አንድ ፎቶ ያክሉ።",
+    badPrice: "ከ0 በላይ የሆነ ዋጋ በብር ያስገቡ።",
+    safetyTitle: "ይህ ዕቃ ሊለጠፍ አይችልም",
+    dupPhoto: "ይህ ፎቶ በሌላ ማስታወቂያ ጥቅም ላይ ውሏል። እባክዎ የዕቃውን የራስዎን ፎቶ ይጫኑ።",
+    readFail: "ምስሉን ማንበብ አልቻልንም። JPG ወይም PNG ፎቶ ይሞክሩ።",
+    aiRejected: "የደህንነት ፍተሻችን ይህን ማስታወቂያ ጠቁሟል። ርዕሱን ወይም መግለጫውን አስተካክለው እንደገና ይሞክሩ።",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",
@@ -2104,6 +2128,14 @@ const ti: DeepPartial<UiStrings> = {
     removeFilter: "መጻረዪ ኣልግስ",
     verifiedListingTitle: "መወዓውዒ ብኣጎዛ ተረጋጊጹ",
     verifiedSellerTitle: "መንነት ሸያጢ ተረጋጊጹ",
+  },
+  postErr: {
+    needPhoto: "እንተወሓደ ሓደ ፎቶ ኣቕሓኻ ወስኽ።",
+    badPrice: "ካብ 0 ዝበዝሕ ዋጋ ብብር ኣእቱ።",
+    safetyTitle: "እዚ ኣቕሓ ክለጠፍ ኣይክእልን",
+    dupPhoto: "እዚ ፎቶ ኣብ ካልእ መወዓውዒ ተጠቒሙ እዩ። በጃኻ ናይ ገዛእ ርእስኻ ፎቶ ኣጽዕን።",
+    readFail: "ነቲ ስእሊ ከነንብቦ ኣይከኣልናን። JPG ወይ PNG ፈትን።",
+    aiRejected: "ምርምራ ድሕንነትና ነዚ መወዓውዒ ኣመልኪቱ። ኣርእስቲ ወይ መግለጺ ኣመሓይሽ ደጊምካ ፈትን።",
   },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
@@ -2644,6 +2676,14 @@ const om: DeepPartial<UiStrings> = {
     verifiedListingTitle: "Beeksisni Agoza'n mirkanaa'eera",
     verifiedSellerTitle: "Eenyummaan gurgurtaa mirkanaa'eera",
   },
+  postErr: {
+    needPhoto: "Yoo xiqqaate suuraa meeshaa kee tokko dabali.",
+    badPrice: "Gatii Birriin 0 ol galchi.",
+    safetyTitle: "Meeshaan kun maxxanfamuu hin danda'u",
+    dupPhoto: "Suuraan kun beeksisa biraa irratti fayyadameera. Maaloo suuraa meeshaa kee mataa keetii olkaa'i.",
+    readFail: "Suuraa sana dubbisuu hin dandeenye. Suuraa JPG ykn PNG yaali.",
+    aiRejected: "Sakatta'iinsi nageenyaa beeksisa kana mallatteesseera. Mata-duree ykn ibsa sirreessiitii irra deebi'ii yaali.",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",
@@ -3182,6 +3222,14 @@ const so: DeepPartial<UiStrings> = {
     removeFilter: "Ka saar shaandhada",
     verifiedListingTitle: "Xayeysiiska waxaa hubiyey Agoza",
     verifiedSellerTitle: "Aqoonsiga iibiyaha waa la xaqiijiyey",
+  },
+  postErr: {
+    needPhoto: "Ku dar ugu yaraan hal sawir oo alaabtaada ah.",
+    badPrice: "Geli qiime Birr ah oo ka badan 0.",
+    safetyTitle: "Alaabtan lama dhigi karo",
+    dupPhoto: "Sawirkan waxaa lagu isticmaalay xayeysiis kale. Fadlan soo geli sawirkaaga alaabta.",
+    readFail: "Ma aannu akhriyi karin sawirkaas. Isku day sawir JPG ama PNG ah.",
+    aiRejected: "Hubintayada ammaanka ayaa calaamadaysay xayeysiiskan. Wax ka beddel cinwaanka ama sharaxaadda oo isku day mar kale.",
   },
   auth: {
     titleSignup: "Samee akoon",

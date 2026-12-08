@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Activity,
@@ -19,17 +20,7 @@ export const ActivityFeedDrawer: React.FC = () => {
 
   const [filterType, setFilterType] = useState<'all' | 'escrow' | 'swap' | 'offer' | 'listing'>('all');
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsActivityFeedOpen(false);
-      }
-    };
-    if (isActivityFeedOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isActivityFeedOpen, setIsActivityFeedOpen]);
+  useDialog(isActivityFeedOpen, () => setIsActivityFeedOpen(false));
 
   if (!isActivityFeedOpen) return null;
 

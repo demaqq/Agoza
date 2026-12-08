@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { Avatar } from './Avatar';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ImageWatermark } from './ImageWatermark';
@@ -69,15 +70,7 @@ export const CollectibleDetailModal: React.FC = () => {
     setCopiedLink(false);
   }, [selectedId]);
 
-  // Close on Escape
-  useEffect(() => {
-    if (!selectedId) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedCollectible(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, setSelectedCollectible]);
+  useDialog(Boolean(selectedId), () => setSelectedCollectible(null));
 
   // Similar items market price comparison
   const marketIntel = useMemo(() => {

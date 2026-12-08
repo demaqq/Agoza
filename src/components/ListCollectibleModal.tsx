@@ -214,7 +214,7 @@ export const ListCollectibleModal: React.FC = () => {
         setRepetitionResult(repCheck);
 
         if (repCheck.isDuplicate) {
-          setErrorMessage(repCheck.reason || 'Duplicate photo detected.');
+          setErrorMessage(t.postErr.dupPhoto);
         }
 
         processedBatch.push(watermarkedUrl);
@@ -223,7 +223,7 @@ export const ListCollectibleModal: React.FC = () => {
       setUploadedPhotos((prev) => [...prev, ...processedBatch]);
     } catch (err) {
       console.error('Failed to process image:', err);
-      setErrorMessage('Failed to read and process the image file. Please try another image.');
+      setErrorMessage(t.postErr.readFail);
     } finally {
       setIsProcessingImage(false);
       if (fileInputRef.current) {
@@ -265,28 +265,25 @@ export const ListCollectibleModal: React.FC = () => {
 
     // 1. Photo presence check
     if (!activePhoto) {
-      setErrorMessage('Please upload at least one photo of your item to proceed.');
+      setErrorMessage(t.postErr.needPhoto);
       return;
     }
 
     // 1b. Price sanity check
     if (!Number.isFinite(priceETB) || priceETB <= 0) {
-      setErrorMessage('Please enter a valid price in Birr.');
+      setErrorMessage(t.postErr.badPrice);
       return;
     }
 
     // 2. Safety Filter Check
     if (!safetyCheck.isSafe) {
-      setErrorMessage(safetyCheck.violationReason || t.prohibitedItemWarning);
+      setErrorMessage(t.prohibitedItemWarning);
       return;
     }
 
     // 3. Image Repetition check validation
     if (repetitionResult?.isDuplicate) {
-      setErrorMessage(
-        repetitionResult.reason ||
-          'Duplicate photo detected. Agoza policy requires unique, authentic photos taken by the seller.'
-      );
+      setErrorMessage(t.postErr.dupPhoto);
       return;
     }
 
@@ -395,8 +392,8 @@ export const ListCollectibleModal: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-red-100 dark:bg-red-950/70 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-200 text-xs flex items-start gap-2.5 shadow-sm">
                   <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold block mb-0.5">Safety Compliance Violation</span>
-                    <span>{safetyCheck.violationReason}</span>
+                    <span className="font-bold block mb-0.5">{t.postErr.safetyTitle}</span>
+                    <span>{t.prohibitedItemWarning}</span>
                   </div>
                 </div>
               )}
@@ -406,8 +403,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-amber-950/70 border border-slate-200 dark:border-amber-800 text-slate-800 dark:text-amber-200 text-xs flex items-start gap-2.5 shadow-sm animate-pulse">
                   <AlertTriangle className="w-5 h-5 text-emerald-700 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold block mb-0.5">Repetition Detected (Duplicate Photo)</span>
-                    <span className="text-[11px] block">{repetitionResult.reason}</span>
+                    <span className="text-[11px] block">{t.postErr.dupPhoto}</span>
                     <span className="text-[10px] text-slate-800 dark:text-amber-300/80 mt-1 block">
                       {t.post.photoUnique}
                     </span>

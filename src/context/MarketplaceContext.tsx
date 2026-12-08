@@ -847,7 +847,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // 1. Prohibited Items / Harmful Items / Drug Safety Check (local fast path)
     const safetyCheck = checkSafetyCompliance(item.title, item.description);
     if (!safetyCheck.isSafe) {
-      return { success: false, error: safetyCheck.violationReason || t.prohibitedItemWarning };
+      return { success: false, error: t.prohibitedItemWarning };
     }
 
     // 1b. AI-powered safety screen (best-effort secondary gate)
@@ -856,7 +856,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (!aiVerdict.safe && aiVerdict.confidence >= 0.8) {
         return {
           success: false,
-          error: aiVerdict.reason || 'Listing rejected by AI safety screen.',
+          error: t.postErr.aiRejected,
         };
       }
     } catch (e) {

@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { ProductImage } from './ProductImage';
 import { Avatar } from './Avatar';
 import { Collectible } from '../types';
@@ -55,16 +56,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
     }
   }, [isOpen, collectible?.id]);
 
-  // Keyboard escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
+  useDialog(isOpen && !!collectible, onClose);
 
   if (!isOpen || !collectible) return null;
 

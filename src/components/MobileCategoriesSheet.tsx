@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { fmt } from '../i18n/translations';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CollectibleCategory } from '../types';
@@ -50,21 +51,14 @@ export const MobileCategoriesSheet: React.FC = () => {
   const [selectedCatId, setSelectedCatId] = useState<CollectibleCategory | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
+  // Pre-select the active category each time the sheet opens.
   React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsMobileCategoriesOpen(false);
-      }
-    };
-    if (isMobileCategoriesOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-      // Pre-select active category if one is active
-      if (filters.category && filters.category !== 'all') {
-        setSelectedCatId(filters.category);
-      }
+    if (isMobileCategoriesOpen && filters.category && filters.category !== 'all') {
+      setSelectedCatId(filters.category);
     }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isMobileCategoriesOpen, setIsMobileCategoriesOpen, filters.category]);
+  }, [isMobileCategoriesOpen, filters.category]);
+
+  useDialog(isMobileCategoriesOpen, () => setIsMobileCategoriesOpen(false));
 
   if (!isMobileCategoriesOpen) return null;
 
