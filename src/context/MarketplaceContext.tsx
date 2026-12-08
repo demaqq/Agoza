@@ -926,10 +926,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const targetCol = collectibles.find((c) => c.id === offer.collectibleId);
     if (targetCol) {
-      const offerText =
-        offer.type === 'cash-offer'
-          ? `Cash Offer: ${formatPrice(offer.offerAmountETB || 0)}`
-          : `Swap Proposal: Offered "${offer.offeredItemTitle}" + ${formatPrice(offer.cashAdjustmentETB || 0)}`;
+      // The offer modal already writes a localized message that states the amount,
+      // so the chat shows that message once (previously it was prefixed with an
+      // English 'Cash Offer: …' that repeated the same amount).
+      const offerText = offer.message;
 
       const activity: ActivityItem = {
         id: `act-${Date.now()}`,
@@ -952,7 +952,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
       const existingThread = chatThreads.find((t) => t.collectibleId === targetCol.id);
       if (existingThread) {
-        sendMessage(existingThread.id, `${offerText}. "${offer.message}"`, {
+        sendMessage(existingThread.id, offerText, {
           type: offer.type === 'cash-offer' ? 'cash' : 'swap',
           amountETB: offer.offerAmountETB,
           itemName: offer.offeredItemTitle,
@@ -974,7 +974,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
               id: `m-${Date.now()}`,
               senderId: 'buyer-me',
               senderName: 'You',
-              text: `${offerText}. "${offer.message}"`,
+              text: offerText,
               timestamp: 'Just now',
               isOfferCard: true,
               offerDetails: {

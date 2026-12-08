@@ -179,7 +179,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
           >
             {m.allItems}
           </button>
-          {CATEGORIES_WITH_SUBCATEGORIES.map((cat) => (
+          {CATEGORIES_WITH_SUBCATEGORIES.filter((cat) => cat.id !== 'all').map((cat) => (
             <button
               key={cat.id}
               type="button"
@@ -302,9 +302,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose }) => 
         {/* Modal Footer */}
         {matchingItems.length > 0 && (
           <div className="p-3 bg-slate-50 dark:bg-[#1a1009] border-t border-slate-100 dark:border-[#2d1b10] flex items-center justify-between text-xs">
-            <span className="text-slate-500 dark:text-[#a8907f] text-[11px]">
-              Press <kbd className="px-1.5 py-0.5 rounded bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#382214] font-mono text-[10px]">Enter</kbd> to search
-            </span>
+            <span aria-hidden="true" />
             <button
               type="button"
               onClick={() => handleExecuteSearch()}

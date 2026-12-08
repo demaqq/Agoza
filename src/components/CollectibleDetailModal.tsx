@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Avatar } from './Avatar';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ImageWatermark } from './ImageWatermark';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -486,11 +487,7 @@ export const CollectibleDetailModal: React.FC = () => {
               {/* Seller Card (Jiji Ethiopia Style with Direct Call & Chat) */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <img
-                    src={selectedCollectible.seller.avatar}
-                    alt={selectedCollectible.seller.name}
-                    className="w-12 h-12 rounded-full object-cover border border-slate-300 dark:border-[#5a3a24]"
-                  />
+                  <Avatar src={selectedCollectible.seller.avatar} name={selectedCollectible.seller.name} className="w-12 h-12" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-bold text-sm text-slate-900 dark:text-[#f2f3f7] truncate">

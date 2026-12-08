@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { CustomerDealAgreement } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -148,11 +149,7 @@ export const HandshakeDealModal: React.FC<HandshakeDealModalProps> = ({
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#422919] text-left space-y-3">
             {/* Item preview */}
             <div className="flex items-center gap-3">
-              <img
-                src={deal.collectibleImage}
-                alt={deal.collectibleTitle}
-                className="w-14 h-14 rounded-xl object-cover border border-slate-200 dark:border-[#52331f]"
-              />
+              <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0"><ProductImage src={deal.collectibleImage} alt={deal.collectibleTitle} width={56} compact /></div>
               <div className="min-w-0 flex-1">
                 <h4 className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
                   {deal.collectibleTitle}

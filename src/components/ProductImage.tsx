@@ -14,6 +14,7 @@ interface Props {
   /** Set on the first, above-the-fold image to load it eagerly. */
   priority?: boolean;
   caption?: string;
+  fit?: 'cover' | 'contain';
 }
 
 /**
@@ -21,7 +22,7 @@ interface Props {
  * category fallback. While the photo loads the illustration shows underneath,
  * so a slow connection never produces a blank grey box.
  */
-export const ProductImage: React.FC<Props> = ({ src, alt, category, width = 480, className = '', compact, priority, caption }) => {
+export const ProductImage: React.FC<Props> = ({ src, alt, category, width = 480, className = '', compact, priority, caption, fit = 'cover' }) => {
   const [failed, setFailed] = useState(!src);
   const [loaded, setLoaded] = useState(false);
 
@@ -44,7 +45,7 @@ export const ProductImage: React.FC<Props> = ({ src, alt, category, width = 480,
           referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
           onError={() => setFailed(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
+          className={`absolute inset-0 w-full h-full ${fit === 'contain' ? 'object-contain' : 'object-cover'} object-center transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'} ${className}`}
         />
       )}
     </div>

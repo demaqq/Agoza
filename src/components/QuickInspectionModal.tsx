@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { ProductImage } from './ProductImage';
+import { Avatar } from './Avatar';
 import { Collectible } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -205,12 +207,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
               transformOrigin: 'center center',
             }}
           >
-            <img
-              src={collectible.imageUrl}
-              alt={collectible.title}
-              className="w-full h-full object-contain pointer-events-none"
-              draggable={false}
-            />
+            <div className="w-full h-full pointer-events-none"><ProductImage src={collectible.imageUrl} alt={collectible.title} category={collectible.category} width={900} fit="contain" priority /></div>
           </div>
 
           {/* Ethiopian Authenticity Hologram Seal Watermark */}
@@ -334,11 +331,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           {/* Seller Reputation Row */}
           <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50/60 dark:bg-[#251810]/70 border border-slate-200 dark:border-[#382316]">
             <div className="flex items-center gap-2.5">
-              <img
-                src={collectible.seller.avatar}
-                alt={collectible.seller.name}
-                className="w-9 h-9 rounded-full object-cover border border-slate-200"
-              />
+              <Avatar src={collectible.seller.avatar} name={collectible.seller.name} className="w-9 h-9" />
               <div>
                 <div className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef]">
                   {collectible.seller.name}

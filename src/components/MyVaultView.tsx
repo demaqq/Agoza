@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { ProductImage } from './ProductImage';
+import { Avatar } from './Avatar';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CollectibleCard } from './CollectibleCard';
 import { VerifiedBadge } from './VerifiedBadge';
@@ -187,11 +189,7 @@ export const MyVaultView: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3 mb-4">
-                        <img
-                          src={order.collectibleImage}
-                          alt={order.collectibleTitle}
-                          className="w-14 h-14 rounded-lg object-cover"
-                        />
+                        <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0"><ProductImage src={order.collectibleImage} alt={order.collectibleTitle} width={56} compact /></div>
                         <div className="min-w-0">
                           <h4 className="text-xs font-semibold text-[#f1f2f6] truncate">
                             {order.collectibleTitle}
@@ -265,11 +263,7 @@ export const MyVaultView: React.FC = () => {
                     className="bg-[#1a1009] border border-[#473020] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-start gap-4">
-                      <img
-                        src={offer.buyerAvatar}
-                        alt={offer.buyerName}
-                        className="w-10 h-10 rounded-full object-cover border border-[#5a3a24]"
-                      />
+                      <Avatar src={offer.buyerAvatar} name={offer.buyerName} className="w-10 h-10" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-semibold text-[#f1f2f6]">

@@ -1,4 +1,5 @@
 import { fmt } from '../i18n/translations';
+import { Avatar } from './Avatar';
 import { ProductImage } from './ProductImage';
 import { getPlanText, getPlansUi } from '../i18n/plans';
 import { SUBSCRIPTION_PLANS } from '../data/plansData';
@@ -349,11 +350,7 @@ export const UserDashboardView: React.FC = () => {
                     className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm"
                   >
                     <div className="flex items-start gap-4">
-                      <img
-                        src={offer.buyerAvatar}
-                        alt={offer.buyerName}
-                        className="w-10 h-10 rounded-full object-cover border border-slate-300 dark:border-slate-700"
-                      />
+                      <Avatar src={offer.buyerAvatar} name={offer.buyerName} className="w-10 h-10" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-slate-900 dark:text-white">
@@ -441,11 +438,7 @@ export const UserDashboardView: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3 mb-4">
-                      <img
-                        src={order.collectibleImage}
-                        alt={order.collectibleTitle}
-                        className="w-14 h-14 rounded-lg object-cover"
-                      />
+                      <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0"><ProductImage src={order.collectibleImage} alt={order.collectibleTitle} width={56} compact /></div>
                       <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                           {order.collectibleTitle}

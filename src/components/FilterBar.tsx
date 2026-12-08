@@ -111,7 +111,7 @@ const PriceFilter: React.FC = () => {
       </button>
 
       {open && (
-        <div role="dialog" aria-label={t.fbar.price} className="absolute left-0 top-full mt-2 z-40 w-72 rounded-2xl border border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810] shadow-xl p-4 space-y-3">
+        <div role="dialog" aria-label={t.fbar.price} className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-72 rounded-2xl border border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810] shadow-xl p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f]">
               {t.fbar.min}
