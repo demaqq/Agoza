@@ -507,6 +507,12 @@ export const ui: DeepPartial<UiStrings> = {
     copied: "Liinkiin garagalfameera",
     note: "Erga maxxansitee booda beeksisa kee Telegram, Facebook ykn WhatsApp irratti qoodi.",
   },
+  avail: {
+    reserved: "Qabameera",
+    reservedNote: "Meeshaa kanaaf kaffaltiin bitaa biraa qabameera. Daldalli sun yoo haqame deebi'ee ni argama.",
+    sold: "Gurgurameera",
+    soldNote: "Meeshaan kun gurgurameera.",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",

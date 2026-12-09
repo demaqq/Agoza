@@ -178,7 +178,12 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                 {collectible.brand}
               </div>
             )}
-            {collectible.openToTrade && (
+            {collectible.status !== 'active' && (
+              <div className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-400 text-slate-950 shadow-xs">
+                {collectible.status === 'sold' ? t.avail.sold : t.avail.reserved}
+              </div>
+            )}
+            {collectible.openToTrade && collectible.status === 'active' && (
               <div className="bg-white/95 dark:bg-[#1a110a]/90 backdrop-blur-xs px-2 py-0.5 rounded-lg text-[10px] font-bold text-emerald-800 dark:text-[#d4a373] flex items-center gap-1 border border-emerald-300 dark:border-[#4d3221] shadow-xs">
                 <ArrowLeftRight className="w-2.5 h-2.5" />
                 <span>{t.openToSwaps}</span>
@@ -251,7 +256,8 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                   setSelectedCollectible(collectible);
                   setIsOfferModalOpen(true);
                 }}
-                className="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a110a] dark:hover:bg-[#251810] text-slate-800 dark:text-[#ede0d4] text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer text-center whitespace-nowrap min-h-[44px]"
+                disabled={collectible.status !== 'active'}
+                className="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a110a] dark:hover:bg-[#251810] text-slate-800 dark:text-[#ede0d4] text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer text-center whitespace-nowrap min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t.makeOffer}
               </button>

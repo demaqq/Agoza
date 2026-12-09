@@ -53,7 +53,7 @@ export const QuickBuyModal: React.FC = () => {
     setIsProcessing(true);
 
     setTimeout(() => {
-      const orderId = createEscrowOrder({
+      const created = createEscrowOrder({
         collectibleId: quickBuyItem.id,
         collectibleTitle: quickBuyItem.title,
         collectibleImage: quickBuyItem.imageUrl,
@@ -67,9 +67,10 @@ export const QuickBuyModal: React.FC = () => {
         paymentMethod: paymentMethod === 'telebirr' ? 'telebirr' : paymentMethod === 'cbe-birr' ? 'cbe-birr' : 'card',
       });
 
-      const pin = `AGZ-${Math.floor(1000 + Math.random() * 9000)}-ESCROW`;
-      setOrderConfirmed({ orderId, inspectionPin: pin });
       setIsProcessing(false);
+      if (!created) return; // item was reserved by someone else meanwhile
+      // Show the order's real inspection code (the same one the dashboard shows).
+      setOrderConfirmed({ orderId: created.id, inspectionPin: created.inspectionCode });
 
       try {
         if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {

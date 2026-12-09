@@ -507,6 +507,12 @@ export const ui: DeepPartial<UiStrings> = {
     copied: "Xiriirka waa la koobiyeeyey",
     note: "Kadib markaad dhigto, la wadaag xayeysiiskaaga Telegram, Facebook ama WhatsApp.",
   },
+  avail: {
+    reserved: "La qabsaday",
+    reservedNote: "Lacagta iibsade kale ayaa loo hayaa alaabtan. Way soo noqonaysaa haddii heshiiskaas la joojiyo.",
+    sold: "La iibiyey",
+    soldNote: "Alaabtan waa la iibiyey.",
+  },
   auth: {
     titleSignup: "Samee akoon",
     titleSignin: "Ku soo dhowow",

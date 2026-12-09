@@ -80,6 +80,10 @@ export const CollectibleDetailModal: React.FC = () => {
 
   if (!selectedCollectible) return null;
 
+  // selectedCollectible is a snapshot; read the live status so a purchase made from
+  // this screen immediately shows the item as reserved.
+  const liveStatus = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status;
+
   const sellerTrust = getSellerTrustScore(selectedCollectible.seller.id);
   const sellerReviews = getSellerReviews(selectedCollectible.seller.id);
 
@@ -441,7 +445,13 @@ export const CollectibleDetailModal: React.FC = () => {
                 </div>
               )}
 
-              {/* Transaction Action Trio */}
+              {/* Transaction Action Trio (only while the item is still available) */}
+              {liveStatus !== 'active' ? (
+                <div role="status" className="p-3.5 rounded-xl border border-amber-300 dark:border-[#5a3a24] bg-amber-50 dark:bg-[#2d1c12] text-xs text-slate-800 dark:text-[#ede0d4]">
+                  <strong className="block mb-0.5">{liveStatus === 'sold' ? t.avail.sold : t.avail.reserved}</strong>
+                  <span>{liveStatus === 'sold' ? t.avail.soldNote : t.avail.reservedNote}</span>
+                </div>
+              ) : (
               <div className="space-y-2.5">
                 <button
                   onClick={() => setIsEscrowModalOpen(true)}
@@ -477,6 +487,7 @@ export const CollectibleDetailModal: React.FC = () => {
                   )}
                 </div>
               </div>
+              )}
 
               {/* Seller Card (Jiji Ethiopia Style with Direct Call & Chat) */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">

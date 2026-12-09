@@ -507,6 +507,12 @@ export const ui: DeepPartial<UiStrings> = {
     copied: "ሊንኩ ተቀድቷል",
     note: "ከለጠፉ በኋላ ማስታወቂያዎን በቴሌግራም፣ በፌስቡክ ወይም በዋትስአፕ ያጋሩ።",
   },
+  avail: {
+    reserved: "ተይዟል",
+    reservedNote: "ለዚህ ዕቃ የሌላ ገዢ ክፍያ ተይዟል። ያ ግዢ ከተሰረዘ እንደገና ይገኛል።",
+    sold: "ተሽጧል",
+    soldNote: "ይህ ዕቃ ተሽጧል።",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",

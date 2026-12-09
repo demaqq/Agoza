@@ -507,6 +507,12 @@ export const ui: DeepPartial<UiStrings> = {
     copied: "ሊንክ ተቐዲሑ",
     note: "ምስ ለጠፍካ መወዓውዒኻ ብቴሌግራም፣ ፌስቡክ ወይ ዋትስኣፕ ኣካፍል።",
   },
+  avail: {
+    reserved: "ተታሒዙ",
+    reservedNote: "ንዚ ኣቕሓ ናይ ካልእ ዓዳጊ ክፍሊት ተታሒዙ ኣሎ። እቲ ዕዳጋ እንተተሰሪዙ ደጊሙ ይርከብ።",
+    sold: "ተሸይጡ",
+    soldNote: "እዚ ኣቕሓ ተሸይጡ።",
+  },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
     titleSignin: "እንቋዕ ብደሓን መጻእካ",

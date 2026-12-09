@@ -14,6 +14,7 @@ export const EscrowCheckoutModal: React.FC = () => {
     formatPrice,
     createEscrowOrder,
     escrowOrders,
+    collectibles,
     currentUser,
     t,
   } = useMarketplace();
@@ -39,10 +40,12 @@ export const EscrowCheckoutModal: React.FC = () => {
   useDialog(isEscrowModalOpen && !!selectedCollectible, () => setIsEscrowModalOpen(false));
   if (!isEscrowModalOpen || !selectedCollectible) return null;
 
+  const available = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status === 'active';
+
   const handleConfirmEscrow = () => {
     setIsProcessing(true);
     setTimeout(() => {
-      const orderId = createEscrowOrder({
+      const created = createEscrowOrder({
         collectibleId: selectedCollectible.id,
         collectibleTitle: selectedCollectible.title,
         collectibleImage: selectedCollectible.imageUrl,
@@ -56,8 +59,9 @@ export const EscrowCheckoutModal: React.FC = () => {
         paymentMethod,
       });
 
-      setConfirmedOrderId(orderId);
       setIsProcessing(false);
+      if (!created) return; // item was reserved by someone else meanwhile
+      setConfirmedOrderId(created.id);
     }, 1200);
   };
 
@@ -239,12 +243,18 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
               </div>
 
+              {!available && (
+                <p role="status" className="p-3 rounded-xl bg-amber-50 dark:bg-[#2d1c12] border border-amber-300 dark:border-[#5a3a24] text-xs text-slate-800 dark:text-[#ede0d4]">
+                  {t.avail.reservedNote}
+                </p>
+              )}
+
               {/* Submit CTA */}
               <button
                 type="button"
                 onClick={handleConfirmEscrow}
-                disabled={isProcessing}
-                className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+                disabled={isProcessing || !available}
+                className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <span>{e.processing}</span>

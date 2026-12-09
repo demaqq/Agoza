@@ -508,6 +508,12 @@ export interface UiStrings {
     copied: string;
     note: string;
   };
+  avail: {
+    reserved: string;
+    reservedNote: string;
+    sold: string;
+    soldNote: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1052,6 +1058,12 @@ const en: UiStrings = {
     copy: "Copy link",
     copied: "Link copied",
     note: "After you publish, share your ad on Telegram, Facebook or WhatsApp.",
+  },
+  avail: {
+    reserved: "Reserved",
+    reservedNote: "Another buyer's payment is being held for this item. It becomes available again if that deal is cancelled.",
+    sold: "Sold",
+    soldNote: "This item has been sold.",
   },
   auth: {
     titleSignup: "Create your account",

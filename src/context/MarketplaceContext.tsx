@@ -206,7 +206,8 @@ setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashbo
   updateCollectiblePrice: (id: string, newPriceETB: number) => void;
   submitOffer: (offer: Omit<TradeOffer, 'id' | 'status' | 'createdAt'>) => void;
   updateOfferStatus: (offerId: string, status: 'accepted' | 'declined' | 'countered', counterAmount?: number) => void;
-  createEscrowOrder: (order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>) => string;
+  /** Returns the new order's id and inspection code, or null if the item is no longer available. */
+  createEscrowOrder: (order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>) => { id: string; inspectionCode: string } | null;
   completeEscrowInspection: (orderId: string) => void;
   sendMessage: (threadId: string, text: string, offerDetails?: ChatMessage['offerDetails']) => void;
   openChatForCollectible: (item: Collectible) => void;
@@ -1039,7 +1040,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const createEscrowOrder = (
     order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>
-  ): string => {
+  ): { id: string; inspectionCode: string } | null => {
+    // One buyer at a time: an item that is reserved (in escrow) or sold can't be bought again.
+    const target = collectibles.find((c) => c.id === order.collectibleId);
+    if (target && target.status !== 'active') return null;
+
     const code = `AGOZA-${Math.floor(1000 + Math.random() * 9000)}-SEC`;
     const newOrder: EscrowTransaction = {
       ...order,
@@ -1084,7 +1089,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       );
     }
 
-    return newOrder.id;
+    return { id: newOrder.id, inspectionCode: code };
   };
 
   const completeEscrowInspection = (orderId: string) => {
@@ -1099,6 +1104,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     );
 
     persist('updateEscrow', () => updateEscrow(orderId, { status: 'funds-released' }));
+
+    // The deal is complete: the item is sold and leaves the feed.
+    if (order) {
+      setCollectibles((prev) => prev.map((c) => (c.id === order.collectibleId ? { ...c, status: 'sold' } : c)));
+      if (currentUser) persist('markSold', () => updateListing(order.collectibleId, { status: 'sold' }));
+    }
 
     if (order) {
       const activity: ActivityItem = {
