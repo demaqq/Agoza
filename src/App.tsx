@@ -6,7 +6,9 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { ErrorBoundary } from './components/ErrorBoundary';
 
 // Lazy-load view components (only load when navigated to)
-const MarketplaceFeed = lazy(() => import('./components/MarketplaceFeed').then(m => ({ default: m.MarketplaceFeed })));
+// The marketplace is the landing view: load it with the main bundle (lazy-loading it added a
+// second network round-trip before the first listing could render on slow connections).
+import { MarketplaceFeed } from './components/MarketplaceFeed';
 const MyVaultView = lazy(() => import('./components/MyVaultView').then(m => ({ default: m.MyVaultView })));
 const UserDashboardView = lazy(() => import('./components/UserDashboardView').then(m => ({ default: m.UserDashboardView })));
 const AdminDashboardView = lazy(() => import('./components/AdminDashboardView').then(m => ({ default: m.AdminDashboardView })));
