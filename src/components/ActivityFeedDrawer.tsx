@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { relativeTime } from '../utils/time';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -15,6 +16,7 @@ export const ActivityFeedDrawer: React.FC = () => {
     activityFeed,
     formatPrice,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
@@ -115,7 +117,7 @@ export const ActivityFeedDrawer: React.FC = () => {
                       </span>
                       <span className="text-[10px] text-slate-500 font-mono shrink-0 flex items-center gap-1 dark:text-[#a8907f]">
                         <Clock className="w-2.5 h-2.5" />
-                        {item.timestamp}
+                        {relativeTime(item.timestamp, language)}
                       </span>
                     </div>
 

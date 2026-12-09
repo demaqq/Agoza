@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { relativeTime } from '../utils/time';
 import { useDialog } from '../hooks/useDialog';
 import { Avatar } from './Avatar';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -45,6 +46,7 @@ export const CollectibleDetailModal: React.FC = () => {
     escrowOrders,
     currentUser,
     t,
+    language,
   } = useMarketplace();
   const d = t.detail;
 
@@ -296,7 +298,7 @@ export const CollectibleDetailModal: React.FC = () => {
                   <MapPin className="w-3.5 h-3.5 text-amber-500" />
                   <span>{selectedCollectible.origin}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono">{selectedCollectible.listedAt}</span>
+                  <span className="font-mono">{relativeTime(selectedCollectible.listedAt, language)}</span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#f5f6f8] leading-snug">
                   {selectedCollectible.title}
@@ -635,7 +637,7 @@ export const CollectibleDetailModal: React.FC = () => {
                                   {[...Array(rev.rating)].map((_, i) => (
                                     <Star key={i} className="w-3 h-3 fill-current" />
                                   ))}
-                                  <span className="text-slate-500 ml-1 text-[9px] dark:text-[#a8907f]">{rev.date}</span>
+                                  <span className="text-slate-500 ml-1 text-[9px] dark:text-[#a8907f]">{relativeTime(rev.date, language)}</span>
                                 </div>
                               </div>
                               <p className="text-slate-600 dark:text-slate-300">{rev.comment}</p>

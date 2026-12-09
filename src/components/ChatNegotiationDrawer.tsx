@@ -1,4 +1,5 @@
 import { fmt } from '../i18n/translations';
+import { relativeTime } from '../utils/time';
 import { useDialog } from '../hooks/useDialog';
 import { ProductImage } from './ProductImage';
 import { Avatar } from './Avatar';
@@ -29,6 +30,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
     setSelectedCollectible,
     collectibles,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
@@ -176,7 +178,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                           {thread.sellerName}
                         </span>
                         <span className="text-[10px] text-slate-500 font-mono shrink-0 ml-1 dark:text-[#a8907f]">
-                          {thread.lastTimestamp}
+                          {relativeTime(thread.lastTimestamp, language)}
                         </span>
                       </div>
 
@@ -257,7 +259,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                     className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                   >
                     <span className="text-[10px] text-slate-500 mb-1 px-1 dark:text-[#a8907f]">
-                      {msg.senderName} · {msg.timestamp}
+                      {msg.senderName} · {relativeTime(msg.timestamp, language)}
                     </span>
 
                     <div

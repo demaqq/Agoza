@@ -119,8 +119,8 @@ interface MarketplaceContextType {
   filters: FilterState;
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
   resetFilters: () => void;
-activeView: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans';
-setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans') => void;
+activeView: 'marketplace' | 'user-dashboard' | 'admin-dashboard';
+setActiveView: (view: 'marketplace' | 'user-dashboard' | 'admin-dashboard') => void;
   
   // Modals & Drawers
   isListModalOpen: boolean;
@@ -143,11 +143,6 @@ setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashbo
   setIsMobileCategoriesOpen: (open: boolean) => void;
   isSearchModalOpen: boolean;
   setIsSearchModalOpen: (open: boolean) => void;
-  isQuickBuyOpen: boolean;
-  setIsQuickBuyOpen: (open: boolean) => void;
-  quickBuyItem: Collectible | null;
-  setQuickBuyItem: (item: Collectible | null) => void;
-  openQuickBuy: (item: Collectible) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
   authModalMode: 'signin' | 'signup';
@@ -454,7 +449,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     const newReview: SellerReview = {
       ...review,
       id: `rev-${Date.now()}`,
-      date: 'Just now',
+      date: new Date().toISOString(),
     };
     setReviews((prev) => [newReview, ...prev]);
   };
@@ -540,7 +535,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [currentUser?.id, authReady]);
 
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
-  const [activeView, setActiveView] = useState<'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans'>('marketplace');
+  const [activeView, setActiveView] = useState<'marketplace' | 'user-dashboard' | 'admin-dashboard'>('marketplace');
   const [selectedCollectible, setSelectedCollectible] = useState<Collectible | null>(null);
 
   // Modals & Drawers
@@ -554,13 +549,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [isAlertsOpen, setIsAlertsOpen] = useState(false);
   const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const [isQuickBuyOpen, setIsQuickBuyOpen] = useState(false);
-  const [quickBuyItem, setQuickBuyItem] = useState<Collectible | null>(null);
 
-  const openQuickBuy = (item: Collectible) => {
-    setQuickBuyItem(item);
-    setIsQuickBuyOpen(true);
-  };
   const [activeChatThreadId, setActiveChatThreadId] = useState<string | null>(null);
 
   // Which conversation is on screen right now (read inside delayed callbacks).
@@ -803,7 +792,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       recipient,
       title,
       body,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       status: 'delivered',
       metadata,
     };
@@ -822,7 +811,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       actionText: `subscribed to ${targetPlan.name} (${targetPlan.priceETB === 0 ? 'Free' : formatPrice(targetPlan.priceETB) + '/mo'})`,
       targetTitle: `${targetPlan.name} Membership`,
       location: 'Addis Ababa',
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'shield',
     };
     setActivityFeed((prev) => [activity, ...prev]);
@@ -868,7 +857,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       actionText: `auto-broadcasted "${item.title}" to Telegram (54k), Instagram (36k), Facebook (82k), TikTok (45k), Pinterest (18k)`,
       targetTitle: item.title,
       location: item.origin,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'tag',
     };
     setActivityFeed((prev) => [activity, ...prev]);
@@ -910,7 +899,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       id: `ad-${Date.now()}`,
       likesCount: 1,
       viewsCount: 1,
-      listedAt: 'Just now',
+      listedAt: new Date().toISOString(),
       status: 'active',
       moderationStatus: 'approved',
     };
@@ -927,7 +916,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       actionText: 'posted new classified ad',
       targetTitle: item.title,
       location: item.seller.location,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'plus',
     };
     setActivityFeed((prev) => [activity, ...prev]);
@@ -968,7 +957,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       ...offer,
       id: `off-${Date.now()}`,
       status: 'pending',
-      createdAt: 'Just now',
+      createdAt: new Date().toISOString(),
     };
     setTradeOffers((prev) => [newOffer, ...prev]);
 
@@ -986,7 +975,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         actionText: offer.type === 'cash-offer' ? `submitted offer of ${formatPrice(offer.offerAmountETB || 0)} for` : `proposed swap for`,
         targetTitle: targetCol.title,
         amountETB: offer.offerAmountETB,
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
         iconType: offer.type === 'cash-offer' ? 'tag' : 'refresh',
       };
       setActivityFeed((prev) => [activity, ...prev]);
@@ -1015,7 +1004,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           sellerName: targetCol.seller.name,
           sellerAvatar: targetCol.seller.avatar,
           lastMessage: offerText,
-          lastTimestamp: 'Just now',
+          lastTimestamp: new Date().toISOString(),
           unreadCount: 0,
           messages: [
             {
@@ -1023,7 +1012,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
               senderId: 'buyer-me',
               senderName: 'You',
               text: offerText,
-              timestamp: 'Just now',
+              timestamp: new Date().toISOString(),
               isOfferCard: true,
               offerDetails: {
                 type: offer.type === 'cash-offer' ? 'cash' : 'swap',
@@ -1073,7 +1062,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       id: `esc-${Date.now()}`,
       status: 'funds-in-escrow',
       inspectionCode: code,
-      createdAt: 'Just now',
+      createdAt: new Date().toISOString(),
     };
     setEscrowOrders((prev) => [newOrder, ...prev]);
 
@@ -1089,7 +1078,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       targetTitle: order.collectibleTitle,
       location: order.selectedHub,
       amountETB: order.priceETB,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'shield',
     };
     setActivityFeed((prev) => [activity, ...prev]);
@@ -1142,7 +1131,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         targetTitle: order.collectibleTitle,
         location: order.selectedHub,
         amountETB: order.priceETB,
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
         iconType: 'check',
       };
       setActivityFeed((prev) => [activity, ...prev]);
@@ -1174,7 +1163,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
           return {
             ...thread,
             lastMessage: text,
-            lastTimestamp: 'Just now',
+            lastTimestamp: new Date().toISOString(),
             messages: [...thread.messages, newMsg],
           };
         }
@@ -1205,7 +1194,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             return {
               ...thread,
               lastMessage: randomResponse,
-              lastTimestamp: 'Just now',
+              lastTimestamp: new Date().toISOString(),
               messages: [...thread.messages, replyMsg],
               // Unread unless the buyer is looking at this conversation right now.
               unreadCount: viewingThreadRef.current === threadId ? 0 : (thread.unreadCount || 0) + 1,
@@ -1229,7 +1218,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         sellerName: item.seller.name,
         sellerAvatar: item.seller.avatar,
         lastMessage: 'Conversation started',
-        lastTimestamp: 'Just now',
+        lastTimestamp: new Date().toISOString(),
         unreadCount: 0,
         messages: [
           {
@@ -1237,7 +1226,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             senderId: item.seller.id,
             senderName: item.seller.name,
             text: `Selam! Thanks for inquiring about "${item.title}". I'm available for questions, price bargaining, or safe hub inspection.`,
-            timestamp: 'Just now',
+            timestamp: new Date().toISOString(),
           },
         ],
       };
@@ -1340,11 +1329,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setIsMobileCategoriesOpen,
         isSearchModalOpen,
         setIsSearchModalOpen,
-        isQuickBuyOpen,
-        setIsQuickBuyOpen,
-        quickBuyItem,
-        setQuickBuyItem,
-        openQuickBuy,
         isAuthModalOpen,
         setIsAuthModalOpen,
         authModalMode,

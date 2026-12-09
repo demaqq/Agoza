@@ -519,6 +519,16 @@ export const ui: DeepPartial<UiStrings> = {
     savedTab: "Kan olkaa'aman ({n})",
     savedTitle: "Meeshaalee olkaa'aman",
   },
+  time: {
+    now: "amma",
+    minutes: "daqiiqaa {n} dura",
+    hours: "sa'aatii {n} dura",
+    yesterday: "kaleessa",
+    days: "guyyaa {n} dura",
+    weeks: "torban {n} dura",
+    months: "ji'a {n} dura",
+    years: "waggaa {n} dura",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",

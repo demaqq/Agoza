@@ -519,6 +519,16 @@ export const ui: DeepPartial<UiStrings> = {
     savedTab: "ዝተዓቀቡ ({n})",
     savedTitle: "ዝተዓቀቡ ኣቑሑ",
   },
+  time: {
+    now: "ሕጂ",
+    minutes: "ቅድሚ {n} ደቒቕ",
+    hours: "ቅድሚ {n} ሰዓት",
+    yesterday: "ትማሊ",
+    days: "ቅድሚ {n} መዓልቲ",
+    weeks: "ቅድሚ {n} ሰሙን",
+    months: "ቅድሚ {n} ወርሒ",
+    years: "ቅድሚ {n} ዓመት",
+  },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
     titleSignin: "እንቋዕ ብደሓን መጻእካ",

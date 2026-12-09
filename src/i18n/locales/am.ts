@@ -519,6 +519,16 @@ export const ui: DeepPartial<UiStrings> = {
     savedTab: "የተቀመጡ ({n})",
     savedTitle: "የተቀመጡ ዕቃዎች",
   },
+  time: {
+    now: "አሁን",
+    minutes: "ከ{n} ደቂቃ በፊት",
+    hours: "ከ{n} ሰዓት በፊት",
+    yesterday: "ትናንት",
+    days: "ከ{n} ቀናት በፊት",
+    weeks: "ከ{n} ሳምንት በፊት",
+    months: "ከ{n} ወር በፊት",
+    years: "ከ{n} ዓመት በፊት",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",

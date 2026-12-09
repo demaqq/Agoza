@@ -4,7 +4,7 @@ import { ShieldCheck } from 'lucide-react';
 import { Logo } from './Logo';
 
 export const Footer: React.FC = () => {
-  const { setActiveView, setIsPlansModalOpen, t } = useMarketplace();
+  const { setActiveView, setIsPlansModalOpen, setIsActivityFeedOpen, t } = useMarketplace();
 
   return (
     <footer className="bg-slate-50 dark:bg-[#170e08] border-t border-slate-200/90 dark:border-[#382212] text-xs text-slate-600 dark:text-[#b8a391] pt-12 pb-24 lg:pb-12 transition-colors">
@@ -37,6 +37,12 @@ export const Footer: React.FC = () => {
               className="hover:text-[#1b5e20] dark:hover:text-white transition-colors cursor-pointer"
             >
               {t.navUserDashboard}
+            </button>
+            <button
+              onClick={() => setIsActivityFeedOpen(true)}
+              className="hover:text-[#1b5e20] dark:hover:text-white transition-colors cursor-pointer"
+            >
+              {t.liveActivityFeed}
             </button>
           </div>
         </div>

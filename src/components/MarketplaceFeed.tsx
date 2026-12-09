@@ -212,7 +212,10 @@ export const MarketplaceFeed: React.FC = () => {
       if (filters.sortBy === 'price-asc') return a.priceETB - b.priceETB;
       if (filters.sortBy === 'price-desc') return b.priceETB - a.priceETB;
       if (filters.sortBy === 'most-popular') return b.likesCount - a.likesCount;
-      return 0; // 'latest' keeps insertion order (newest listings are prepended)
+      // 'latest': newest listing first when both carry real timestamps, else keep insertion order
+      const ta = Date.parse(a.listedAt);
+      const tb = Date.parse(b.listedAt);
+      return Number.isNaN(ta) || Number.isNaN(tb) ? 0 : tb - ta;
     });
   }, [filteredCollectibles, filters.sortBy]);
 

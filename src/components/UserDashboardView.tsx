@@ -1,4 +1,5 @@
 import { fmt } from '../i18n/translations';
+import { relativeTime } from '../utils/time';
 import { CollectibleCard } from './CollectibleCard';
 import { Avatar } from './Avatar';
 import { ProductImage } from './ProductImage';
@@ -372,7 +373,7 @@ export const UserDashboardView: React.FC = () => {
                           <span className="text-xs font-bold text-slate-900 dark:text-white">
                             {offer.buyerName}
                           </span>
-                          <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">· {offer.createdAt}</span>
+                          <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">· {relativeTime(offer.createdAt, language)}</span>
                           <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded font-bold ${
                             offer.status === 'accepted'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'

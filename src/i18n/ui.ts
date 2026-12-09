@@ -520,6 +520,16 @@ export interface UiStrings {
     savedTab: string;
     savedTitle: string;
   };
+  time: {
+    now: string;
+    minutes: string;
+    hours: string;
+    yesterday: string;
+    days: string;
+    weeks: string;
+    months: string;
+    years: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1076,6 +1086,16 @@ const en: UiStrings = {
     upgrade: "See plans",
     savedTab: "Saved ({n})",
     savedTitle: "Saved items",
+  },
+  time: {
+    now: "just now",
+    minutes: "{n} min ago",
+    hours: "{n} h ago",
+    yesterday: "yesterday",
+    days: "{n} days ago",
+    weeks: "{n} wk ago",
+    months: "{n} mo ago",
+    years: "{n} yr ago",
   },
   auth: {
     titleSignup: "Create your account",

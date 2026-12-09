@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { relativeTime } from '../utils/time';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -19,6 +20,7 @@ export const AlertsDrawer: React.FC = () => {
     updateAlertSettings,
     sendAlert,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
@@ -154,7 +156,7 @@ export const AlertsDrawer: React.FC = () => {
                           )}
                           <span className="text-slate-500 dark:text-[#8a7565] text-[10px]">· {item.recipient}</span>
                         </div>
-                        <span className="text-[10px] text-slate-500 dark:text-[#a8907f] font-mono">{item.timestamp}</span>
+                        <span className="text-[10px] text-slate-500 dark:text-[#a8907f] font-mono">{relativeTime(item.timestamp, language)}</span>
                       </div>
 
                       <h4 className="text-xs font-semibold text-slate-900 dark:text-[#f1f2f6]">
