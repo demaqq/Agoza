@@ -513,6 +513,12 @@ export const ui: DeepPartial<UiStrings> = {
     sold: "Gurgurameera",
     soldNote: "Meeshaan kun gurgurameera.",
   },
+  more: {
+    limitReached: "Daangaa karoora keetii beeksisota hojii irra jiran {n} geesseetta. Dabalataan maxxansuuf beeksisa tokko akka gurgurametti mallatteessi ykn karoora kee guddisi.",
+    upgrade: "Karoorota ilaali",
+    savedTab: "Kan olkaa'aman ({n})",
+    savedTitle: "Meeshaalee olkaa'aman",
+  },
   auth: {
     titleSignup: "Herrega uumi",
     titleSignin: "Baga nagaan deebitan",

@@ -90,6 +90,7 @@ export const ListCollectibleModal: React.FC = () => {
     selectedCity,
     t,
     language,
+    userListings,
   } = useMarketplace();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -267,6 +268,14 @@ export const ListCollectibleModal: React.FC = () => {
     // 1. Photo presence check
     if (!activePhoto) {
       setErrorMessage(t.postErr.needPhoto);
+      return;
+    }
+
+    // 1a. Plan limit: count the seller's ads that are still live (active or reserved)
+    const liveAds = userListings.filter((c) => c.status === 'active' || c.status === 'in-escrow').length;
+    const maxAds = activePlanDetails.maxListings;
+    if (typeof maxAds === 'number' && liveAds >= maxAds) {
+      setErrorMessage(fmt(t.more.limitReached, { n: maxAds }));
       return;
     }
 

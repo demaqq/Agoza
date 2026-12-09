@@ -513,6 +513,12 @@ export const ui: DeepPartial<UiStrings> = {
     sold: "La iibiyey",
     soldNote: "Alaabtan waa la iibiyey.",
   },
+  more: {
+    limitReached: "Waxaad gaartay xadka qorshahaaga ee {n} xayeysiis oo firfircoon. U calaamadee xayeysiis la iibiyey ama kor u qaad qorshahaaga si aad wax badan u dhigto.",
+    upgrade: "Eeg qorshayaasha",
+    savedTab: "La keydiyey ({n})",
+    savedTitle: "Alaabta la keydiyey",
+  },
   auth: {
     titleSignup: "Samee akoon",
     titleSignin: "Ku soo dhowow",

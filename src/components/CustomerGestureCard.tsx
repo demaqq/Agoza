@@ -63,7 +63,6 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
     longPressDelay: 420,
     onSwipeRight: handleSaveGesture,
     onLongPress: handleLongPress,
-    onTap: handleCardClick,
     enableMouseDrag: true,
   });
 

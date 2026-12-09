@@ -67,6 +67,8 @@ export function applyAgozaWatermark(dataUrl: string): Promise<string> {
         ctx.drawImage(img, 0, 0, w, h);
 
         // Corner mark: scales with the image, stays readable but unobtrusive.
+        // Skipped on tiny images, where it would cover the picture.
+        if (Math.min(w, h) < 300) return resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
         const size = Math.max(12, Math.round(Math.min(w, h) * 0.035));
         ctx.font = `700 ${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
         const label = 'አጎዛ Agoza';

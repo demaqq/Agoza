@@ -513,6 +513,12 @@ export const ui: DeepPartial<UiStrings> = {
     sold: "ተሸይጡ",
     soldNote: "እዚ ኣቕሓ ተሸይጡ።",
   },
+  more: {
+    limitReached: "ናይ መደብካ ደረት ናይ {n} ንጡፋት መወዓውዒታት በጺሕካ። ተወሳኺ ንምልጣፍ መወዓውዒ ከም ዝተሸጠ ምልክት ግበር ወይ መደብካ ኣማዕቅብ።",
+    upgrade: "መደባት ርአ",
+    savedTab: "ዝተዓቀቡ ({n})",
+    savedTitle: "ዝተዓቀቡ ኣቑሑ",
+  },
   auth: {
     titleSignup: "ሕሳብ ፍጠር",
     titleSignin: "እንቋዕ ብደሓን መጻእካ",

@@ -513,6 +513,12 @@ export const ui: DeepPartial<UiStrings> = {
     sold: "ተሽጧል",
     soldNote: "ይህ ዕቃ ተሽጧል።",
   },
+  more: {
+    limitReached: "የዕቅድዎን የ{n} ንቁ ማስታወቂያዎች ገደብ ደርሰዋል። ተጨማሪ ለመለጠፍ ማስታወቂያን እንደተሸጠ ምልክት ያድርጉ ወይም ዕቅድዎን ያሻሽሉ።",
+    upgrade: "ዕቅዶችን ይመልከቱ",
+    savedTab: "የተቀመጡ ({n})",
+    savedTitle: "የተቀመጡ ዕቃዎች",
+  },
   auth: {
     titleSignup: "መለያ ይፍጠሩ",
     titleSignin: "እንኳን ደህና መጡ",

@@ -514,6 +514,12 @@ export interface UiStrings {
     sold: string;
     soldNote: string;
   };
+  more: {
+    limitReached: string;
+    upgrade: string;
+    savedTab: string;
+    savedTitle: string;
+  };
   auth: {
     titleSignup: string;
     titleSignin: string;
@@ -1064,6 +1070,12 @@ const en: UiStrings = {
     reservedNote: "Another buyer's payment is being held for this item. It becomes available again if that deal is cancelled.",
     sold: "Sold",
     soldNote: "This item has been sold.",
+  },
+  more: {
+    limitReached: "You've reached your plan's limit of {n} active ads. Mark an ad as sold or upgrade your plan to post more.",
+    upgrade: "See plans",
+    savedTab: "Saved ({n})",
+    savedTitle: "Saved items",
   },
   auth: {
     titleSignup: "Create your account",
