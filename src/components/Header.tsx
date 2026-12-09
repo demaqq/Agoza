@@ -123,6 +123,7 @@ export const Header: React.FC = () => {
     };
   }, [cityMenuOpen, settingsMenuOpen, langMenuOpen, mobileMenuOpen]);
 
+  const unreadAlerts = alertNotifications.filter((a) => a.status !== 'read').length;
   const totalUnreadMessages = chatThreads.reduce((acc, thread) => acc + (thread.unreadCount || 0), 0);
 
   const handleCitySelect = (cityName: string) => {
@@ -311,9 +312,9 @@ export const Header: React.FC = () => {
                 aria-label={t.header.alerts}
               >
                 <Bell className="w-4 h-4" />
-                {alertNotifications.length > 0 && (
+                {unreadAlerts > 0 && (
                   <span className="absolute top-1 right-1 bg-[#1b5e20] dark:bg-[#d4a373] text-white dark:text-[#1e130c] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">
-                    {alertNotifications.length}
+                    {unreadAlerts > 9 ? '9+' : unreadAlerts}
                   </span>
                 )}
               </button>

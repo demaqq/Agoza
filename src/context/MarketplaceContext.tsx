@@ -563,6 +563,28 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   };
   const [activeChatThreadId, setActiveChatThreadId] = useState<string | null>(null);
 
+  // Which conversation is on screen right now (read inside delayed callbacks).
+  const viewingThreadRef = React.useRef<string | null>(null);
+  viewingThreadRef.current = isChatOpen ? activeChatThreadId : null;
+
+  // Opening a conversation marks it read.
+  useEffect(() => {
+    if (!isChatOpen || !activeChatThreadId) return;
+    setChatThreads((prev) =>
+      prev.some((th) => th.id === activeChatThreadId && th.unreadCount > 0)
+        ? prev.map((th) => (th.id === activeChatThreadId ? { ...th, unreadCount: 0 } : th))
+        : prev
+    );
+  }, [isChatOpen, activeChatThreadId]);
+
+  // Opening the alerts drawer marks every alert read.
+  useEffect(() => {
+    if (!isAlertsOpen) return;
+    setAlertNotifications((prev) =>
+      prev.some((a) => a.status !== 'read') ? prev.map((a) => ({ ...a, status: 'read' as const })) : prev
+    );
+  }, [isAlertsOpen]);
+
   // User Subscription Plan State
   const [userPlan, setUserPlan] = useState<PlanTier>(() => {
     const saved = localStorage.getItem('agoza_user_plan');
@@ -1185,6 +1207,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
               lastMessage: randomResponse,
               lastTimestamp: 'Just now',
               messages: [...thread.messages, replyMsg],
+              // Unread unless the buyer is looking at this conversation right now.
+              unreadCount: viewingThreadRef.current === threadId ? 0 : (thread.unreadCount || 0) + 1,
             };
           }
           return thread;
