@@ -32,7 +32,8 @@ import {
   INITIAL_ALERTS,
   INITIAL_REVIEWS,
 } from '../data/mockData';
-import { getTranslations, LANGUAGE_LOCALES, Translations } from '../i18n/translations';
+import { getTranslations, Translations } from '../i18n/translations';
+import { initialLanguage, isLocaleReady, loadLocale } from '../i18n/locales';
 import { checkSafetyCompliance } from '../utils/safetyFilter';
 import { aiScreenListing } from '../services/aiSafetyFilter';
 import {
@@ -78,7 +79,6 @@ function persist(label: string, op: () => Promise<unknown>): void {
   op().catch((e) => console.warn(`[firestore] ${label} failed:`, e));
 }
 
-const LANGUAGES: Language[] = ['en', 'am', 'ti', 'om', 'so'];
 
 export interface FilterState {
   category: CollectibleCategory;
@@ -383,13 +383,25 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return localStorage.getItem('agoza_currency') === 'USD' ? 'USD' : 'ETB';
   });
 
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('agoza_language') as Language | null;
-    if (saved && LANGUAGES.includes(saved)) return saved;
-    // First visit: honour the browser's language when we support it.
-    const browser = (navigator.language || 'en').slice(0, 2) as Language;
-    return LANGUAGES.includes(browser) ? browser : 'en';
-  });
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  // Bumped when a language pack finishes downloading so `t` re-reads the tables.
+  const [, setLocaleVersion] = useState(0);
+
+  // Switch only once the language pack is available, so the UI never flashes English.
+  const setLanguage = (lang: Language) => {
+    if (isLocaleReady(lang)) {
+      setLanguageState(lang);
+      return;
+    }
+    loadLocale(lang).then(() => {
+      setLanguageState(lang);
+      setLocaleVersion((v) => v + 1);
+    });
+  };
+
+  useEffect(() => {
+    if (!isLocaleReady(language)) loadLocale(language).then(() => setLocaleVersion((v) => v + 1));
+  }, [language]);
 
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('agoza_theme');
