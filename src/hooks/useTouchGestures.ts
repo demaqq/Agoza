@@ -56,6 +56,17 @@ export function useTouchGestures({
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const longPressFired = useRef(false);
   const suppressClick = useRef(false);
+  const suppressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Swallow the click that follows a swipe or long-press. Touch devices often send no click
+  // at all, so the flag expires on its own and can't eat the user's next real tap.
+  const armSuppress = () => {
+    suppressClick.current = true;
+    if (suppressTimer.current) clearTimeout(suppressTimer.current);
+    suppressTimer.current = setTimeout(() => {
+      suppressClick.current = false;
+    }, 400);
+  };
 
   const clearTimer = () => {
     if (longPressTimer.current) {
@@ -80,11 +91,12 @@ export function useTouchGestures({
 
       origin.current = point(e, 'start');
       longPressFired.current = false;
+      suppressClick.current = false;
       setGestureState({ isDragging: true, deltaX: 0, direction: 'none' });
       if (onLongPress) {
         longPressTimer.current = setTimeout(() => {
           longPressFired.current = true;
-          suppressClick.current = true;
+          armSuppress();
           setGestureState({ isDragging: false, deltaX: 0, direction: 'none' });
           onLongPress();
         }, longPressDelay);
@@ -118,12 +130,12 @@ export function useTouchGestures({
       if (wasLongPress) return;
 
       if (dx > threshold && onSwipeRight) {
-        suppressClick.current = true;
+        armSuppress();
         onSwipeRight();
       } else if (Math.abs(dx) < MOVE_TOLERANCE && Math.abs(dy) < MOVE_TOLERANCE) {
         onTap?.();
       } else if (Math.abs(dx) >= MOVE_TOLERANCE) {
-        suppressClick.current = true; // a short drag shouldn't count as a click
+        armSuppress(); // a short drag shouldn't count as a click
       }
     },
     [onSwipeRight, onTap, threshold]

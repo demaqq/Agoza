@@ -19,7 +19,10 @@ const formatters = new Map<string, Intl.RelativeTimeFormat | null>();
  */
 export function relativeTime(value: string | undefined, lang: Language): string {
   if (!value) return '';
-  if (!ISO.test(value)) return value;
+  if (!ISO.test(value)) {
+    // Cached data from older builds stored the literal text "Just now".
+    return value === 'Just now' ? getTranslations(lang).time.now : value;
+  }
   const t = Date.parse(value);
   if (Number.isNaN(t)) return value;
   const seconds = (t - Date.now()) / 1000;

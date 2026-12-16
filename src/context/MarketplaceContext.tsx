@@ -254,6 +254,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       // Purge old relic versions
       localStorage.removeItem('agoza_collectibles');
       localStorage.removeItem('agoza_collectibles_v2');
+      localStorage.removeItem('agoza_alerts');
       localStorage.removeItem('agoza_collectibles_v3');
       localStorage.removeItem('agoza_collectibles_v4');
       localStorage.removeItem('agoza_collectibles_v5');
@@ -286,6 +287,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     saveJSON('agoza_ecommerce_v6', INITIAL_COLLECTIBLES);
     return INITIAL_COLLECTIBLES;
   });
+  const collectiblesRef = React.useRef(collectibles);
+  collectiblesRef.current = collectibles;
 
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -384,12 +387,16 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [, setLocaleVersion] = useState(0);
 
   // Switch only once the language pack is available, so the UI never flashes English.
+  const requestedLang = React.useRef<Language>(language);
   const setLanguage = (lang: Language) => {
+    requestedLang.current = lang;
     if (isLocaleReady(lang)) {
       setLanguageState(lang);
       return;
     }
     loadLocale(lang).then(() => {
+      // Ignore a download that lost the race to a newer choice, or that failed.
+      if (requestedLang.current !== lang || !isLocaleReady(lang)) return;
       setLanguageState(lang);
       setLocaleVersion((v) => v + 1);
     });
@@ -411,10 +418,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const [chatThreads, setChatThreads] = useState<ChatThread[]>(() => loadJSON('agoza_chats_v2', INITIAL_CHAT_THREADS));
   const [activityFeed, setActivityFeed] = useState<ActivityItem[]>(() => loadJSON('agoza_activity', INITIAL_ACTIVITIES));
   const [alertNotifications, setAlertNotifications] = useState<AlertNotification[]>(() => {
-    const saved = loadJSON<AlertNotification[]>('agoza_alerts', INITIAL_ALERTS);
-    // Older builds seeded alerts with a real email/phone; drop those cached copies.
-    const LEAKED = new Set(['kirtasnetwork@gmail.com', '+251 91 199 8877']);
-    return Array.isArray(saved) ? saved.filter((a) => !LEAKED.has(a.recipient)) : INITIAL_ALERTS;
+    // v2: older builds cached alerts seeded with real contact details; that key is abandoned.
+    const saved = loadJSON<AlertNotification[]>('agoza_alerts_v2', INITIAL_ALERTS);
+    return Array.isArray(saved) ? saved : INITIAL_ALERTS;
   });
 
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(() =>
@@ -572,7 +578,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setAlertNotifications((prev) =>
       prev.some((a) => a.status !== 'read') ? prev.map((a) => ({ ...a, status: 'read' as const })) : prev
     );
-  }, [isAlertsOpen]);
+  }, [isAlertsOpen, alertNotifications]);
 
   // User Subscription Plan State
   const [userPlan, setUserPlan] = useState<PlanTier>(() => {
@@ -692,7 +698,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [activityFeed]);
 
   useEffect(() => {
-    saveJSON('agoza_alerts', alertNotifications);
+    saveJSON('agoza_alerts_v2', alertNotifications);
   }, [alertNotifications]);
 
   useEffect(() => {
@@ -1053,8 +1059,13 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>
   ): { id: string; inspectionCode: string } | null => {
     // One buyer at a time: an item that is reserved (in escrow) or sold can't be bought again.
-    const target = collectibles.find((c) => c.id === order.collectibleId);
+    // Read the live list through a ref: this function can be called from a delayed callback
+    // created before the item changed state.
+    const target = collectiblesRef.current.find((c) => c.id === order.collectibleId);
     if (target && target.status !== 'active') return null;
+    collectiblesRef.current = collectiblesRef.current.map((c) =>
+      c.id === order.collectibleId ? { ...c, status: 'in-escrow' as const } : c
+    );
 
     const code = `AGOZA-${Math.floor(1000 + Math.random() * 9000)}-SEC`;
     const newOrder: EscrowTransaction = {
