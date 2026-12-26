@@ -21,7 +21,7 @@ service cloud.firestore {
 
     // Fields a user must never be able to grant themselves.
     function touchesPrivilegedUserFields() {
-      return request.resource.data.diff(resource == null ? {} : resource.data)
+      return request.resource.data.diff(resource.data)
         .affectedKeys().hasAny(['isAdmin', 'verified', 'plan']);
     }
 
@@ -38,59 +38,200 @@ service cloud.firestore {
     }
 
     // ---- Listings ----
-    // Public read so logged-out visitors can browse; writes are owner/admin only.
-    match /listings/{listingId} {
-      allow read: if true;
-      allow create: if signedIn()
-        && request.resource.data.seller.id == request.auth.uid
-        && request.resource.data.status == 'active';
-      allow update: if signedIn()
-        && (resource.data.seller.id == request.auth.uid || isAdmin())
-        // Sellers cannot approve their own moderation state.
-        && (isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['moderationStatus', 'flagReason']));
-      allow delete: if isAdmin();
+    function listing(id) {
+      return get(/databases/$(database)/documents/listings/$(id)).data;
+    }
+    function escrowAfter(id) {
+      return getAfter(/databases/$(database)/documents/escrow/$(id)).data;
+    }
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+    // Sellers can't give themselves the "verified" badge or a rating.
+    function honestSeller(seller) {
+      return seller.id == request.auth.uid
+        && seller.rating == 0 && seller.totalTrades == 0
+        && (seller.get('verifiedKyc', false) == false
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('verified', false) == true);
     }
 
-    // ---- Offers: buyer creates, buyer/seller update ----
+    // One malformed ad would otherwise break the feed for everyone.
+    function completeListing(l) {
+      return l.title is string && l.title.size() > 0 && l.title.size() <= 200
+        && l.priceETB is number && l.priceETB > 0
+        && l.description is string && l.description.size() <= 5000
+        && l.imageUrl is string && l.category is string && l.condition is string
+        && l.listedAt is string
+        && l.viewsCount is number && l.likesCount is number
+        && l.seller.name is string && l.seller.location is string && l.seller.city is string
+        && l.seller.avatar is string && l.seller.phone is string
+        && l.seller.rating is number && l.seller.totalTrades is number;
+    }
+
+    match /listings/{listingId} {
+      // Public read so logged-out visitors can browse.
+      allow read: if true;
+      allow create: if signedIn()
+        && honestSeller(request.resource.data.seller)
+        && request.resource.data.status == 'active'
+        && request.resource.data.get('moderationStatus', 'approved') == 'approved'
+        && completeListing(request.resource.data)
+        && request.resource.data.get('authenticityGuaranteed', false) == false
+        && request.resource.data.get('featured', false) == false
+        && !request.resource.data.keys().hasAny(['reservedBy', 'reservedOrderId', 'flagReason']);
+      allow update: if isAdmin() || sellerEdits() || buyerReserves() || dealCloses();
+      allow delete: if isAdmin();
+
+      // The seller edits, sells or removes an ad that nobody has reserved.
+      function sellerEdits() {
+        return signedIn()
+          && resource.data.seller.id == request.auth.uid
+          && resource.data.status == 'active'
+          && request.resource.data.status in ['active', 'sold', 'deleted']
+          && honestSeller(request.resource.data.seller)
+          && completeListing(request.resource.data)
+          && !changed().hasAny(['moderationStatus', 'flagReason', 'reservedBy', 'reservedOrderId', 'listedAt', 'authenticityGuaranteed', 'featured', 'viewsCount', 'likesCount']);
+      }
+      // A buyer takes an available ad, together with a matching new order.
+      function buyerReserves() {
+        return signedIn()
+          && resource.data.seller.id != request.auth.uid
+          && resource.data.status == 'active'
+          && resource.data.get('moderationStatus', 'approved') != 'flagged'
+          && request.resource.data.status == 'in-escrow'
+          && request.resource.data.reservedBy == request.auth.uid
+          && changed().hasOnly(['status', 'reservedBy', 'reservedOrderId', 'updatedAt'])
+          && !exists(/databases/$(database)/documents/escrow/$(request.resource.data.reservedOrderId))
+          && escrowAfter(request.resource.data.reservedOrderId).buyerId == request.auth.uid
+          && escrowAfter(request.resource.data.reservedOrderId).collectibleId == listingId;
+      }
+      // Releasing marks it sold; cancelling makes it available again.
+      function dealCloses() {
+        return signedIn()
+          && resource.data.status == 'in-escrow'
+          && (resource.data.reservedBy == request.auth.uid || resource.data.seller.id == request.auth.uid)
+          && changed().hasOnly(['status', 'updatedAt'])
+          && ((request.resource.data.status == 'sold'
+              && escrowAfter(resource.data.reservedOrderId).status == 'funds-released')
+            || (request.resource.data.status == 'active'
+              && escrowAfter(resource.data.reservedOrderId).status == 'cancelled'));
+      }
+
+      match /photos/{photoId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && getAfter(/databases/$(database)/documents/listings/$(listingId)).data.seller.id == request.auth.uid
+          && request.resource.data.url is string;
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ---- Offers: the buyer makes one, the seller answers it ----
     match /offers/{offerId} {
       allow read: if signedIn()
         && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid || isAdmin());
-      allow create: if signedIn() && request.resource.data.buyerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.sellerId != request.auth.uid
+        && request.resource.data.sellerId == listing(request.resource.data.collectibleId).seller.id
+        && request.resource.data.status == 'pending';
       allow update: if signedIn()
-        && (resource.data.sellerId == request.auth.uid || resource.data.buyerId == request.auth.uid);
+        && resource.data.sellerId == request.auth.uid
+        && resource.data.status == 'pending'
+        && request.resource.data.status in ['accepted', 'declined', 'countered']
+        && changed().hasOnly(['status', 'counterAmountETB', 'updatedAt']);
       allow delete: if false;
     }
 
-    // ---- Escrow: buyer creates, buyer/seller/admin update ----
+    // ---- Escrow ----
+    // NOTE: no payment provider is connected yet. Before taking real money, these
+    // orders must be created by a server after the provider confirms the payment.
     match /escrow/{orderId} {
       allow read: if signedIn()
         && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid || isAdmin());
-      allow create: if signedIn() && request.resource.data.buyerId == request.auth.uid;
+      // Only together with reserving the listing, at the listed price.
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.sellerId != request.auth.uid
+        && request.resource.data.sellerId == listing(request.resource.data.collectibleId).seller.id
+        && request.resource.data.priceETB == listing(request.resource.data.collectibleId).priceETB
+        && request.resource.data.status == 'funds-in-escrow'
+        && !request.resource.data.keys().hasAny(['inspectionCode'])
+        && getAfter(/databases/$(database)/documents/listings/$(request.resource.data.collectibleId)).data.reservedOrderId == orderId;
+      // The buyer releases; either side can cancel. The listing changes with it.
       allow update: if signedIn()
-        && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid || isAdmin());
+        && resource.data.status in ['funds-in-escrow', 'inspection-scheduled', 'handoff-completed']
+        && changed().hasOnly(['status', 'updatedAt'])
+        && ((request.resource.data.status == 'funds-released'
+            && resource.data.buyerId == request.auth.uid
+            && listingAfter().status == 'sold')
+          || (request.resource.data.status == 'cancelled'
+            && (resource.data.buyerId == request.auth.uid || resource.data.sellerId == request.auth.uid)
+            && listingAfter().status == 'active'));
       allow delete: if false;
+
+      function listingAfter() {
+        return getAfter(/databases/$(database)/documents/listings/$(resource.data.collectibleId)).data;
+      }
+
+      // The inspection code: the seller must hear it from the buyer in person.
+      match /private/buyer {
+        allow read: if signedIn()
+          && get(/databases/$(database)/documents/escrow/$(orderId)).data.buyerId == request.auth.uid;
+        allow create: if signedIn() && escrowAfter(orderId).buyerId == request.auth.uid;
+      }
     }
 
-    // ---- Chats: participants only (create checks the incoming doc) ----
+    // ---- Chats: the two participants only; messages can be added, never changed ----
     match /chats/{threadId} {
-      allow read, update: if signedIn() && request.auth.uid in resource.data.participantIds;
-      allow create: if signedIn() && request.auth.uid in request.resource.data.participantIds;
+      allow read: if signedIn() && request.auth.uid in resource.data.participantIds;
+      allow create: if signedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.sellerId != request.auth.uid
+        && request.resource.data.sellerId == listing(request.resource.data.collectibleId).seller.id
+        && request.resource.data.participantIds == [request.resource.data.buyerId, request.resource.data.sellerId]
+        && request.resource.data.messages.size() == 1
+        && validMessage(request.resource.data.messages[0]);
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participantIds
+        && (marksRead() || addsMessage());
       allow delete: if false;
+
+      function validMessage(m) {
+        return m.senderId == request.auth.uid && m.text is string && m.text.size() > 0 && m.text.size() <= 2000;
+      }
+      function marksRead() {
+        return changed().hasOnly(['unread'])
+          && request.resource.data.unread.diff(resource.data.unread).affectedKeys().hasOnly([request.auth.uid]);
+      }
+      function addsMessage() {
+        let old = resource.data.messages;
+        let now = request.resource.data.messages;
+        return changed().hasOnly(['messages', 'lastMessage', 'lastTimestamp', 'unread', 'updatedAt'])
+          && now.size() == old.size() + 1
+          && now[0:old.size()] == old
+          && validMessage(now[old.size()]);
+      }
     }
 
     // ---- Reviews: public read; cannot review yourself; immutable ----
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if signedIn()
+        && request.resource.data.reviewerId == request.auth.uid
         && request.resource.data.sellerId != request.auth.uid
-        && request.resource.data.get('reviewerId', request.auth.uid) == request.auth.uid;
+        && request.resource.data.rating is int
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && request.resource.data.comment is string
+        && request.resource.data.comment.size() <= 2000
+        && (request.resource.data.get('verifiedPurchase', false) == false || completedDeal(request.resource.data));
       allow update, delete: if isAdmin();
-    }
 
-    // ---- Alerts: owner only ----
-    match /alerts/{alertId} {
-      allow read, update, delete: if signedIn() && resource.data.userId == request.auth.uid;
-      allow create: if signedIn() && request.resource.data.userId == request.auth.uid;
+      function completedDeal(r) {
+        let o = get(/databases/$(database)/documents/escrow/$(r.orderId)).data;
+        return o.buyerId == request.auth.uid && o.sellerId == r.sellerId && o.status == 'funds-released';
+      }
     }
 
     // ---- Per-user settings ----

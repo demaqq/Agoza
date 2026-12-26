@@ -28,6 +28,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
     watchlist,
     toggleWatchlist,
     setIsOfferModalOpen,
+    isOwnListing,
     t,
     language,
   } = useMarketplace();
@@ -255,7 +256,8 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                   setSelectedCollectible(collectible);
                   setIsOfferModalOpen(true);
                 }}
-                disabled={collectible.status !== 'active'}
+                disabled={collectible.status !== 'active' || isOwnListing(collectible)}
+                title={isOwnListing(collectible) ? t.live.ownItem : undefined}
                 className="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a110a] dark:hover:bg-[#251810] text-slate-800 dark:text-[#ede0d4] text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer text-center whitespace-nowrap min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t.makeOffer}

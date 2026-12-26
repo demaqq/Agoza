@@ -520,6 +520,47 @@ export interface UiStrings {
     savedTab: string;
     savedTitle: string;
   };
+  live: {
+    exampleBuyer: string;
+    saveFailed: string;
+    postedTitle: string;
+    postedBody: string;
+    loading: string;
+    actionFailed: string;
+    unavailable: string;
+    cancelOrder: string;
+    cancelAsk: string;
+    cancelYes: string;
+    cancelKeep: string;
+    cancelled: string;
+    statusCancelled: string;
+    rejected: string;
+    ownItem: string;
+    reservedByYou: string;
+    askBuyer: string;
+    sendOffer: string;
+    bargainMsg: string;
+    quickTitle: string;
+    quickSub: string;
+    trades: string;
+    chat: string;
+    fullDetails: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomReset: string;
+    zoomHint: string;
+    dealTitle: string;
+    dealSub: string;
+    dealSealed: string;
+    dealAt: string;
+    dealWho: string;
+    dealPrice: string;
+    dealHub: string;
+    dealRef: string;
+    dealNote: string;
+    dealGo: string;
+    dealBack: string;
+  };
   time: {
     now: string;
     minutes: string;
@@ -1086,6 +1127,47 @@ const en: UiStrings = {
     upgrade: "See plans",
     savedTab: "Saved ({n})",
     savedTitle: "Saved items",
+  },
+  live: {
+    exampleBuyer: "You",
+    saveFailed: "Could not save. Check your connection and try again.",
+    postedTitle: "Your ad is live",
+    postedBody: "“{title}” is now on Agoza for {price}.",
+    loading: "Loading listings…",
+    actionFailed: "That didn’t work. Check your connection and try again.",
+    unavailable: "This item is no longer available, or the request could not be sent. Please try again.",
+    cancelOrder: "Cancel order",
+    cancelAsk: "Cancel this order? The item becomes available to other buyers again.",
+    cancelYes: "Yes, cancel it",
+    cancelKeep: "Keep order",
+    cancelled: "Order cancelled. The item is available again.",
+    statusCancelled: "Cancelled",
+    rejected: "Not approved",
+    ownItem: "This is your own ad.",
+    reservedByYou: "You reserved this item. See it under Deals in your account.",
+    askBuyer: "Ask the buyer for the code when you meet. The buyer releases the payment.",
+    sendOffer: "Send offer ({price})",
+    bargainMsg: "My offer: {price} ({pct}% of the asking price).",
+    quickTitle: "Quick look",
+    quickSub: "Zoom in to check the item’s details",
+    trades: "{n} completed deals",
+    chat: "Chat",
+    fullDetails: "Full details",
+    zoomIn: "Zoom in",
+    zoomOut: "Zoom out",
+    zoomReset: "Reset zoom",
+    zoomHint: "Double-tap or pinch to zoom",
+    dealTitle: "Example deal",
+    dealSub: "This is how an agreed price looks. It is not a real deal.",
+    dealSealed: "Price agreed",
+    dealAt: "Agreed at {price}",
+    dealWho: "Buyer {buyer} and seller {seller} agreed on this price.",
+    dealPrice: "Agreed price:",
+    dealHub: "Exchange hub:",
+    dealRef: "Deal reference:",
+    dealNote: "The payment is held until the item has been inspected in person.",
+    dealGo: "Continue to secure purchase",
+    dealBack: "Keep browsing",
   },
   time: {
     now: "just now",

@@ -43,6 +43,8 @@ export const CollectibleDetailModal: React.FC = () => {
     getSellerTrustScore,
     getSellerReviews,
     addReview,
+    isOwnListing,
+    isReservedByMe,
     escrowOrders,
     currentUser,
     t,
@@ -85,6 +87,8 @@ export const CollectibleDetailModal: React.FC = () => {
   // selectedCollectible is a snapshot; read the live status so a purchase made from
   // this screen immediately shows the item as reserved.
   const liveStatus = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status;
+
+  const own = isOwnListing(selectedCollectible);
 
   const sellerTrust = getSellerTrustScore(selectedCollectible.seller.id);
   const sellerReviews = getSellerReviews(selectedCollectible.seller.id);
@@ -148,19 +152,17 @@ export const CollectibleDetailModal: React.FC = () => {
         className="relative w-full max-w-4xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-colors">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009]">
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#a8907f]">
-            <span className="font-bold text-[#1b5e20] dark:text-[#c5a059] uppercase tracking-wider text-[11px]">
+          <div className="flex flex-1 min-w-0 items-center gap-2 mr-3 text-xs text-slate-500 dark:text-[#a8907f]">
+            <span className="truncate font-bold text-[#1b5e20] dark:text-[#c5a059] uppercase tracking-wider text-[11px]">
               {t.categoryNames[selectedCollectible.category] || selectedCollectible.category}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>ID: {selectedCollectible.id}</span>
-            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline font-mono whitespace-nowrap">· {selectedCollectible.id.slice(0, 11)}</span>
             {selectedCollectible.authenticityGuaranteed && (
               <VerifiedBadge variant="listing" size="xs" label={t.card.verifiedListing} />
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => toggleWatchlist(selectedCollectible.id)}
               className={`p-2 rounded-xl border transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center ${
@@ -258,7 +260,7 @@ export const CollectibleDetailModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
+              {selectedCollectible.provenance && <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-[#e2c17c] mb-1.5">
                   <Award className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
                   <span>{d.warrantyTitle}</span>
@@ -266,7 +268,7 @@ export const CollectibleDetailModal: React.FC = () => {
                 <p className="text-xs text-slate-600 dark:text-[#c4b19f] leading-relaxed">
                   {selectedCollectible.provenance}
                 </p>
-              </div>
+              </div>}
 
               {/* Trade Interests */}
               {selectedCollectible.openToTrade && (
@@ -448,10 +450,12 @@ export const CollectibleDetailModal: React.FC = () => {
               )}
 
               {/* Transaction Action Trio (only while the item is still available) */}
-              {liveStatus !== 'active' ? (
+              {own && liveStatus === 'active' ? (
+                <p role="status" className="p-3.5 rounded-xl border border-amber-300 dark:border-[#5a3a24] bg-amber-50 dark:bg-[#2d1c12] text-xs text-slate-800 dark:text-[#ede0d4]">{t.live.ownItem}</p>
+              ) : liveStatus !== 'active' ? (
                 <div role="status" className="p-3.5 rounded-xl border border-amber-300 dark:border-[#5a3a24] bg-amber-50 dark:bg-[#2d1c12] text-xs text-slate-800 dark:text-[#ede0d4]">
                   <strong className="block mb-0.5">{liveStatus === 'sold' ? t.avail.sold : t.avail.reserved}</strong>
-                  <span>{liveStatus === 'sold' ? t.avail.soldNote : t.avail.reservedNote}</span>
+                  <span>{liveStatus === 'sold' ? t.avail.soldNote : isReservedByMe(selectedCollectible.id) ? t.live.reservedByYou : t.avail.reservedNote}</span>
                 </div>
               ) : (
               <div className="space-y-2.5">
@@ -502,19 +506,16 @@ export const CollectibleDetailModal: React.FC = () => {
                       </span>
                       {selectedCollectible.seller.verifiedKyc && <VerifiedBadge variant="seller" size="xs" label={t.card.verifiedSeller} />}
                     </div>
-                    <p className="text-xs text-[#1b5e20] dark:text-[#c5a059] font-medium mt-0.5">
-                      {selectedCollectible.seller.badge}
-                    </p>
                   </div>
 
-                  <button
+                  {!own && <button
                     onClick={() => openChatForCollectible(selectedCollectible)}
                     className="p-3 bg-[#1b5e20] dark:bg-[#473020] hover:bg-[#25732b] text-white rounded-xl transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                     title={d.messageSeller}
                     aria-label={d.messageSeller}
                   >
                     <MessageSquare className="w-4 h-4" />
-                  </button>
+                  </button>}
                 </div>
 
                 {/* Seller rating: only real review data, no invented scores */}
@@ -556,13 +557,13 @@ export const CollectibleDetailModal: React.FC = () => {
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {fmt(d.buyerReviews, { n: sellerReviews.length })}
                         </span>
-                        <button
+                        {!own && <button
                           type="button"
                           onClick={() => setShowReviewForm(!showReviewForm)}
                           className="text-[10px] font-bold text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer"
                         >
                           {showReviewForm ? d.cancel : d.writeReview}
-                        </button>
+                        </button>}
                       </div>
 
                       {reviewSubmitted && (

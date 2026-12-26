@@ -14,6 +14,7 @@ export const TradeOfferModal: React.FC = () => {
     selectedCollectible,
     formatPrice,
     submitOffer,
+    isOwnListing,
     currentUser,
     t,
   } = useMarketplace();
@@ -24,13 +25,20 @@ export const TradeOfferModal: React.FC = () => {
   });
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   // Update offer price when selectedCollectible changes
   React.useEffect(() => {
     if (selectedCollectible) {
       setOfferPrice(Math.round(selectedCollectible.priceETB * 0.9));
     }
-  }, [selectedCollectible]);
+  }, [selectedCollectible?.id]);
+  React.useEffect(() => {
+    if (!isOfferModalOpen) return;
+    setMessage('');
+    setError(null);
+  }, [isOfferModalOpen]);
 
   useDialog(isOfferModalOpen && !!selectedCollectible, () => setIsOfferModalOpen(false));
   if (!isOfferModalOpen || !selectedCollectible) return null;
@@ -40,9 +48,12 @@ export const TradeOfferModal: React.FC = () => {
     setOfferPrice(discounted);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    submitOffer({
+    if (isSending) return;
+    setIsSending(true);
+    setError(null);
+    const sent = await submitOffer({
       collectibleId: selectedCollectible.id,
       collectibleTitle: selectedCollectible.title,
       buyerName: currentUser?.name || 'You',
@@ -53,6 +64,11 @@ export const TradeOfferModal: React.FC = () => {
       message: message || fmt(o.defaultMessage, { price: formatPrice(offerPrice), title: selectedCollectible.title }),
     });
 
+    setIsSending(false);
+    if (!sent) {
+      setError(isOwnListing(selectedCollectible) ? t.live.ownItem : t.live.unavailable);
+      return;
+    }
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);
@@ -128,8 +144,12 @@ export const TradeOfferModal: React.FC = () => {
 
               {/* Submit CTA */}
               <div className="pt-1">
+                {error && (
+                  <p role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200">{error}</p>
+                )}
                 <button
                   type="submit"
+                  disabled={isSending}
                   className="w-full py-3.5 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
                 >
                   <span>{fmt(o.submit, { seller: selectedCollectible.seller.name })}</span>

@@ -14,25 +14,42 @@ export const SwapProposalModal: React.FC = () => {
     currentUser,
     t,
     submitOffer,
+    isOwnListing,
     userListings,
   } = useMarketplace();
   const w = t.swap;
 
   const [offeredTitle, setOfferedTitle] = useState('');
-  const [offeredImage, setOfferedImage] = useState('/src/assets/images/antique_ethiopian_cross_1790762204479.jpg');
+  const [offeredImage, setOfferedImage] = useState('');
   const [cashAdjustment, setCashAdjustment] = useState<number>(0);
   const [cashDirection, setCashDirection] = useState<'i-pay' | 'even' | 'seller-pays'>('even');
   const [message, setMessage] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // Start every proposal with a clean form.
+  React.useEffect(() => {
+    if (!isSwapModalOpen) return;
+    setOfferedTitle('');
+    setOfferedImage('');
+    setCashAdjustment(0);
+    setCashDirection('even');
+    setMessage('');
+    setError(null);
+  }, [isSwapModalOpen]);
 
   useDialog(isSwapModalOpen && !!selectedCollectible, () => setIsSwapModalOpen(false));
   if (!isSwapModalOpen || !selectedCollectible) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const finalAdjustment = cashDirection === 'even' ? 0 : cashDirection === 'i-pay' ? Math.abs(cashAdjustment) : -Math.abs(cashAdjustment);
 
-    submitOffer({
+    if (isSending) return;
+    setIsSending(true);
+    setError(null);
+    const sent = await submitOffer({
       collectibleId: selectedCollectible.id,
       collectibleTitle: selectedCollectible.title,
       buyerName: currentUser?.name || 'You',
@@ -48,6 +65,11 @@ export const SwapProposalModal: React.FC = () => {
       }),
     });
 
+    setIsSending(false);
+    if (!sent) {
+      setError(isOwnListing(selectedCollectible) ? t.live.ownItem : t.live.unavailable);
+      return;
+    }
     setIsSubmitted(true);
     setTimeout(() => {
       setIsSubmitted(false);
@@ -197,8 +219,12 @@ export const SwapProposalModal: React.FC = () => {
               </div>
 
               <div className="pt-2">
+                {error && (
+                  <p role="alert" className="p-3 rounded-xl bg-red-50 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-xs text-red-800 dark:text-red-200">{error}</p>
+                )}
                 <button
                   type="submit"
+                  disabled={isSending}
                   className="w-full py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl shadow-lg transition-colors cursor-pointer flex items-center justify-center gap-2"
                 >
                   <ArrowLeftRight className="w-4 h-4" />

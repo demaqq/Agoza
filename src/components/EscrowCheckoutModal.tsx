@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
@@ -16,6 +16,8 @@ export const EscrowCheckoutModal: React.FC = () => {
     escrowOrders,
     collectibles,
     currentUser,
+    isOwnListing,
+    live,
     t,
   } = useMarketplace();
   const e = t.escrow;
@@ -27,6 +29,8 @@ export const EscrowCheckoutModal: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe-birr' | 'bank-wire' | 'card'>('telebirr');
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
   const inspectionCode = escrowOrders.find((o) => o.id === confirmedOrderId)?.inspectionCode ?? null;
 
   // Start fresh each time the dialog opens (Escape/backdrop close used to leave the confirmation showing).
@@ -34,18 +38,23 @@ export const EscrowCheckoutModal: React.FC = () => {
     if (isEscrowModalOpen) {
       setConfirmedOrderId(null);
       setIsProcessing(false);
+      setFailed(false);
     }
+    // Closing the dialog (button, Escape, backdrop) stops a purchase that has not started.
+    return () => clearTimeout(timer.current);
   }, [isEscrowModalOpen]);
 
-  useDialog(isEscrowModalOpen && !!selectedCollectible, () => setIsEscrowModalOpen(false));
+  useDialog(isEscrowModalOpen && !!selectedCollectible, () => handleClose());
   if (!isEscrowModalOpen || !selectedCollectible) return null;
 
   const available = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status === 'active';
+  const own = isOwnListing(selectedCollectible);
 
   const handleConfirmEscrow = () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      const created = createEscrowOrder({
+    setFailed(false);
+    timer.current = window.setTimeout(async () => {
+      const created = await createEscrowOrder({
         collectibleId: selectedCollectible.id,
         collectibleTitle: selectedCollectible.title,
         collectibleImage: selectedCollectible.imageUrl,
@@ -57,18 +66,25 @@ export const EscrowCheckoutModal: React.FC = () => {
         handoffMethod,
         selectedHub,
         paymentMethod,
+      }).catch((err) => {
+        console.warn('Purchase failed:', err);
+        return null;
       });
 
       setIsProcessing(false);
-      if (!created) return; // item was reserved by someone else meanwhile
+      if (!created) {
+        setFailed(true); // reserved by someone else meanwhile, or no connection
+        return;
+      }
       setConfirmedOrderId(created.id);
-    }, 1200);
+    }, live ? 0 : 1200);
   };
 
-  const handleClose = () => {
+  function handleClose() {
+    if (live && isProcessing) return; // the reservation is already being written
     setIsEscrowModalOpen(false);
     setConfirmedOrderId(null);
-  };
+  }
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
@@ -243,9 +259,9 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
               </div>
 
-              {!available && (
+              {(own || failed || !available) && (
                 <p role="status" className="p-3 rounded-xl bg-amber-50 dark:bg-[#2d1c12] border border-amber-300 dark:border-[#5a3a24] text-xs text-slate-800 dark:text-[#ede0d4]">
-                  {t.avail.reservedNote}
+                  {own ? t.live.ownItem : available ? t.live.unavailable : t.avail.reservedNote}
                 </p>
               )}
 
@@ -253,7 +269,7 @@ export const EscrowCheckoutModal: React.FC = () => {
               <button
                 type="button"
                 onClick={handleConfirmEscrow}
-                disabled={isProcessing || !available}
+                disabled={isProcessing || !available || own}
                 className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (

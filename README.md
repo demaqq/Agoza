@@ -39,6 +39,9 @@ native speakers before launch.
 
 - Deploy `firestore.rules` with the app. Admin rights come from `isAdmin: true` on
   `users/{uid}`, which only the Firebase console / Admin SDK can set.
+- With Firebase on, ads, offers, deals, chats and reviews are shared between users and
+  the sample data is not loaded. No payment provider is connected: deals only record a
+  reservation, so don't take real money until a server confirms payments.
 - `VITE_GEMINI_API_KEY` is bundled into client JavaScript and is visible to anyone.
   For production, move Gemini calls behind a server/Cloud Function and restrict the key.
 

@@ -41,6 +41,26 @@ export function detectImageRepetition(
 const MAX_EDGE = 1280;
 const JPEG_QUALITY = 0.82;
 
+/** Smaller JPEG copy of an image, or the original when it can't be decoded (e.g. a remote URL). */
+export function resizeDataUrl(url: string, maxEdge: number): Promise<string> {
+  if (!url.startsWith('data:')) return Promise.resolve(url);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxEdge / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(url);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/jpeg', 0.75));
+    };
+    img.onerror = () => resolve(url);
+    img.src = url;
+  });
+}
+
 /**
  * Prepare an uploaded photo for listing: downscale to at most 1280px on the long
  * edge, stamp a small "Agoza" mark in the corner and re-encode as JPEG.

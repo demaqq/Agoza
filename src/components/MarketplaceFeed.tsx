@@ -29,6 +29,9 @@ import {
 export const MarketplaceFeed: React.FC = () => {
   const {
     collectibles,
+    currentUser,
+    live,
+    listingsLoading,
     filters,
     setFilters,
     resetFilters,
@@ -96,10 +99,10 @@ export const MarketplaceFeed: React.FC = () => {
         collectibleTitle: sample.title,
         collectibleImage: sample.imageUrl,
         sellerName: sample.seller.name,
-        buyerName: 'You (Verified Buyer)',
+        buyerName: currentUser?.name || t.live.exampleBuyer,
         agreedPriceETB: Math.round(sample.priceETB * 0.92),
         originalPriceETB: sample.priceETB,
-        safeHub: 'CBE HQ Vault & Trust Station (Addis Ababa)',
+        safeHub: sample.safeMeetupSpot,
         contractHash: `AGZ-${Math.random().toString(36).substring(2, 8).toUpperCase()}-ETH`,
         timestamp: 'Just now',
         status: 'sealed',
@@ -286,16 +289,16 @@ export const MarketplaceFeed: React.FC = () => {
                   <span>{t.feed.bunaBlessing}</span>
                 </button>
 
-                {/* Handshake Deal Modal Trigger */}
-                <button
+                {/* Example of an agreed deal (demo only: it is not a real agreement) */}
+                {!live && <button
                   type="button"
                   onClick={handleTriggerSampleHandshake}
                   className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#251810] hover:bg-slate-100 dark:hover:bg-[#342115] text-slate-800 dark:text-[#f3ddc9] border border-slate-200 dark:border-[#473020] cursor-pointer flex items-center gap-1.5 transition-colors min-h-[36px]"
-                  title="Preview Ethiopian Handshake Deal (ስምምነት)"
+                  title={t.live.dealTitle}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                   <span>{t.feed.handshakeDeal}</span>
-                </button>
+                </button>}
 
                 {/* Grid / Compact View Switcher */}
                 <div className="hidden sm:flex items-center bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl p-0.5">
@@ -516,6 +519,8 @@ export const MarketplaceFeed: React.FC = () => {
                   />
                 ))}
               </div>
+            ) : listingsLoading ? (
+              <p role="status" className="py-16 text-center text-sm text-slate-500 dark:text-[#a8907f]">{t.live.loading}</p>
             ) : (
               /* High quality Empty State */
               <div className="py-16 text-center bg-white dark:bg-[#251810] rounded-3xl border border-slate-200 dark:border-[#422919] p-8 max-w-lg mx-auto shadow-sm">

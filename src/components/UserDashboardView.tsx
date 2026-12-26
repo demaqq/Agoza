@@ -50,7 +50,9 @@ export const UserDashboardView: React.FC = () => {
     t,
     isAdmin,
     language,
-      watchlist,
+    watchlist,
+    cancelEscrow,
+    live,
   } = useMarketplace();
   const d = t.dash;
   const savedItems = collectibles.filter((c) => watchlist.includes(c.id) && c.status !== 'sold');
@@ -59,11 +61,21 @@ export const UserDashboardView: React.FC = () => {
   const statusLabel = (st: string) => ({ pending: d.pending, accepted: d.accepted, declined: d.declined, countered: d.countered } as Record<string, string>)[st] || st;
 
   const [activeTab, setActiveTab] = useState<'ads' | 'saved' | 'offers' | 'escrow' | 'profile' | 'plans'>('ads');
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const handleActionToast = (msg: string) => {
     setSuccessToast(msg);
     setTimeout(() => setSuccessToast(null), 3000);
+  };
+
+  const closeDeal = async (orderId: string, action: (id: string) => Promise<boolean>, done: string) => {
+    setBusyId(orderId);
+    const ok = await action(orderId);
+    setBusyId(null);
+    setCancellingId(null);
+    handleActionToast(ok ? done : t.live.actionFailed);
   };
 
   return (
@@ -282,18 +294,17 @@ export const UserDashboardView: React.FC = () => {
                           {t.categoryNames[ad.category] || ad.category}
                         </span>
                         <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                          ad.status === 'sold'
+                          ad.status !== 'active' || ad.moderationStatus === 'flagged'
                             ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
                             : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
                         }`}>
-                          {ad.status === 'sold' ? d.sold : d.active}
+                          {ad.moderationStatus === 'flagged' ? t.live.rejected : ad.status === 'sold' ? d.sold : ad.status === 'in-escrow' ? t.avail.reserved : d.active}
                         </span>
                       </div>
 
                       <h3
                         onClick={() => setSelectedCollectible(ad)}
                         className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1 cursor-pointer hover:text-[#1b5e20] dark:hover:text-[#d4a373] transition-colors"
-                        title="Click to view listing details"
                       >
                         {ad.title}
                       </h3>
@@ -313,7 +324,7 @@ export const UserDashboardView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-[#473020]">
-                    {ad.status !== 'sold' && (
+                    {ad.status === 'active' && ad.moderationStatus !== 'flagged' && (
                       <button
                         onClick={() => {
                           markAsSold(ad.id);
@@ -324,7 +335,7 @@ export const UserDashboardView: React.FC = () => {
                         {d.markSold}
                       </button>
                     )}
-                    <button
+                    {ad.status !== 'in-escrow' && <button
                       onClick={() => {
                         deleteListing(ad.id);
                         handleActionToast(fmt(d.removed, { title: ad.title }));
@@ -334,7 +345,7 @@ export const UserDashboardView: React.FC = () => {
                       aria-label={d.deleteAd}
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </button>}
                   </div>
                 </div>
               ))}
@@ -360,7 +371,9 @@ export const UserDashboardView: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {tradeOffers.map((offer) => {
-                const isPending = offer.status === 'pending';
+                // Only the seller answers an offer.
+                const isMine = live ? offer.buyerId === currentUser?.id : offer.buyerId === 'buyer-me';
+                const isPending = offer.status === 'pending' && !isMine;
                 return (
                   <div
                     key={offer.id}
@@ -437,6 +450,8 @@ export const UserDashboardView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {escrowOrders.map((order) => {
               const isReleased = order.status === 'funds-released';
+              const isCancelled = order.status === 'cancelled';
+              const isBuyer = !live || order.buyerId === currentUser?.id;
               return (
                 <div
                   key={order.id}
@@ -444,13 +459,13 @@ export const UserDashboardView: React.FC = () => {
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-100 dark:border-[#473020] dark:text-[#a8907f]">
-                      <span className="font-mono">Order: {order.id}</span>
+                      <span className="font-mono truncate mr-2">{order.id.slice(0, 18)}</span>
                       <span className={`font-semibold text-[11px] px-2 py-0.5 rounded ${
                         isReleased
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
                           : 'bg-slate-100 text-slate-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}>
-                        {isReleased ? `✓ ${d.completed}` : d.inTrust}
+                        {isReleased ? `✓ ${d.completed}` : isCancelled ? t.live.statusCancelled : d.inTrust}
                       </span>
                     </div>
 
@@ -469,27 +484,54 @@ export const UserDashboardView: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
-                      <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                    {!isCancelled && <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
+                      {isBuyer ? <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                         <span>{d.code}</span>
                         <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold tracking-wider">
                           {order.inspectionCode}
                         </span>
-                      </div>
-                    </div>
+                      </div> : <p className="text-slate-600 dark:text-slate-400">{t.live.askBuyer}</p>}
+                    </div>}
                   </div>
 
-                  {!isReleased ? (
-                    <button
-                      onClick={() => {
-                        completeEscrowInspection(order.id);
-                        handleActionToast(fmt(d.released, { title: order.collectibleTitle }));
-                      }}
-                      className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
+                  {isCancelled ? null : !isReleased ? (
+                    <div className="space-y-2">
+                    {cancellingId === order.id ? (
+                      <div role="alertdialog" aria-label={t.live.cancelOrder} className="p-3 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-xs text-red-900 dark:text-red-200 space-y-2.5">
+                        <p>{t.live.cancelAsk}</p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => closeDeal(order.id, cancelEscrow, t.live.cancelled)}
+                            disabled={busyId === order.id}
+                            className="flex-1 min-h-[40px] px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {t.live.cancelYes}
+                          </button>
+                          <button
+                            onClick={() => setCancellingId(null)}
+                            className="flex-1 min-h-[40px] px-3 rounded-lg bg-white dark:bg-[#251810] border border-slate-300 dark:border-[#5a3a24] text-slate-800 dark:text-slate-200 font-semibold cursor-pointer"
+                          >
+                            {t.live.cancelKeep}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setCancellingId(order.id)}
+                        className="w-full min-h-[40px] px-3 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl cursor-pointer transition-colors"
+                      >
+                        {t.live.cancelOrder}
+                      </button>
+                    )}
+                    {isBuyer && cancellingId !== order.id && <button
+                      disabled={busyId === order.id}
+                      onClick={() => closeDeal(order.id, completeEscrowInspection, fmt(d.released, { title: order.collectibleTitle }))}
+                      className="disabled:opacity-50 w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
                     >
                       <Check className="w-4 h-4" />
                       <span>{d.verifyRelease}</span>
-                    </button>
+                    </button>}
+                    </div>
                   ) : (
                     <div className="text-center py-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                       {d.dealDone}

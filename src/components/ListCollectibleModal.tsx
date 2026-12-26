@@ -11,7 +11,6 @@ import { ImageWatermark } from './ImageWatermark';
 import {
   detectImageRepetition,
   applyAgozaWatermark,
-  RepetitionCheckResult,
 } from '../utils/imageRepetitionDetector';
 import {
   getMarketPriceIntelligence,
@@ -83,9 +82,6 @@ export const ListCollectibleModal: React.FC = () => {
     userPlan,
     setIsPlansModalOpen,
     activePlanDetails,
-    socialMarketingSettings,
-    setIsSocialModalOpen,
-    activeBroadcastPayload,
     currentUser,
     selectedCity,
     t,
@@ -110,7 +106,6 @@ export const ListCollectibleModal: React.FC = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [repetitionResult, setRepetitionResult] = useState<RepetitionCheckResult | null>(null);
 
   const [customUrl, setCustomUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -139,7 +134,6 @@ export const ListCollectibleModal: React.FC = () => {
     setTradeInterests('');
     setUploadedPhotos([]);
     setCustomUrl('');
-    setRepetitionResult(null);
     setIsSuccess(false);
     setErrorMessage(null);
     setMarketReport(null);
@@ -213,10 +207,10 @@ export const ListCollectibleModal: React.FC = () => {
           [...uploadedPhotos, ...processedBatch]
         );
 
-        setRepetitionResult(repCheck);
-
+        // A duplicate is left out, so it can't block the photos that are fine.
         if (repCheck.isDuplicate) {
           setErrorMessage(t.postErr.dupPhoto);
+          continue;
         }
 
         processedBatch.push(watermarkedUrl);
@@ -252,13 +246,8 @@ export const ListCollectibleModal: React.FC = () => {
   };
 
   const handleRemovePhoto = (index: number) => {
-    setUploadedPhotos((prev) => {
-      const updated = prev.filter((_, i) => i !== index);
-      if (updated.length === 0) {
-        setRepetitionResult(null);
-      }
-      return updated;
-    });
+    setUploadedPhotos((prev) => prev.filter((_, i) => i !== index));
+    setErrorMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -272,7 +261,9 @@ export const ListCollectibleModal: React.FC = () => {
     }
 
     // 1a. Plan limit: count the seller's ads that are still live (active or reserved)
-    const liveAds = userListings.filter((c) => c.status === 'active' || c.status === 'in-escrow').length;
+    const liveAds = userListings.filter(
+      (c) => c.status === 'in-escrow' || (c.status === 'active' && c.moderationStatus !== 'flagged')
+    ).length;
     const maxAds = activePlanDetails.maxListings;
     if (typeof maxAds === 'number' && liveAds >= maxAds) {
       setErrorMessage(fmt(t.more.limitReached, { n: maxAds }));
@@ -288,12 +279,6 @@ export const ListCollectibleModal: React.FC = () => {
     // 2. Safety Filter Check
     if (!safetyCheck.isSafe) {
       setErrorMessage(t.prohibitedItemWarning);
-      return;
-    }
-
-    // 3. Image Repetition check validation
-    if (repetitionResult?.isDuplicate) {
-      setErrorMessage(t.postErr.dupPhoto);
       return;
     }
 
@@ -316,7 +301,7 @@ export const ListCollectibleModal: React.FC = () => {
       era,
       origin: `${origin}, ${city}`,
       description,
-      provenance: provenance || 'Authentic item with valid paperwork / original receipt.',
+      provenance,
       imageUrl: activePhoto,
       additionalImages,
       openToTrade,
@@ -329,7 +314,7 @@ export const ListCollectibleModal: React.FC = () => {
       seller: {
         id: currentUser ? currentUser.id : 'usr-me',
         name: currentUser ? currentUser.name : 'You (Trader)',
-        avatar: currentUser?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+        avatar: currentUser?.avatar || '',
         location: `${origin}, ${city}`,
         city: city || 'Addis Ababa',
         phone: currentUser?.phone || '',
@@ -339,8 +324,7 @@ export const ListCollectibleModal: React.FC = () => {
         memberSince: (currentUser?.createdAt || new Date().toISOString()).slice(0, 4),
         rating: 0,
         totalTrades: 0,
-        badge: 'Verified Trader',
-        responseRate: 'Under 10 mins',
+        responseRate: '',
       },
     });
 
@@ -401,32 +385,7 @@ export const ListCollectibleModal: React.FC = () => {
                 </div>
               )}
 
-              {/* Repetition Alert Banner (if duplicate photo detected) */}
-              {repetitionResult?.isDuplicate && (
-                <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-amber-950/70 border border-slate-200 dark:border-amber-800 text-slate-800 dark:text-amber-200 text-xs flex items-start gap-2.5 shadow-sm animate-pulse">
-                  <AlertTriangle className="w-5 h-5 text-emerald-700 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="text-[11px] block">{t.postErr.dupPhoto}</span>
-                    <span className="text-[10px] text-slate-800 dark:text-amber-300/80 mt-1 block">
-                      {t.post.photoUnique}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Unique Photo Verified Banner */}
-              {repetitionResult && !repetitionResult.isDuplicate && (
-                <div className="p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
-                    <span className="font-medium">
-                      ✓ {t.post.photoOk}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {errorMessage && !repetitionResult?.isDuplicate && (
+              {errorMessage && (
                 <div className="p-3 rounded-2xl bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-300 text-xs flex items-center gap-2 shadow-xs">
                   <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{errorMessage}</span>
@@ -637,17 +596,18 @@ export const ListCollectibleModal: React.FC = () => {
                           aspectRatio="aspect-[16/9]"
                           size="md"
                           allowZoom={true}
+                          zoomButtonClass="top-2.5 right-14"
                           showOverlayPattern={true}
                           watermarkLabel="አጎዛ Agoza"
                           itemTitle={title || 'New Listing Photo'}
                         />
-                        <div className="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                        <div className="absolute top-2.5 left-2.5 z-20 bg-black/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">
                           {t.post.primary}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemovePhoto(0)}
-                          className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-red-600/85 hover:bg-red-700 text-white cursor-pointer transition-colors shadow"
+                          className="absolute top-2.5 right-2.5 z-20 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-red-700 hover:bg-red-700 text-white cursor-pointer transition-colors shadow"
                           title={t.post.removePhoto}
                           aria-label={t.post.removePhoto}
                         >
@@ -664,15 +624,15 @@ export const ListCollectibleModal: React.FC = () => {
                               className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#4d3424] aspect-square group"
                             >
                               <img src={photo} alt="" className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemovePhoto(index + 1)}
-                                  className="p-1 rounded bg-red-600 text-white"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePhoto(index + 1)}
+                                className="absolute top-1 right-1 w-8 h-8 flex items-center justify-center rounded-lg bg-red-700 hover:bg-red-600 text-white cursor-pointer shadow"
+                                title={t.post.removePhoto}
+                                aria-label={t.post.removePhoto}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           ))}
                         </div>
@@ -688,7 +648,6 @@ export const ListCollectibleModal: React.FC = () => {
                       value={customUrl}
                       onChange={(e) => {
                         setCustomUrl(e.target.value);
-                        setRepetitionResult(null);
                       }}
                       className="w-full bg-white dark:bg-[#20150d] border border-slate-200 dark:border-[#4d3424] rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-[#fbf5ef] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#d4a373]"
                     />
@@ -759,13 +718,11 @@ export const ListCollectibleModal: React.FC = () => {
                   type="submit"
                   disabled={
                     duplicateCheck.isDuplicate ||
-                    repetitionResult?.isDuplicate ||
                     !safetyCheck.isSafe ||
                     isProcessingImage
                   }
                   className={`w-full py-3 px-4 text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                     duplicateCheck.isDuplicate ||
-                    repetitionResult?.isDuplicate ||
                     !safetyCheck.isSafe ||
                     isProcessingImage
                       ? 'bg-slate-300 dark:bg-[#473020] text-slate-500 cursor-not-allowed'
@@ -776,8 +733,6 @@ export const ListCollectibleModal: React.FC = () => {
                   <span>
                     {!safetyCheck.isSafe
                       ? t.post.btnProhibited
-                      : repetitionResult?.isDuplicate
-                      ? t.post.btnDupPhoto
                       : duplicateCheck.isDuplicate
                       ? t.post.btnDupItem
                       : isProcessingImage

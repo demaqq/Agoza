@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { fmt } from '../i18n/translations';
 import { useDialog } from '../hooks/useDialog';
 import { ProductImage } from './ProductImage';
 import { Avatar } from './Avatar';
@@ -16,7 +17,6 @@ import {
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
-import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
 interface QuickInspectionModalProps {
   collectible: Collectible | null;
@@ -38,7 +38,9 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
     setIsOfferModalOpen,
     setSelectedCollectible,
     openChatForCollectible,
-    setIsEscrowModalOpen,
+    collectibles,
+    isOwnListing,
+    t,
   } = useMarketplace();
 
   const [scale, setScale] = useState(1);
@@ -60,6 +62,9 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
 
   if (!isOpen || !collectible) return null;
 
+  const q = t.live;
+  const status = (collectibles.find((c) => c.id === collectible.id) || collectible).status;
+  const own = isOwnListing(collectible);
   const isSaved = watchlist.includes(collectible.id);
 
   // Zoom controls
@@ -162,10 +167,10 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             </div>
             <div>
               <h3 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-[#fbf5ef] leading-none">
-                Customer Quick Inspection (የእቃው ፈጣን ቅኝት)
+                {q.quickTitle}
               </h3>
               <p className="text-[10px] text-slate-500 dark:text-[#a8907f] mt-0.5">
-                Pinch or scroll to inspect item texture, markings & details
+                {q.quickSub}
               </p>
             </div>
           </div>
@@ -173,8 +178,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           <button
             onClick={onClose}
             className="p-2 rounded-xl bg-white dark:bg-[#342318] text-slate-500 dark:text-[#d7beaa] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#4d3221] cursor-pointer min-w-[36px] min-h-[36px] flex items-center justify-center"
-            title="Close inspection"
-            aria-label="Close"
+            title={t.common.close}
+            aria-label={t.common.close}
           >
             <X className="w-4 h-4" />
           </button>
@@ -203,19 +208,6 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             <div className="w-full h-full pointer-events-none"><ProductImage src={collectible.imageUrl} alt={collectible.title} category={collectible.category} width={900} fit="contain" priority /></div>
           </div>
 
-          {/* Ethiopian Authenticity Hologram Seal Watermark */}
-          <div className="absolute top-3 left-3 bg-black/75 backdrop-blur-md border border-amber-400/50 rounded-xl px-3 py-1.5 flex items-center gap-2 pointer-events-none shadow-lg">
-            <div className="w-5 h-5 rounded-full overflow-hidden border border-amber-400 bg-slate-50">
-              <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
-            </div>
-            <div>
-              <div className="text-[9px] font-mono font-bold tracking-wider text-amber-300 uppercase">
-                Agoza Verified Seal
-              </div>
-              <div className="text-[8px] text-slate-300 font-serif">የተረጋገጠ ትክክለኛ ዕቃ</div>
-            </div>
-          </div>
-
           {/* Zoom Overlay Pill Controls */}
           <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/80 backdrop-blur-md border border-white/10 rounded-2xl p-1 z-20 shadow-lg">
             <button
@@ -223,7 +215,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
               onClick={handleZoomOut}
               disabled={scale <= 1}
               className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
-              title="Zoom Out"
+              title={q.zoomOut}
+              aria-label={q.zoomOut}
             >
               <ZoomOut className="w-4 h-4" />
             </button>
@@ -235,7 +228,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
               onClick={handleZoomIn}
               disabled={scale >= 3.5}
               className="p-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 disabled:opacity-30 cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
-              title="Zoom In"
+              title={q.zoomIn}
+              aria-label={q.zoomIn}
             >
               <ZoomIn className="w-4 h-4" />
             </button>
@@ -244,7 +238,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
                 type="button"
                 onClick={handleResetZoom}
                 className="p-1.5 rounded-xl text-amber-400 hover:bg-white/10 cursor-pointer min-w-[32px] min-h-[32px] flex items-center justify-center"
-                title="Reset Zoom"
+                title={q.zoomReset}
+              aria-label={q.zoomReset}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -254,7 +249,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           {/* Mobile gesture hint badge */}
           {scale === 1 && (
             <div className="absolute bottom-3 left-3 bg-black/60 backdrop-blur-xs rounded-lg px-2.5 py-1 text-[10px] text-slate-300 pointer-events-none flex items-center gap-1.5 border border-white/5">
-              <span>Double-tap or pinch to inspect</span>
+              <span>{q.zoomHint}</span>
             </div>
           )}
         </div>
@@ -266,18 +261,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-[#d4a373]">
-                  {collectible.category.replace('-', ' ')}
+                  {t.categoryNames[collectible.category] || collectible.category}
                 </span>
-                {collectible.subcategory && (
-                  <span className="text-[10px] text-slate-500 dark:text-[#a8907f]">
-                    · {collectible.subcategory.replace('-', ' ')}
-                  </span>
-                )}
-                {collectible.rarity && (
-                  <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/10 text-emerald-700 dark:text-amber-300 border border-slate-200/40">
-                    ★ {collectible.rarity}
-                  </span>
-                )}
               </div>
               <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-[#fbf5ef] leading-snug">
                 {collectible.title}
@@ -285,7 +270,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
             </div>
 
             <div className="text-right shrink-0">
-              <span className="text-[10px] text-slate-500 dark:text-[#a8907f] block font-medium">Asking Price</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#a8907f] block font-medium">{t.detail.asking}</span>
               <span className="font-mono text-xl sm:text-2xl font-black text-[#1b5e20] dark:text-[#d4a373]">
                 {formatPrice(collectible.priceETB)}
               </span>
@@ -295,28 +280,28 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
           {/* Quick Specifications Pill Matrix */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Condition</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">{t.detail.condition}</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate block">
-                {collectible.condition}
+                {t.conditions[collectible.condition] || collectible.condition}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Created / Era</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">{t.detail.model}</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate block">
-                {collectible.era || 'Authentic'}
+                {collectible.era || '—'}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Location</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">{t.post.city}</span>
               <span className="font-semibold text-slate-800 dark:text-[#fbf5ef] truncate flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-emerald-700 dark:text-[#d4a373] shrink-0" />
                 <span>{collectible.seller.city || 'Addis Ababa'}</span>
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#382316]">
-              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">Safe Hub</span>
+              <span className="text-[10px] text-slate-500 dark:text-[#9e8471] block">{t.post.hub}</span>
               <span className="font-semibold text-emerald-700 dark:text-emerald-400 truncate block">
-                CBE / Telebirr Hub
+                {collectible.safeMeetupSpot}
               </span>
             </div>
           </div>
@@ -330,9 +315,15 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
                   {collectible.seller.name}
                 </div>
                 <div className="text-[10px] text-slate-500 dark:text-[#a8907f] flex items-center gap-1">
-                  <span>★ {collectible.seller.rating}</span>
-                  <span>·</span>
-                  <span>{collectible.seller.totalTrades} completed trades</span>
+                  {collectible.seller.totalTrades > 0 ? (
+                    <>
+                      <span>★ {collectible.seller.rating}</span>
+                      <span>·</span>
+                      <span>{fmt(q.trades, { n: collectible.seller.totalTrades })}</span>
+                    </>
+                  ) : (
+                    <span>{t.card.newSeller}</span>
+                  )}
                 </div>
               </div>
             </div>
@@ -345,28 +336,37 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
                   ? 'bg-[#1b5e20] text-white border-[#1b5e20] dark:bg-[#d4a373] dark:text-[#1e130c]'
                   : 'bg-white dark:bg-[#342318] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4d3221]'
               }`}
-              title={isSaved ? 'Remove from saved' : 'Save ad'}
+              title={isSaved ? t.card.removeSaved : t.card.save}
+              aria-label={isSaved ? t.card.removeSaved : t.card.save}
+              aria-pressed={isSaved}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
             </button>
           </div>
 
+          {(own || status !== 'active') && (
+            <p role="status" className="p-3 rounded-xl bg-amber-50 dark:bg-[#2d1c12] border border-amber-300 dark:border-[#5a3a24] text-xs text-slate-800 dark:text-[#ede0d4]">
+              {own ? q.ownItem : status === 'sold' ? t.avail.soldNote : t.avail.reservedNote}
+            </p>
+          )}
+
           {/* 1-Tap Customer Action Buttons (WCAG AA >= 44px) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <button
+            {!own && <button
               type="button"
+              disabled={status !== 'active'}
               onClick={() => {
                 onClose();
                 setSelectedCollectible(collectible);
                 setIsOfferModalOpen(true);
               }}
-              className="py-3 px-3 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
+              className="py-3 px-3 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Tag className="w-4 h-4" />
-              <span>Make Offer (ዋጋ አቅርብ)</span>
-            </button>
+              <span>{t.makeOffer}</span>
+            </button>}
 
-            <button
+            {!own && <button
               type="button"
               onClick={() => {
                 onClose();
@@ -375,8 +375,8 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
               className="py-3 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-[#342318] dark:hover:bg-[#422919] text-slate-800 dark:text-[#fbf5ef] font-bold text-xs rounded-xl border border-slate-200 dark:border-[#4d3221] transition-all cursor-pointer flex items-center justify-center gap-2 min-h-[44px]"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>Chat & Bargain</span>
-            </button>
+              <span>{q.chat}</span>
+            </button>}
 
             <button
               type="button"
@@ -386,7 +386,7 @@ export const QuickInspectionModal: React.FC<QuickInspectionModalProps> = ({
               }}
               className="py-3 px-3 bg-amber-500 hover:bg-amber-600 dark:bg-[#251810] dark:hover:bg-[#2f1f15] text-white dark:text-[#d4a373] font-bold text-xs rounded-xl border border-amber-600 dark:border-[#4d3221] transition-all cursor-pointer flex items-center justify-center gap-1.5 min-h-[44px]"
             >
-              <span>Full Details</span>
+              <span>{q.fullDetails}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           </div>

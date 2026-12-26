@@ -59,6 +59,9 @@ export type HistoricalEraPeriod =
 export interface SellerReview {
   id: string;
   sellerId: string;
+  reviewerId?: string;
+  /** Completed deal that backs `verifiedPurchase`. */
+  orderId?: string;
   authorName: string;
   authorAvatar?: string;
   rating: number; // 1 to 5
@@ -83,7 +86,7 @@ export interface SellerProfile {
   totalTrades: number;
   reviewsCount?: number;
   trustScore?: number; // e.g. 99 (%)
-  badge: 'Verified Trader' | 'Top Seller' | 'Deal Maker' | 'Pro Merchant';
+  badge?: 'Verified Trader' | 'Top Seller' | 'Deal Maker' | 'Pro Merchant';
   responseRate: string;
 }
 
@@ -115,6 +118,9 @@ export interface Collectible {
   viewsCount: number;
   listedAt: string;
   status: 'active' | 'in-escrow' | 'traded' | 'sold';
+  /** Buyer and deal holding this item while it is in escrow. */
+  reservedBy?: string;
+  reservedOrderId?: string;
   moderationStatus?: 'approved' | 'pending' | 'flagged';
   flagReason?: string;
 }
@@ -125,6 +131,8 @@ export interface TradeOffer {
   id: string;
   collectibleId: string;
   collectibleTitle: string;
+  buyerId?: string;
+  sellerId?: string;
   buyerName: string;
   buyerAvatar: string;
   buyerLocation: string;
@@ -165,6 +173,11 @@ export interface ChatThread {
   lastTimestamp: string;
   unreadCount: number;
   messages: ChatMessage[];
+  /** Set for live (Firestore) conversations; `sellerName` then means the other person. */
+  buyerId?: string;
+  sellerId?: string;
+  /** Opened but nothing sent yet, so it isn't saved. */
+  draft?: boolean;
 }
 
 export interface EscrowTransaction {
@@ -180,7 +193,7 @@ export interface EscrowTransaction {
   paymentMethod?: string;
   handoffMethod: 'safe-hub-meetup' | 'secure-escrow-courier';
   selectedHub: string;
-  status: 'funds-in-escrow' | 'inspection-scheduled' | 'handoff-completed' | 'funds-released';
+  status: 'funds-in-escrow' | 'inspection-scheduled' | 'handoff-completed' | 'funds-released' | 'cancelled';
   inspectionCode: string;
   createdAt: string;
 }
@@ -245,66 +258,6 @@ export interface SubscriptionPlan {
   visibilityBoost: string;
   supportLevel: string;
   features: PlanFeature[];
-}
-
-export type SocialPlatformId =
-  | 'telegram-channel'
-  | 'telegram-group'
-  | 'instagram'
-  | 'facebook'
-  | 'tiktok'
-  | 'pinterest';
-
-export interface SocialBroadcastStatus {
-  platform: SocialPlatformId;
-  platformName: string;
-  accountHandle: string;
-  status: 'queued' | 'publishing' | 'published' | 'failed';
-  postUrl?: string;
-  postId?: string;
-  publishedAt?: string;
-  reachEstimate?: string;
-  errorMessage?: string;
-}
-
-export interface SocialBroadcastPayload {
-  id: string;
-  itemId: string;
-  itemTitle: string;
-  itemPriceETB: number;
-  category: string;
-  condition: string;
-  origin: string;
-  safeHub: string;
-  imageUrl: string;
-  captionAmharic: string;
-  captionEnglish: string;
-  hashtags: string[];
-  canonicalUrl: string;
-  telegramFormattedText: string;
-  platforms: SocialBroadcastStatus[];
-  totalEstimatedReach: string;
-  createdAt: string;
-}
-
-export interface SocialMarketingSettings {
-  autoBroadcastEnabled: boolean;
-  telegramChannelEnabled: boolean;
-  telegramChannelHandle: string;
-  telegramGroupEnabled: boolean;
-  telegramGroupHandle: string;
-  instagramEnabled: boolean;
-  instagramHandle: string;
-  facebookEnabled: boolean;
-  facebookPageName: string;
-  tiktokEnabled: boolean;
-  tiktokHandle: string;
-  pinterestEnabled: boolean;
-  pinterestBoard: string;
-  includeAmharicCaption: boolean;
-  includePriceInCaption: boolean;
-  includeWatermarkGuarantee: boolean;
-  includeSafeHubTag: boolean;
 }
 
 export interface CoffeeBlessing {

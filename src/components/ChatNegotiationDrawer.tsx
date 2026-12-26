@@ -29,6 +29,8 @@ export const ChatNegotiationDrawer: React.FC = () => {
     formatPrice,
     setSelectedCollectible,
     collectibles,
+    live,
+    isOwnListing,
     t,
     language,
   } = useMarketplace();
@@ -84,7 +86,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
   const handleSendCounterFromSlider = () => {
     if (!activeThread || !currentItem) return;
     const pct = Math.round((chatCounterPrice / currentItem.priceETB) * 100);
-    const text = `🤝 Bargain Counter-Offer: ${formatPrice(chatCounterPrice)} (${pct}% of original asking price). I am ready to conclude this deal with verified Safe Hub handoff!`;
+    const text = fmt(t.live.bargainMsg, { price: formatPrice(chatCounterPrice), pct });
     sendMessage(activeThread.id, text, {
       type: 'cash',
       amountETB: chatCounterPrice,
@@ -168,7 +170,6 @@ export const ChatNegotiationDrawer: React.FC = () => {
                     {/* Seller Avatar */}
                     <div className="relative shrink-0">
                       <Avatar src={thread.sellerAvatar} name={thread.sellerName} className="w-11 h-11" />
-                      <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#1a1009] absolute -bottom-0.5 -right-0.5" />
                     </div>
 
                     {/* Middle Info */}
@@ -252,7 +253,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
               </div>
 
               {activeThread.messages.map((msg) => {
-                const isMe = msg.senderId === 'buyer-me' || msg.senderName === 'You';
+                const isMe = msg.senderId === 'buyer-me' || (!live && msg.senderName === 'You');
                 return (
                   <div
                     key={msg.id}
@@ -304,14 +305,14 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   className="w-full py-2.5 px-3 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-colors cursor-pointer flex items-center justify-center gap-1.5 min-h-[40px]"
                 >
                   <CoffeeBeansIcon className="w-4 h-4" />
-                  <span>Send Bargain Offer ({formatPrice(chatCounterPrice || Math.round(currentItem.priceETB * 0.9))})</span>
+                  <span>{fmt(t.live.sendOffer, { price: formatPrice(chatCounterPrice || Math.round(currentItem.priceETB * 0.9)) })}</span>
                 </button>
               </div>
             )}
 
             {/* Quick Negotiation Chips */}
             <div className="p-2 bg-white dark:bg-[#1a110a] border-t border-slate-200 dark:border-[#382316] flex gap-1.5 overflow-x-auto scrollbar-none text-xs">
-              {currentItem && (
+              {currentItem && currentItem.status === 'active' && !isOwnListing(currentItem) && (
                 <button
                   type="button"
                   onClick={() => setIsSliderOpen(!isSliderOpen)}
