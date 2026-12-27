@@ -20,6 +20,7 @@ import {
   UserAccount,
 } from '../types';
 import { getPlanById } from '../data/plansData';
+import { PAYMENTS_ENABLED } from '../config/features';
 import {
   INITIAL_COLLECTIBLES,
   INITIAL_OFFERS,
@@ -626,9 +627,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // User Subscription Plan State
   const [userPlan, setUserPlan] = useState<PlanTier>(() => {
     const saved = localStorage.getItem('agoza_user_plan');
-    if (saved === 'starter' || saved === 'pro' || saved === 'free') {
-      return saved as PlanTier;
-    }
+    // Paid plans can't be active until real payments exist.
+    if (PAYMENTS_ENABLED && (saved === 'starter' || saved === 'pro')) return saved as PlanTier;
     return 'free';
   });
 
@@ -930,6 +930,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const subscribeToPlan = (planId: PlanTier, paymentMethod: string = 'Telebirr') => {
     const targetPlan = getPlanById(planId);
+    if (!PAYMENTS_ENABLED && targetPlan.priceETB > 0) {
+      return { success: false, message: 'Paid plans are coming soon.' };
+    }
     setUserPlan(planId);
 
     // Activity feed

@@ -5,6 +5,7 @@ import { fmt } from '../i18n/translations';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SUBSCRIPTION_PLANS } from '../data/plansData';
 import { PlanTier } from '../types';
+import { PAYMENTS_ENABLED } from '../config/features';
 import {
 Check,
   X,
@@ -49,6 +50,7 @@ export const PlansModal: React.FC = () => {
       setIsPlansModalOpen(false);
       return;
     }
+    if (!PAYMENTS_ENABLED) return;
     setSelectedPlanForCheckout(planId);
   };
 
@@ -392,7 +394,8 @@ export const PlansModal: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleStartUpgrade(plan.id)}
-                        className={`w-full py-3 px-4 rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center gap-1.5 active:scale-98 ${
+                        disabled={!PAYMENTS_ENABLED && plan.priceETB > 0}
+                        className={`w-full py-3 px-4 rounded-xl font-bold text-xs shadow-md transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 flex items-center justify-center gap-1.5 active:scale-98 ${
                           isPro
                             ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 font-black'
                             : isStarter
@@ -400,7 +403,9 @@ export const PlansModal: React.FC = () => {
                             : 'bg-white dark:bg-[#251810] hover:bg-slate-100 dark:hover:bg-[#473020] text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-[#5a3a24]'
                         }`}
                       >
-                        {isPro ? (
+                        {!PAYMENTS_ENABLED && plan.priceETB > 0 ? (
+                          <span>{u.comingSoon}</span>
+                        ) : isPro ? (
                           <>
                             <Crown className="w-4 h-4" />
                             <span>{fmt(u.upgradePro, { price: formatPrice(1499) })}</span>
@@ -470,7 +475,7 @@ export const PlansModal: React.FC = () => {
         <div className="px-6 py-4 border-t border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#a8907f]">
             <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>{u.footerPay} {u.demo}</span>
+            <span>{PAYMENTS_ENABLED ? `${u.footerPay} ${u.demo}` : u.comingSoonNote}</span>
           </div>
 
           <button

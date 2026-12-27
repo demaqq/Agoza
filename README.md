@@ -40,8 +40,10 @@ native speakers before launch.
 - Deploy `firestore.rules` with the app. Admin rights come from `isAdmin: true` on
   `users/{uid}`, which only the Firebase console / Admin SDK can set.
 - With Firebase on, ads, offers, deals, chats and reviews are shared between users and
-  the sample data is not loaded. No payment provider is connected: deals only record a
-  reservation, so don't take real money until a server confirms payments.
+  the sample data is not loaded. No payment provider is connected, so the app launches
+  with `VITE_PAYMENTS_ENABLED=false`: deals are free reservations paid in person, paid
+  plans show "coming soon" and courier delivery is hidden. Turn it on only once a server
+  confirms payments.
 - AI price tips go through the `geminiProxy` Cloud Function in `functions/`, which keeps
   the Gemini key on the server, accepts only your site's addresses and limits requests.
   Set `VITE_AI_PROXY_URL` to its URL. `VITE_GEMINI_API_KEY` is used only by `npm run dev`

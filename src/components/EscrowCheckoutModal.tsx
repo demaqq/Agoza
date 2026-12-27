@@ -5,6 +5,7 @@ import { useMarketplace } from '../context/MarketplaceContext';
 import { SAFE_HUBS } from '../data/mockData';
 import { ShieldCheck, X, Check, Lock, Building2, Truck, Key } from 'lucide-react';
 import { fmt } from '../i18n/translations';
+import { PAYMENTS_ENABLED } from '../config/features';
 
 export const EscrowCheckoutModal: React.FC = () => {
   const {
@@ -65,7 +66,7 @@ export const EscrowCheckoutModal: React.FC = () => {
         buyerName: currentUser?.name || 'You',
         handoffMethod,
         selectedHub,
-        paymentMethod,
+        paymentMethod: PAYMENTS_ENABLED ? paymentMethod : 'in-person',
       }).catch((err) => {
         console.warn('Purchase failed:', err);
         return null;
@@ -159,7 +160,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
                   {e.methodLabel}
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid ${PAYMENTS_ENABLED ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
                   <button
                     type="button"
                     onClick={() => setHandoffMethod('safe-hub-meetup')}
@@ -176,7 +177,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.meetupDesc}</p>
                   </button>
 
-                  <button
+                  {PAYMENTS_ENABLED && <button
                     type="button"
                     onClick={() => setHandoffMethod('secure-escrow-courier')}
                     className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
@@ -190,7 +191,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                       <span>{e.courier}</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.courierDesc}</p>
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -214,8 +215,8 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
               )}
 
-              {/* Payment Methods */}
-              <div>
+              {/* Payment Methods (hidden until real payments exist) */}
+              {PAYMENTS_ENABLED && <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
                   {e.payLabel}
                 </label>
@@ -241,7 +242,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               {/* Pricing breakdown */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs space-y-1.5 font-mono">

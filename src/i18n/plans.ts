@@ -25,6 +25,7 @@ export interface PlansUi {
   footerPay: string; close: string; demo: string;
   faqTitle: string; q1: string; a1: string; q2: string; a2: string; q3: string; a3: string;
   guaranteeTitle: string; guaranteeBody: string; postAd: string; back: string;
+  comingSoon: string; comingSoonNote: string;
 }
 
 export interface PlanText {
@@ -53,6 +54,7 @@ const ui_en: PlansUi = {
   q1: 'Can I upgrade or downgrade any time?', a1: 'Yes. You can switch between Free, Starter and Pro at any time. Changes apply immediately.',
   q2: 'How are my photos protected?', a2: 'Every photo you upload is stamped with the Agoza mark, so buyers can see the item clearly while your pictures stay yours.',
   q3: 'How do I pay with Telebirr or CBE Birr?', a3: 'Enter your phone number or wallet ID and confirm. Your plan is activated once the payment is confirmed.',
+  comingSoon: "Coming soon", comingSoonNote: "Paid plans are coming soon. For now, every seller uses the Free plan.",
   guaranteeTitle: "Safe trading", guaranteeBody: "Meet at a public place and check the item before you pay. Agoza does not hold payments yet.",
   postAd: '+ Post an ad now', back: 'Back to marketplace',
 };
