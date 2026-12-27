@@ -42,10 +42,10 @@ const AVAILABLE_PERKS: LoyaltyPerk[] = [
   },
   {
     id: 'perk-priority-hub',
-    title: 'Priority Inspection Pass at CBE / Safe Hubs',
+    title: 'Priority Inspection Pass at Meetup Points',
     titleAmharic: 'ቀዳሚ የደህንነት ማዕከል ፈጣን ምርመራ',
     beanCost: 50,
-    description: 'Skip the standard physical check queue at CBE HQ Vault and Bole Safe Hubs.',
+    description: 'Skip the standard physical check queue at meetup points.',
     type: 'priority_inspection',
   },
   {

@@ -207,7 +207,7 @@ export const MarketInsightBadge: React.FC<MarketInsightBadgeProps> = ({
 
           <div className="mt-1.5 flex items-center gap-1 text-[9px] text-slate-500 dark:text-[#8d796b]">
             <ShieldCheck className="w-3 h-3 text-emerald-700" />
-            <span>Backed by CBE In-Person Escrow Trust</span>
+            <span>Inspect in person before you pay</span>
           </div>
         </div>
       )}

@@ -25,7 +25,7 @@ export const EscrowCheckoutModal: React.FC = () => {
   const [handoffMethod, setHandoffMethod] = useState<'safe-hub-meetup' | 'secure-escrow-courier'>(
     'safe-hub-meetup'
   );
-  const [selectedHub, setSelectedHub] = useState(SAFE_HUBS[0]?.name || 'CBE Main Tower Hub (Bole)');
+  const [selectedHub, setSelectedHub] = useState(SAFE_HUBS[0]?.name || 'Churchill Avenue Meetup Point');
   const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe-birr' | 'bank-wire' | 'card'>('telebirr');
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
