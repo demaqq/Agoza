@@ -42,8 +42,10 @@ native speakers before launch.
 - With Firebase on, ads, offers, deals, chats and reviews are shared between users and
   the sample data is not loaded. No payment provider is connected: deals only record a
   reservation, so don't take real money until a server confirms payments.
-- `VITE_GEMINI_API_KEY` is bundled into client JavaScript and is visible to anyone.
-  For production, move Gemini calls behind a server/Cloud Function and restrict the key.
+- AI price tips go through the `geminiProxy` Cloud Function in `functions/`, which keeps
+  the Gemini key on the server, accepts only your site's addresses and limits requests.
+  Set `VITE_AI_PROXY_URL` to its URL. `VITE_GEMINI_API_KEY` is used only by `npm run dev`
+  and is left out of production builds. Cloud Functions need Firebase's Blaze plan.
 
 ## License
 
