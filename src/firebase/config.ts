@@ -8,18 +8,21 @@
 import type { FirebaseApp } from 'firebase/app';
 import type { Firestore } from 'firebase/firestore';
 
-const env = import.meta.env;
+// Each variable is named in full so that Vite inlines only these values.
+// Reading `import.meta.env` as a whole object would copy every VITE_* value
+// (including keys meant for local development) into the production bundle.
+const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined;
 
 export const firebaseConfig = {
-  apiKey: env.VITE_FIREBASE_API_KEY as string | undefined,
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY as string | undefined,
   authDomain:
-    (env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined) ||
-    (env.VITE_FIREBASE_PROJECT_ID ? `${env.VITE_FIREBASE_PROJECT_ID}.firebaseapp.com` : undefined),
-  projectId: env.VITE_FIREBASE_PROJECT_ID as string | undefined,
-  storageBucket: env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
-  messagingSenderId: env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
-  appId: env.VITE_FIREBASE_APP_ID as string | undefined,
-  measurementId: env.VITE_FIREBASE_MEASUREMENT_ID as string | undefined,
+    (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined) ||
+    (projectId ? `${projectId}.firebaseapp.com` : undefined),
+  projectId,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET as string | undefined,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string | undefined,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID as string | undefined,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID as string | undefined,
 };
 
 const isPlaceholder = (v?: string) => !v || v.startsWith('MY_') || v.includes('XXXX');
@@ -29,7 +32,7 @@ export const isFirebaseConfigured =
   !isPlaceholder(firebaseConfig.projectId) &&
   !isPlaceholder(firebaseConfig.appId);
 
-export const useEmulator = env.VITE_USE_EMULATOR === 'true';
+export const useEmulator = import.meta.env.VITE_USE_EMULATOR === 'true';
 
 export const isFirebaseEnabled = isFirebaseConfigured || useEmulator;
 
