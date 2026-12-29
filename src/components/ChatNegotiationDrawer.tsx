@@ -361,6 +361,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
               <input
                 type="text"
                 placeholder={fmt(m.msgPlaceholder, { name: activeThread.sellerName })}
+                maxLength={2000}
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 className="flex-1 bg-slate-100 dark:bg-[#251810] text-slate-900 dark:text-[#fbf5ef] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#422919] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#d4a373]"

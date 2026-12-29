@@ -409,6 +409,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <input
                   type="text"
                   placeholder={t.post.titlePh}
+                  maxLength={200}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -672,6 +673,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <textarea
                   rows={3}
                   placeholder={t.post.detailsPh}
+                  maxLength={5000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059] resize-none"

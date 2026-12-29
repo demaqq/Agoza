@@ -135,6 +135,7 @@ export const TradeOfferModal: React.FC = () => {
                 <textarea
                   id="offer-note"
                   rows={2}
+                  maxLength={2000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={o.notePlaceholder}

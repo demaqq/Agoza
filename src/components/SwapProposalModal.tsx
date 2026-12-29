@@ -211,6 +211,7 @@ export const SwapProposalModal: React.FC = () => {
                 </label>
                 <textarea
                   rows={2}
+                  maxLength={2000}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={w.notePlaceholder}

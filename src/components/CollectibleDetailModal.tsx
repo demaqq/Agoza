@@ -604,6 +604,7 @@ export const CollectibleDetailModal: React.FC = () => {
                           <textarea
                             rows={2}
                             placeholder={d.reviewPlaceholder}
+                            maxLength={2000}
                             value={commentInput}
                             onChange={(e) => setCommentInput(e.target.value)}
                             className="w-full bg-white dark:bg-[#1e130c] border border-slate-200 dark:border-[#5a3a24] rounded-lg p-2 text-xs text-slate-900 dark:text-white resize-none focus:outline-none focus:border-[#1b5e20]"
