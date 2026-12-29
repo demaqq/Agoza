@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   ShieldAlert,
-  CheckCircle2,
   XCircle,
   AlertTriangle,
   Trash2,
@@ -22,6 +21,12 @@ export const AdminDashboardView: React.FC = () => {
     setActiveView,
     isAdmin,
   } = useMarketplace();
+
+  // Hooks must run on every render, before the access check below: signing out while
+  // this screen is open would otherwise crash it.
+  const [activeAdminTab, setActiveAdminTab] = useState<'moderation' | 'safety' | 'users'>('moderation');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   if (!isAdmin) {
     return (
@@ -45,12 +50,10 @@ export const AdminDashboardView: React.FC = () => {
     );
   }
 
-  const [activeAdminTab, setActiveAdminTab] = useState<'moderation' | 'safety' | 'users'>('moderation');
-  const [filterCategory, setFilterCategory] = useState<string>('all');
-  const [actionNotice, setActionNotice] = useState<string | null>(null);
-
   const totalValueETB = collectibles.reduce((acc, c) => acc + c.priceETB, 0);
   const flaggedCount = collectibles.filter((c) => c.moderationStatus === 'flagged').length;
+  const sellerIds = new Set(collectibles.map((c) => c.seller.id));
+  const verifiedSellerIds = new Set(collectibles.filter((c) => c.seller.verifiedKyc).map((c) => c.seller.id));
 
   const handleApprove = (id: string, title: string) => {
     approveListing(id);
@@ -65,8 +68,9 @@ export const AdminDashboardView: React.FC = () => {
   };
 
   const handleDelete = (id: string, title: string) => {
+    if (!window.confirm(`Remove "${title}" from the marketplace?`)) return;
     deleteListing(id);
-    setActionNotice(`Deleted "${title}" permanently.`);
+    setActionNotice(`Removed "${title}".`);
     setTimeout(() => setActionNotice(null), 3000);
   };
 
@@ -111,7 +115,7 @@ export const AdminDashboardView: React.FC = () => {
           Admin Governance Console
         </h1>
         <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-          Enforce Ethiopian commerce safety, inspect flagged items, monitor verified transactions, and protect buyers from prohibited substances.
+          Review flagged ads, remove prohibited items and keep the marketplace safe.
         </p>
       </div>
 
@@ -125,7 +129,7 @@ export const AdminDashboardView: React.FC = () => {
             {collectibles.length}
           </span>
           <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium block mt-1">
-            100% Verified Sellers
+            {verifiedSellerIds.size} of {sellerIds.size} sellers verified
           </span>
         </div>
 
@@ -155,13 +159,13 @@ export const AdminDashboardView: React.FC = () => {
 
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-4 shadow-sm">
           <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1 dark:text-[#a8907f]">
-            Verified Safe Hubs
+            Reserved now
           </span>
           <span className="text-2xl font-bold font-mono text-blue-600 dark:text-blue-400">
-            5 Hubs
+            {collectibles.filter((c) => c.status === 'in-escrow').length}
           </span>
-          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 block mt-1">
-            99.8% Safety Record
+          <span className="text-[11px] text-slate-500 block mt-1 dark:text-[#a8907f]">
+            Ads held for a buyer
           </span>
         </div>
       </div>
@@ -314,7 +318,7 @@ export const AdminDashboardView: React.FC = () => {
               <span>Agoza Prohibited Items & Narcotics Shield</span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              In strict accordance with the Federal Democratic Republic of Ethiopia Ministry of Trade and Police regulations, the following categories are unconditionally blocked by our keyword validation engine.
+              Ads in these categories are blocked by the keyword filter when they are posted. Some can slip through, so keep reviewing flagged ads.
             </p>
           </div>
 
@@ -352,31 +356,18 @@ export const AdminDashboardView: React.FC = () => {
       {activeAdminTab === 'users' && (
         <div className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-6 shadow-sm">
           <h3 className="text-base font-bold text-slate-900 dark:text-white mb-4">
-            Merchant & Trader Verification Queue
+            Seller verification
           </h3>
-          <div className="space-y-3 text-xs">
-            {[
-              { name: 'Dawit Mengistu', role: 'Automotive & Motors Merchant', kyc: true, score: '99.8%' },
-              { name: 'Selamawit Tadesse', role: 'Smartphones & Electronics Trader', kyc: true, score: '99.5%' },
-              { name: 'Bereket Alemayehu', role: 'Real Estate & Properties Broker', kyc: true, score: '99.9%' },
-              { name: 'Kalkidan Assefa', role: 'Home & Traditional Artisan', kyc: true, score: '99.2%' },
-            ].map((usr, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between p-3.5 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]"
-              >
-                <div>
-                  <span className="font-bold text-slate-900 dark:text-white block">{usr.name}</span>
-                  <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{usr.role}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> KYC Verified
-                  </span>
-                  <span className="font-mono text-slate-500 dark:text-[#a8907f]">Trust: {usr.score}</span>
-                </div>
-              </div>
-            ))}
+          <div className="space-y-3 text-xs text-slate-600 dark:text-slate-300">
+            <p>
+              Sellers are verified by hand. After checking a seller's ID in person, open the Firebase
+              console, go to Firestore › users › the seller's id, and set <code>verified</code> to{' '}
+              <code>true</code>. Their new ads then show the Verified badge.
+            </p>
+            <p>
+              Admins are made the same way, with <code>isAdmin: true</code>. Neither can be set from
+              the app.
+            </p>
           </div>
         </div>
       )}
