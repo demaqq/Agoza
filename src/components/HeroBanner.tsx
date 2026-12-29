@@ -37,9 +37,9 @@ export const HeroBanner: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold tracking-widest uppercase mb-4 text-[#e8cfb4]">
             <span className="inline-flex items-center gap-1 bg-[#d4a373] text-[#1e130c] px-2 py-0.5 rounded-md">
               <ShieldCheck className="w-3 h-3" />
-              {t.hero.kicker}
+              {/* No "Verified sellers" claim here: almost no seller is verified yet. */}
+              {t.hero.kickerSub}
             </span>
-            <span>{t.hero.kickerSub}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-[1.05] text-balance mb-4">
