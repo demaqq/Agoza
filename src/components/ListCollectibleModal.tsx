@@ -115,6 +115,9 @@ export const ListCollectibleModal: React.FC = () => {
   const [safeMeetupSpot, setSafeMeetupSpot] = useState(SAFE_HUBS[1].name);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // A double tap on Publish must not post the ad twice (the save takes a moment).
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Post-listing market price intelligence
   const [marketReport, setMarketReport] = useState<MarketIntelligenceReport | null>(null);
@@ -290,6 +293,9 @@ export const ListCollectibleModal: React.FC = () => {
 
     const additionalImages = uploadedPhotos.length > 1 ? uploadedPhotos.slice(1) : undefined;
 
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     const res = await addCollectible({
       title,
       category,
@@ -326,6 +332,9 @@ export const ListCollectibleModal: React.FC = () => {
         totalTrades: 0,
         responseRate: '',
       },
+    }).finally(() => {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     });
 
     if (!res.success) {
@@ -719,12 +728,14 @@ export const ListCollectibleModal: React.FC = () => {
                   disabled={
                     duplicateCheck.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                   }
                   className={`w-full py-3 px-4 text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                     duplicateCheck.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                       ? 'bg-slate-300 dark:bg-[#473020] text-slate-500 cursor-not-allowed'
                       : 'bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] cursor-pointer active:scale-98'
                   }`}
