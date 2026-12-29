@@ -416,6 +416,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={async () => {
+                  setErrorMsg('');
+                  setSuccessMsg('');
                   if (!email.trim() || !email.includes('@')) {
                     setErrorMsg(a.errResetEmail);
                     return;
