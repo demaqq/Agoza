@@ -101,7 +101,7 @@ const BASE: { en: BaseTranslations } = {
     makeOffer: 'Make Offer',
     viewAndBuy: 'View & Contact',
     conditionGrade: 'Condition',
-    buyWithEscrow: 'Buy with Buyer Safeguard',
+    buyWithEscrow: 'Reserve this item',
     proposeSwap: 'Propose Item Swap',
     directChat: 'Direct Chat',
     showContact: 'Show Phone Number',
