@@ -20,9 +20,11 @@ export function updatePageMeta(
 ): MetaSnapshot {
   const title = selectedCollectible?.title || 'Agoza Marketplace';
   const description = selectedCollectible?.description || 'Buy and sell on Agoza';
+  // The app opens an ad from ?item=<id> on whatever domain it is served from.
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
   const canonicalUrl = selectedCollectible?.id
-    ? `https://agoza.et/item/${selectedCollectible.id}`
-    : 'https://anza.et';
+    ? `${origin}/?item=${encodeURIComponent(selectedCollectible.id)}`
+    : `${origin}/`;
   const priceText = selectedCollectible?.priceETB
     ? formatPrice(selectedCollectible.priceETB)
     : '';

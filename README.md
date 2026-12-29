@@ -1,7 +1,7 @@
 # Agoza (አጎዛ)
 
-Ethiopia's verified peer-to-peer marketplace — buy, sell and swap phones, vehicles,
-electronics, fashion, property and more, with safe in-person exchange hubs.
+Ethiopia's peer-to-peer marketplace — buy, sell and swap phones, vehicles,
+electronics, fashion, property and more, meeting in person to inspect before paying.
 
 Built with React 19, Vite, Tailwind CSS 4 and (optionally) Firebase.
 
