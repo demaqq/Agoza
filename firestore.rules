@@ -78,6 +78,8 @@ service cloud.firestore {
         && completeListing(request.resource.data)
         && request.resource.data.get('authenticityGuaranteed', false) == false
         && request.resource.data.get('featured', false) == false
+        // Views and saves start at zero; a new ad can't claim to be popular.
+        && request.resource.data.viewsCount == 0 && request.resource.data.likesCount == 0
         && !request.resource.data.keys().hasAny(['reservedBy', 'reservedOrderId', 'flagReason']);
       allow update: if isAdmin() || sellerEdits() || buyerReserves() || dealCloses();
       allow delete: if isAdmin();
