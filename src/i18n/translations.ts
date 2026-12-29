@@ -91,7 +91,7 @@ const BASE: { en: BaseTranslations } = {
     navAdminDashboard: 'Admin Panel',
     listCollectible: 'Post Ad Free',
     heroHeadline: 'Buy, Sell & Swap Anything Across Ethiopia',
-    heroSubtitle: 'Ethiopia\'s premier verified marketplace for smartphones, vehicles, electronics, apartments, fashion, and home goods. Transact safely with buyer protection and safe meetup lounges.',
+    heroSubtitle: 'Phones, electronics, vehicles, fashion, real estate and more — traded safely across Ethiopia. Inspect every item before you pay.',
     searchPlaceholder: 'What are you looking for? (e.g. iPhone 15, Toyota RAV4, 2-Bed Bole Apartment)...',
     allRegions: 'All Ethiopia',
     escrowProtectedBadge: '100% Verified Protected',
