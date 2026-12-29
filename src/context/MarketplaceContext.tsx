@@ -204,6 +204,8 @@ setActiveView: (view: 'marketplace' | 'user-dashboard' | 'admin-dashboard') => v
   // Reviews & Seller Trust
   reviews: SellerReview[];
   addReview: (review: Omit<SellerReview, 'id' | 'date'>) => void;
+  /** Whether the current user may review this seller (live mode: after a completed deal, once per deal). */
+  canReviewSeller: (sellerId: string) => boolean;
   getSellerReviews: (sellerId: string) => SellerReview[];
   /** Average of real reviews (0 when there are none; show "no rating yet"). */
   getSellerTrustScore: (sellerId: string) => { score: number; reviewCount: number };
@@ -494,14 +496,27 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [currentUser]);
 
+  /** A completed purchase from this seller that the current user hasn't reviewed yet. */
+  const reviewableDeal = (sellerId: string) =>
+    escrowOrders.find(
+      (o) =>
+        o.sellerId === sellerId &&
+        o.status === 'funds-released' &&
+        (!LIVE || o.buyerId === me) &&
+        !reviews.some((r) => r.orderId === o.id)
+    );
+
+  // Live mode: only buyers who completed a deal can review, once per deal (see firestore.rules).
+  const canReviewSeller = (sellerId: string) => !LIVE || Boolean(reviewableDeal(sellerId));
+
   const addReview = (review: Omit<SellerReview, 'id' | 'date'>) => {
     if (!requireAccount()) return;
-    const deal = escrowOrders.find(
-      (o) => o.sellerId === review.sellerId && o.status === 'funds-released' && (!LIVE || o.buyerId === me)
-    );
+    const deal = reviewableDeal(review.sellerId);
+    if (LIVE && !deal) return;
     const newReview: SellerReview = {
       ...review,
-      id: `rev-${crypto.randomUUID()}`,
+      // One review per deal: the id is tied to the deal, so a second one is refused.
+      id: LIVE && deal ? `rev-${deal.id}` : `rev-${crypto.randomUUID()}`,
       date: new Date().toISOString(),
       reviewerId: me,
       verifiedPurchase: Boolean(deal),
@@ -1503,6 +1518,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         checkImageDuplicate,
         reviews,
         addReview,
+        canReviewSeller,
         getSellerReviews,
         getSellerTrustScore,
         addCollectible,

@@ -43,6 +43,7 @@ export const CollectibleDetailModal: React.FC = () => {
     getSellerTrustScore,
     getSellerReviews,
     addReview,
+    canReviewSeller,
     isOwnListing,
     isReservedByMe,
     escrowOrders,
@@ -557,7 +558,7 @@ export const CollectibleDetailModal: React.FC = () => {
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {fmt(d.buyerReviews, { n: sellerReviews.length })}
                         </span>
-                        {!own && <button
+                        {!own && canReviewSeller(selectedCollectible.seller.id) && <button
                           type="button"
                           onClick={() => setShowReviewForm(!showReviewForm)}
                           className="text-[10px] font-bold text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer"

@@ -217,6 +217,8 @@ service cloud.firestore {
     }
 
     // ---- Reviews: public read; cannot review yourself; immutable ----
+    // Only a buyer who completed a deal with the seller can review, once per deal
+    // (the document id is "rev-" + the deal id), so ratings can't be faked or flooded.
     match /reviews/{reviewId} {
       allow read: if true;
       allow create: if signedIn()
@@ -227,7 +229,10 @@ service cloud.firestore {
         && request.resource.data.rating <= 5
         && request.resource.data.comment is string
         && request.resource.data.comment.size() <= 2000
-        && (request.resource.data.get('verifiedPurchase', false) == false || completedDeal(request.resource.data));
+        && request.resource.data.orderId is string
+        && reviewId == 'rev-' + request.resource.data.orderId
+        && request.resource.data.verifiedPurchase == true
+        && completedDeal(request.resource.data);
       allow update, delete: if isAdmin();
 
       function completedDeal(r) {
