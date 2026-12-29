@@ -78,6 +78,10 @@ service cloud.firestore {
         && completeListing(request.resource.data)
         && request.resource.data.get('authenticityGuaranteed', false) == false
         && request.resource.data.get('featured', false) == false
+        // The feed is sorted by listedAt: a date in the future would pin an ad to the top.
+        && request.resource.data.listedAt.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T.*')
+        && timestamp.date(int(request.resource.data.listedAt[0:4]), int(request.resource.data.listedAt[5:7]), int(request.resource.data.listedAt[8:10]))
+          <= request.time + duration.value(1, 'd')
         // Views and saves start at zero; a new ad can't claim to be popular.
         && request.resource.data.viewsCount == 0 && request.resource.data.likesCount == 0
         && !request.resource.data.keys().hasAny(['reservedBy', 'reservedOrderId', 'flagReason']);
@@ -136,12 +140,24 @@ service cloud.firestore {
         && request.resource.data.buyerId == request.auth.uid
         && request.resource.data.sellerId != request.auth.uid
         && request.resource.data.sellerId == listing(request.resource.data.collectibleId).seller.id
-        && request.resource.data.status == 'pending';
+        && request.resource.data.status == 'pending'
+        && goodAmount(request.resource.data.get('offerAmountETB', 1))
+        && request.resource.data.get('cashAdjustmentETB', 0) is number
+        && request.resource.data.get('cashAdjustmentETB', 0) > -1000000000
+        && request.resource.data.get('cashAdjustmentETB', 0) < 1000000000
+        && request.resource.data.get('message', '') is string
+        && request.resource.data.get('message', '').size() <= 2000;
       allow update: if signedIn()
         && resource.data.sellerId == request.auth.uid
         && resource.data.status == 'pending'
         && request.resource.data.status in ['accepted', 'declined', 'countered']
-        && changed().hasOnly(['status', 'counterAmountETB', 'updatedAt']);
+        && changed().hasOnly(['status', 'counterAmountETB', 'updatedAt'])
+        && goodAmount(request.resource.data.get('counterAmountETB', 1));
+
+      // An offer or counter-offer is a positive amount of Birr.
+      function goodAmount(x) {
+        return x is number && x > 0 && x < 1000000000;
+      }
       allow delete: if false;
     }
 
