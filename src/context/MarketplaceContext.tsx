@@ -1179,11 +1179,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       );
     }
 
+    // Agoza holds no money: a deal is a reservation, paid to the seller in person.
     const activity: ActivityItem = {
       id: `act-${Date.now()}`,
       type: 'escrow',
       actorName: 'You (Buyer)',
-      actionText: `deposited ${formatPrice(order.priceETB)} in safe buyer protection for`,
+      actionText: 'reserved',
       targetTitle: order.collectibleTitle,
       location: order.selectedHub,
       amountETB: order.priceETB,
@@ -1192,21 +1193,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     setActivityFeed((prev) => [activity, ...prev]);
 
+    const reservedBody = `${fmt(t.escrow.doneBody, { name: target.seller.name })} ${t.escrow.codeNote}`;
     if (alertSettings.enableSms && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'sms',
-        'Agoza Safe Deposit Locked',
-        `Funds (${formatPrice(order.priceETB)}) are safely held in trust. Private Inspection Code: ${code}. Meet at ${order.selectedHub}.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('sms', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
     if (alertSettings.enableEmail && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'email',
-        `Buyer Protection Confirmation [${code}]`,
-        `Your payment for "${order.collectibleTitle}" is safely protected in Agoza Vault. Provide code ${code} ONLY after in-person inspection.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('email', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
 
     return { id: newOrder.id, inspectionCode: code };
@@ -1248,7 +1240,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         id: `act-${Date.now()}`,
         type: 'inspection',
         actorName: 'You (Buyer)',
-        actionText: 'verified inspection & released protected payment for',
+        actionText: 'confirmed receiving',
         targetTitle: order.collectibleTitle,
         location: order.selectedHub,
         amountETB: order.priceETB,
@@ -1258,11 +1250,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setActivityFeed((prev) => [activity, ...prev]);
 
       if (alertSettings.enableSms) {
-        sendAlert(
-          'sms',
-          'Agoza Safe Payment Released',
-          `Inspection verified! ${formatPrice(order.priceETB)} transferred to ${order.sellerName}. Transaction complete.`
-        );
+        sendAlert('sms', t.dash.dealDone, fmt(t.dash.released, { title: order.collectibleTitle }));
       }
     }
     return true;
