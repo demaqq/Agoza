@@ -42,13 +42,6 @@ function ensureAuth(): Promise<boolean> {
 
 export const isAuthAvailable = () => isFirebaseEnabled;
 
-/** Admins are granted server-side via the `isAdmin` field on users/{uid} (see firestore.rules). */
-const ADMIN_EMAILS = new Set(['admin@agoza.et', 'moderator@agoza.et']);
-
-export function computeIsAdmin(email?: string | null): boolean {
-  return Boolean(email && ADMIN_EMAILS.has(email.toLowerCase()));
-}
-
 /** Firestore Timestamps (or anything else) -> YYYY-MM-DD string safe to render. */
 function toDateString(value: unknown): string {
   if (!value) return '';
@@ -142,7 +135,10 @@ export async function fetchUserAccount(uid: string): Promise<FirebaseUserAccount
     plan: data.plan || 'free',
     createdAt: toDateString(data.createdAt),
     verified: Boolean(data.verified),
-    isAdmin: Boolean(data.isAdmin) || computeIsAdmin(data.email),
+    // Admins are granted only via `isAdmin: true` on users/{uid}, set in the Firebase
+    // console (see firestore.rules). An email address alone never makes someone an admin:
+    // anyone can sign up with any address that isn't taken yet.
+    isAdmin: data.isAdmin === true,
   };
 }
 

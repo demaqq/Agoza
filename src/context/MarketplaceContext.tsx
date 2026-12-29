@@ -40,7 +40,6 @@ import {
   logoutUser,
   fetchUserAccount,
   subscribeToAuth,
-  computeIsAdmin,
 } from '../firebase/authLazy';
 import { isFirebaseEnabled } from '../firebase/config';
 import * as remote from '../firebase/firestore';
@@ -355,7 +354,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             plan: 'free',
             createdAt: new Date().toISOString().split('T')[0],
             verified: false, // only an admin can verify a seller
-            isAdmin: computeIsAdmin(fbUser.email),
+            isAdmin: false, // granted only through users/{uid} (see firestore.rules)
           });
         }
       } catch (e) {
