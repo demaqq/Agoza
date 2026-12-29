@@ -561,6 +561,18 @@ export const Header: React.FC = () => {
         {/* Mobile Navigation Drawer Sheet */}
         {mobileMenuOpen && (
           <div className="2xl:hidden border-t border-slate-200/80 dark:border-[#382214] bg-white dark:bg-[#1e130c] px-4 py-5 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2">
+            {/* Search: the header search pill is hidden on small phones */}
+            <button
+              onClick={() => {
+                setIsSearchModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="sm:hidden w-full flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#251810] text-xs font-bold text-slate-800 dark:text-[#f3ddc9] cursor-pointer min-h-[44px]"
+            >
+              <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
+              <span>{t.header.search}</span>
+            </button>
+
             {/* Primary Mobile Nav Links */}
             <div className="grid grid-cols-2 gap-2">
               <button
