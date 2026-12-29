@@ -264,7 +264,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                     </span>
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed [overflow-wrap:anywhere] ${
                         isMe
                           ? 'bg-[#1b5e20] text-white dark:bg-[#c5a059] dark:text-[#1e130c] rounded-br-xs font-medium shadow-sm'
                           : 'bg-white dark:bg-[#2d1c12] text-slate-900 dark:text-[#edeef2] border border-slate-200 dark:border-[#473020] rounded-bl-xs shadow-xs'
