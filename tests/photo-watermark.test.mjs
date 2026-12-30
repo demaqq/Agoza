@@ -13,3 +13,16 @@ test('canvas failure: small original kept, big one rejected', async () => {
   assert.equal(await applyAgozaWatermark('data:image/jpeg;base64,AAAA'), 'data:image/jpeg;base64,AAAA');
   await assert.rejects(applyAgozaWatermark('data:image/jpeg;base64,' + 'A'.repeat(2_000_000)));
 });
+
+test('canvas failure: an SVG or a canvas-less browser never keeps a risky original', async () => {
+  mode='load';
+  await assert.rejects(applyAgozaWatermark('data:image/svg+xml;base64,PHN2Zz48L3N2Zz4='));
+  const realCreate = globalThis.document.createElement;
+  globalThis.document.createElement = () => ({ getContext: () => null });
+  try {
+    assert.equal(await applyAgozaWatermark('data:image/png;base64,AAAA'), 'data:image/png;base64,AAAA');
+    await assert.rejects(applyAgozaWatermark('data:image/jpeg;base64,' + 'A'.repeat(2_000_000)));
+  } finally {
+    globalThis.document.createElement = realCreate;
+  }
+});
