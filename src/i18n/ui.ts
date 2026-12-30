@@ -45,13 +45,11 @@ export interface UiStrings {
     menu: string;
   };
   hero: {
-    kicker: string;
     kickerSub: string;
     shopLatest: string;
     postListing: string;
     statListings: string;
     statCities: string;
-    statProtected: string;
     statLanguages: string;
   };
   feed: {
@@ -161,29 +159,6 @@ export interface UiStrings {
     msgSellerPays: string;
     defaultMessage: string;
   };
-  quickBuy: {
-    title: string;
-    badge: string;
-    subtitle: string;
-    seller: string;
-    method: string;
-    card: string;
-    hub: string;
-    hubNote: string;
-    protection: string;
-    protectionBody: string;
-    processing: string;
-    buy: string;
-    demo: string;
-    okLabel: string;
-    okTitle: string;
-    okBody: string;
-    pinLabel: string;
-    pinNote: string;
-    track: string;
-    chat: string;
-    close: string;
-  };
   escrow: {
     title: string;
     titleDone: string;
@@ -259,10 +234,7 @@ export interface UiStrings {
     decline: string;
     offerAccepted: string;
     offerDeclined: string;
-    offered: string;
-    swapOffer: string;
     dealsTitle: string;
-    noDeals: string;
     completed: string;
     inTrust: string;
     hub: string;
@@ -293,15 +265,9 @@ export interface UiStrings {
     freeShort: string;
     starterShort: string;
     proShort: string;
-    vaultSub: string;
-    vaultPost: string;
     savedTitle: string;
     browseMore: string;
     noSaved: string;
-    myListingsTitle: string;
-    addListing: string;
-    noListed: string;
-    listFirst: string;
     ads: string;
   };
   detail: {
@@ -348,7 +314,6 @@ export interface UiStrings {
     submitRating: string;
     noReviews: string;
     footer: string;
-    verifiedBuyer: string;
   };
   misc: {
     sliderTitle: string;
@@ -417,8 +382,6 @@ export interface UiStrings {
   };
   post: {
     title: string;
-    photoUnique: string;
-    photoOk: string;
     listingTitle: string;
     titlePh: string;
     category: string;
@@ -447,16 +410,13 @@ export interface UiStrings {
     details: string;
     detailsPh: string;
     hub: string;
-    shareNote: string;
     btnPublish: string;
     btnProhibited: string;
-    btnDupPhoto: string;
     btnDupItem: string;
     btnUploading: string;
     successTitle: string;
     successBody: string;
     shareTitle: string;
-    shareBtn: string;
     marketTitle: string;
     similarFound: string;
     marketBody: string;
@@ -483,7 +443,6 @@ export interface UiStrings {
     apply: string;
     clear: string;
     verified: string;
-    anyPrice: string;
     presets: string;
     upTo: string;
   };
@@ -516,7 +475,6 @@ export interface UiStrings {
   };
   more: {
     limitReached: string;
-    upgrade: string;
     savedTab: string;
     savedTitle: string;
   };
@@ -646,13 +604,11 @@ const en: UiStrings = {
     menu: 'Menu',
   },
   hero: {
-    kicker: 'Verified sellers',
     kickerSub: 'Safe in-person exchange',
     shopLatest: 'Browse listings',
     postListing: 'Post a free ad',
     statListings: 'Active listings',
     statCities: 'Cities covered',
-    statProtected: "Safe meetups",
     statLanguages: 'Languages',
   },
   feed: {
@@ -769,29 +725,6 @@ const en: UiStrings = {
     msgSellerPays: "{price} from you",
     defaultMessage: "Hello! I'd like to swap my \"{item}\" for this item with {terms}.",
   },
-  quickBuy: {
-    title: "Quick buy",
-    badge: "Escrow",
-    subtitle: "Pay now, inspect in person before the seller is paid",
-    seller: "Seller: {name}",
-    method: "Payment method",
-    card: "Card",
-    hub: "Exchange hub",
-    hubNote: "Your payment is held until you inspect the item at the hub.",
-    protection: "Buyer protection:",
-    protectionBody: "if the item doesn't match the listing, you can open a dispute.",
-    processing: "Starting your deal…",
-    buy: "Buy now · {price}",
-    demo: "Demo mode: no real payment is taken.",
-    okLabel: "Deal started",
-    okTitle: "Your payment is held",
-    okBody: "Your payment for \"{title}\" is held until you inspect the item in person.",
-    pinLabel: "Inspection code",
-    pinNote: "Show this code to the hub agent when you receive your item.",
-    track: "View in vault",
-    chat: "Chat with seller",
-    close: "Close",
-  },
   escrow: {
     title: "Reserve this item",
     titleDone: "Item reserved",
@@ -867,10 +800,7 @@ const en: UiStrings = {
     decline: "Decline",
     offerAccepted: "Offer accepted.",
     offerDeclined: "Offer declined.",
-    offered: "Offered: {price}",
-    swapOffer: "Swap: \"{item}\" + {price}",
     dealsTitle: "Deals",
-    noDeals: "No deals yet.",
     completed: "Completed",
     inTrust: "Reserved",
     hub: "Exchange hub: {name}",
@@ -901,15 +831,9 @@ const en: UiStrings = {
     freeShort: "3 listings · 1 photo · standard",
     starterShort: "15 listings · 4 photos · 2x boost",
     proShort: "Unlimited · 10 photos · 0% fee",
-    vaultSub: "{city} · Member since {year}",
-    vaultPost: "+ Post a new listing",
     savedTitle: "Saved items ({n})",
     browseMore: "Browse more →",
     noSaved: "You haven't saved any items yet.",
-    myListingsTitle: "Your listings ({n})",
-    addListing: "+ Add listing",
-    noListed: "You haven't listed anything yet.",
-    listFirst: "List your first item",
     ads: "ads",
   },
   detail: {
@@ -956,7 +880,6 @@ const en: UiStrings = {
     submitRating: "Submit review",
     noReviews: "No reviews yet. Be the first to trade and review.",
     footer: "Agoza doesn't take payments. Check the item in person at a public meetup spot, then pay the seller.",
-    verifiedBuyer: "Verified purchase",
   },
   misc: {
     sliderTitle: "Offer slider",
@@ -1025,8 +948,6 @@ const en: UiStrings = {
   },
   post: {
     title: "Post an ad",
-    photoUnique: "To keep Agoza trustworthy and avoid duplicate ads, please upload a real, different photo of your item.",
-    photoOk: "Photo uploaded and checked.",
     listingTitle: "Listing title",
     titlePh: "e.g. Toyota RAV4 2022 Hybrid AWD or iPhone 15 Pro 256GB",
     category: "Category and subcategory",
@@ -1055,16 +976,13 @@ const en: UiStrings = {
     details: "Details and features",
     detailsPh: "Condition, accessories, warranty, battery health, customs status…",
     hub: "Safe meetup hub",
-    shareNote: "After you publish, you can open ready-made share previews for Telegram and Facebook.",
     btnPublish: "Publish ad",
     btnProhibited: "Prohibited item: remove banned words to continue",
-    btnDupPhoto: "Duplicate photo: upload a different photo to continue",
     btnDupItem: "Duplicate item: change the photo to continue",
     btnUploading: "Uploading photo…",
     successTitle: "Ad published",
     successBody: "Your ad is live on Agoza.",
     shareTitle: "Share your ad",
-    shareBtn: "View share previews",
     marketTitle: "Market price review",
     similarFound: "{n} similar items found",
     marketBody: "We compare similar listings so prices stay fair for buyers. You can keep your price or match the lowest one.",
@@ -1091,7 +1009,6 @@ const en: UiStrings = {
     apply: "Apply",
     clear: "Clear",
     verified: "Verified sellers",
-    anyPrice: "Any price",
     presets: "Quick ranges",
     upTo: "Up to {price}",
   },
@@ -1124,7 +1041,6 @@ const en: UiStrings = {
   },
   more: {
     limitReached: "You've reached your plan's limit of {n} active ads. Mark an ad as sold or upgrade your plan to post more.",
-    upgrade: "See plans",
     savedTab: "Saved ({n})",
     savedTitle: "Saved items",
   },
