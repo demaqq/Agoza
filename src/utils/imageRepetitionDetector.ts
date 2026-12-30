@@ -40,6 +40,8 @@ export function detectImageRepetition(
 
 const MAX_EDGE = 1280;
 const JPEG_QUALITY = 0.82;
+// Stays under Firestore's 1 MB document limit for one photo, with room for the other fields.
+const MAX_FALLBACK_CHARS = 900_000;
 
 /** Smaller JPEG copy of an image, or the original when it can't be decoded (e.g. a remote URL). */
 export function resizeDataUrl(url: string, maxEdge: number): Promise<string> {
@@ -67,10 +69,15 @@ export function resizeDataUrl(url: string, maxEdge: number): Promise<string> {
  *
  * A 12-megapixel phone photo (~4 MB as a data URL) becomes roughly 150-300 KB,
  * which keeps listings within the browser's ~5 MB localStorage budget and makes
- * them load fast on mobile data. Falls back to the original if decoding fails.
+ * them load fast on mobile data.
+ *
+ * Rejects when the browser can't decode the file (for example a HEIC photo on
+ * some Android phones): such a photo couldn't be shown in the ad either, and its
+ * full-size data URL (often several MB) would make a live listing fail to save,
+ * because each photo is stored in a Firestore document with a 1 MB limit.
  */
 export function applyAgozaWatermark(dataUrl: string): Promise<string> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => {
       try {
@@ -101,11 +108,13 @@ export function applyAgozaWatermark(dataUrl: string): Promise<string> {
         ctx.fillText(label, w - tw - pad * 2, h - pad * 1.5);
 
         resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
-      } catch {
-        resolve(dataUrl);
+      } catch (err) {
+        // Keep the original only when it is small enough to store and show.
+        if (dataUrl.length <= MAX_FALLBACK_CHARS) resolve(dataUrl);
+        else reject(err);
       }
     };
-    img.onerror = () => resolve(dataUrl);
+    img.onerror = () => reject(new Error('Image could not be decoded'));
     img.src = dataUrl;
   });
 }
