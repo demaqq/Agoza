@@ -21,6 +21,20 @@
     ],
     "rewrites": [
       {
+        "source": "/item/**",
+        "function": {
+          "functionId": "seoPages",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/sitemap.xml",
+        "function": {
+          "functionId": "seoPages",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "**",
         "destination": "/index.html"
       }
