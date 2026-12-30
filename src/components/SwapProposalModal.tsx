@@ -15,7 +15,6 @@ export const SwapProposalModal: React.FC = () => {
     t,
     submitOffer,
     isOwnListing,
-    userListings,
   } = useMarketplace();
   const w = t.swap;
 

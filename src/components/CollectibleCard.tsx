@@ -2,9 +2,7 @@ import React from 'react';
 import { Collectible } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Bookmark, MapPin, ArrowRight } from 'lucide-react';
-import { VerifiedBadge } from './VerifiedBadge';
 import { ProductImage } from './ProductImage';
-import { MarketInsightBadge } from './MarketInsightBadge';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
 interface CollectibleCardProps {

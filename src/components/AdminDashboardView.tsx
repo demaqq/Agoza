@@ -5,7 +5,6 @@ import {
   XCircle,
   AlertTriangle,
   Trash2,
-  Users,
   ArrowLeft,
   User,
 } from 'lucide-react';
@@ -17,7 +16,6 @@ export const AdminDashboardView: React.FC = () => {
     flagListing,
     deleteListing,
     formatPrice,
-    activityFeed,
     setActiveView,
     isAdmin,
   } = useMarketplace();
@@ -25,7 +23,6 @@ export const AdminDashboardView: React.FC = () => {
   // Hooks must run on every render, before the access check below: signing out while
   // this screen is open would otherwise crash it.
   const [activeAdminTab, setActiveAdminTab] = useState<'moderation' | 'safety' | 'users'>('moderation');
-  const [filterCategory, setFilterCategory] = useState<string>('all');
   const [actionNotice, setActionNotice] = useState<string | null>(null);
 
   if (!isAdmin) {

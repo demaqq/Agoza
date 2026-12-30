@@ -7,7 +7,7 @@
  *
  * NOTE: non-English strings should be reviewed by native speakers before launch.
  */
-import type { CollectibleCategory, ItemCondition, Language } from '../types';
+import type { CollectibleCategory, ItemCondition } from '../types';
 
 export interface UiStrings {
   nav: {
