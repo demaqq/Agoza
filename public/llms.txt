@@ -7,7 +7,9 @@
 - **Region**: ET
 
 ## Pages
-- `/` - Marketplace with listings (open one with `/?item=<id>`)
+- `/` - Marketplace with listings
+- `/item/<id>` - One ad (the older `/?item=<id>` still works)
+- Any page in another language: add `?lang=am`, `ti`, `om` or `so`
 
 ## Features
 - Marketplace feed with filtering
