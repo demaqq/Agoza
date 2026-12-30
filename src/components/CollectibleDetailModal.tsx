@@ -127,11 +127,18 @@ export const CollectibleDetailModal: React.FC = () => {
       try {
         await navigator.share({ title: selectedCollectible.title, text: formatPrice(selectedCollectible.priceETB), url });
         return;
-      } catch {
-        /* user cancelled — fall through to copy */
+      } catch (err) {
+        // Closing the share sheet isn't a failure: don't copy or say "copied".
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        /* share unavailable (e.g. not allowed here) — fall through to copy */
       }
     }
-    navigator.clipboard?.writeText(url).catch(() => {});
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(url);
+    } catch {
+      return; // copying was refused: don't claim the link was copied
+    }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
