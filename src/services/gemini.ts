@@ -4,11 +4,16 @@
  * Uses fetch() to call the Gemini API directly, avoiding the heavy
  * @google/genai SDK (~12 MB). All AI features work the same way.
  *
- * The API key is injected at build time via VITE_GEMINI_API_KEY and
- * is NEVER committed to source control.
+ * Production: set VITE_AI_PROXY_URL to the geminiProxy Cloud Function
+ * (functions/). The Gemini key then stays on the server.
+ *
+ * Local development only: VITE_GEMINI_API_KEY calls Gemini directly. It is
+ * read only in dev builds, so a production build never contains the key.
  */
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY as string | undefined;
+const PROXY_URL = (import.meta.env.VITE_AI_PROXY_URL as string | undefined) || undefined;
+const API_KEY = import.meta.env.DEV ? (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) : undefined;
+const AI_ENABLED = Boolean(PROXY_URL || API_KEY);
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
 
 export interface GeminiChatOptions {
@@ -50,7 +55,23 @@ async function geminiRequest(
   contents: any[],
   opts: GeminiChatOptions
 ): Promise<string> {
-  if (!API_KEY) throw new Error('VITE_GEMINI_API_KEY not set');
+  if (PROXY_URL) {
+    const prompt = contents.map((c: any) => c.parts?.map((p: any) => p.text).join('\n')).join('\n');
+    const res = await fetch(PROXY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt,
+        systemPrompt: opts.systemPrompt,
+        temperature: opts.temperature ?? 0.7,
+        maxOutputTokens: opts.maxOutputTokens ?? 1024,
+      }),
+    });
+    if (!res.ok) throw new Error(`AI proxy error (${res.status})`);
+    const data = await res.json();
+    return (data?.text as string) || '';
+  }
+  if (!API_KEY) throw new Error('AI service not configured');
 
   const url = `${BASE_URL}/models/${model}:generateContent?key=${API_KEY}`;
   const body: any = {
@@ -87,8 +108,8 @@ export async function geminiChat(
   prompt: string,
   opts: GeminiChatOptions = {}
 ): Promise<GeminiResult<string>> {
-  if (!API_KEY) {
-    return { success: false, error: 'AI service not configured (missing API key).' };
+  if (!AI_ENABLED) {
+    return { success: false, error: 'AI service not configured.' };
   }
 
   const key = cacheKey(prompt, opts);

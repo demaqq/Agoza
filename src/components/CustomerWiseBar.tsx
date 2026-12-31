@@ -260,9 +260,9 @@ export const CustomerWiseBar: React.FC = () => {
                     : 'bg-white dark:bg-[#1f140e] text-slate-700 dark:text-[#d7beaa] border-slate-200 dark:border-[#4a3221]'
                 }`}
               >
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>{w.verifiedOnly}</span>
-                {onlyVerifiedSellers && <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />}
+                {onlyVerifiedSellers && <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />}
               </button>
             </div>
 

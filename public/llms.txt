@@ -2,22 +2,18 @@
 
 ## Site Overview
 - **Name**: Agoza (አጎዛ)
-- **Description**: Ethiopia's verified peer-to-peer e-commerce marketplace for smartphones, vehicles, laptops, real estate, and fashion with buyer protection.
-- **URL**: https://anza.et
-- **Language**: en, am
+- **Description**: Ethiopia's peer-to-peer marketplace for smartphones, vehicles, laptops, real estate and fashion. Buyers meet sellers in person and inspect before paying; Agoza does not take or hold payments.
+- **Languages**: en, am, ti, om, so
 - **Region**: ET
 
-## Core Pages
-- `/` - Marketplace homepage with listings
-- `/vault` - User's saved items
-- `/user-dashboard` - User account management
-- `/admin-dashboard` - Admin moderation
-- `/plans` - Subscription plans
+## Pages
+- `/` - Marketplace with listings
+- `/item/<id>` - One ad (the older `/?item=<id>` still works)
+- Any page in another language: add `?lang=am`, `ti`, `om` or `so`
 
 ## Features
 - Marketplace feed with filtering
-- User vault/wishlist
-- Trade offers and escrow
-- Chat negotiation
-- Safe Hubs (CBE in-person exchange)
-- Plans & subscriptions
+- Saved items
+- Offers, swap proposals and free reservations
+- Chat between buyer and seller
+- Suggested public meetup spots

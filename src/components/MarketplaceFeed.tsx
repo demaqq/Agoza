@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { getSubcategoryLabel } from '../data/categoriesData';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { CustomerGestureCard } from './CustomerGestureCard';
 import { PullToRefreshContainer } from './PullToRefreshContainer';
@@ -28,12 +29,16 @@ import {
 export const MarketplaceFeed: React.FC = () => {
   const {
     collectibles,
+    currentUser,
+    live,
+    listingsLoading,
     filters,
     setFilters,
     resetFilters,
     setSelectedCollectible,
     formatPrice,
     t,
+    language,
   } = useMarketplace();
 
   // Gesture tip is dismissible and remembered per device.
@@ -94,10 +99,10 @@ export const MarketplaceFeed: React.FC = () => {
         collectibleTitle: sample.title,
         collectibleImage: sample.imageUrl,
         sellerName: sample.seller.name,
-        buyerName: 'You (Verified Buyer)',
+        buyerName: currentUser?.name || t.live.exampleBuyer,
         agreedPriceETB: Math.round(sample.priceETB * 0.92),
         originalPriceETB: sample.priceETB,
-        safeHub: 'CBE HQ Vault & Trust Station (Addis Ababa)',
+        safeHub: sample.safeMeetupSpot,
         contractHash: `AGZ-${Math.random().toString(36).substring(2, 8).toUpperCase()}-ETH`,
         timestamp: 'Just now',
         status: 'sealed',
@@ -210,7 +215,11 @@ export const MarketplaceFeed: React.FC = () => {
       if (filters.sortBy === 'price-asc') return a.priceETB - b.priceETB;
       if (filters.sortBy === 'price-desc') return b.priceETB - a.priceETB;
       if (filters.sortBy === 'most-popular') return b.likesCount - a.likesCount;
-      return 0; // 'latest' keeps insertion order (newest listings are prepended)
+      // 'latest': newest first. Legacy text dates ("2 days ago") count as oldest so the
+      // comparator stays consistent when old and new data are mixed.
+      const ta = Date.parse(a.listedAt) || 0;
+      const tb = Date.parse(b.listedAt) || 0;
+      return tb - ta;
     });
   }, [filteredCollectibles, filters.sortBy]);
 
@@ -280,16 +289,16 @@ export const MarketplaceFeed: React.FC = () => {
                   <span>{t.feed.bunaBlessing}</span>
                 </button>
 
-                {/* Handshake Deal Modal Trigger */}
-                <button
+                {/* Example of an agreed deal (demo only: it is not a real agreement) */}
+                {!live && <button
                   type="button"
                   onClick={handleTriggerSampleHandshake}
                   className="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-[#251810] hover:bg-slate-100 dark:hover:bg-[#342115] text-slate-800 dark:text-[#f3ddc9] border border-slate-200 dark:border-[#473020] cursor-pointer flex items-center gap-1.5 transition-colors min-h-[36px]"
-                  title="Preview Ethiopian Handshake Deal (ስምምነት)"
+                  title={t.live.dealTitle}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                   <span>{t.feed.handshakeDeal}</span>
-                </button>
+                </button>}
 
                 {/* Grid / Compact View Switcher */}
                 <div className="hidden sm:flex items-center bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl p-0.5">
@@ -298,7 +307,7 @@ export const MarketplaceFeed: React.FC = () => {
                     className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                       viewMode === 'grid'
                         ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c]'
-                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                     title={t.feed.gridView}
                     aria-label={t.feed.gridView}
@@ -311,7 +320,7 @@ export const MarketplaceFeed: React.FC = () => {
                     className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
                       viewMode === 'compact'
                         ? 'bg-[#1b5e20] text-white dark:bg-[#d4a373] dark:text-[#1e130c]'
-                        : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
+                        : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-200'
                     }`}
                     title={t.feed.compactView}
                     aria-label={t.feed.compactView}
@@ -326,7 +335,7 @@ export const MarketplaceFeed: React.FC = () => {
             {/* Active Filter Badges Strip (Instant 1-Click Clear) */}
             {hasActiveFilters && (
               <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                <span className="text-[11px] font-semibold text-slate-400 dark:text-[#a8907f] mr-1">
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f] mr-1">
                   {t.feed.activeFilters}
                 </span>
 
@@ -336,7 +345,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, searchQuery: '' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove search filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -349,7 +359,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, category: 'all', subcategory: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove category filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -358,11 +369,12 @@ export const MarketplaceFeed: React.FC = () => {
 
                 {filters.subcategory && filters.subcategory !== 'all' && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-                    <span className="capitalize">{filters.subcategory.replace(/-/g, ' ')}</span>
+                    <span>{getSubcategoryLabel(filters.category, filters.subcategory, language)}</span>
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, subcategory: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove subcategory filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -376,7 +388,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, city: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove city filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -389,7 +402,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, location: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove location filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -402,7 +416,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, condition: 'all' }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove condition filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -415,7 +430,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, openToTradeOnly: false }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove swap filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -428,7 +444,8 @@ export const MarketplaceFeed: React.FC = () => {
                     <button
                       onClick={() => setFilters((prev) => ({ ...prev, minPrice: 0, maxPrice: 0 }))}
                       className="p-0.5 hover:text-rose-600 cursor-pointer"
-                      title="Remove budget filter"
+                      title={t.extra.removeFilter}
+                      aria-label={t.extra.removeFilter}
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -502,6 +519,8 @@ export const MarketplaceFeed: React.FC = () => {
                   />
                 ))}
               </div>
+            ) : listingsLoading ? (
+              <p role="status" className="py-16 text-center text-sm text-slate-500 dark:text-[#a8907f]">{t.live.loading}</p>
             ) : (
               /* High quality Empty State */
               <div className="py-16 text-center bg-white dark:bg-[#251810] rounded-3xl border border-slate-200 dark:border-[#422919] p-8 max-w-lg mx-auto shadow-sm">

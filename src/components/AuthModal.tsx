@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   X,
@@ -55,14 +56,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setPassword('');
   }, [isOpen, initialMode]);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onCloseRef.current();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [isOpen]);
+  useDialog(isOpen, () => onCloseRef.current());
 
   if (!isOpen) return null;
 
@@ -195,7 +189,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             className={`py-2 rounded-xl transition-all cursor-pointer text-center ${
               mode === 'signup'
                 ? 'bg-white dark:bg-[#473020] text-slate-900 dark:text-white shadow-xs font-bold'
-                : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-600 dark:text-[#c4b19f] hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             {a.tabSignup}
@@ -207,7 +201,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             className={`py-2 rounded-xl transition-all cursor-pointer text-center ${
               mode === 'signin'
                 ? 'bg-white dark:bg-[#473020] text-slate-900 dark:text-white shadow-xs font-bold'
-                : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white'
+                : 'text-slate-600 dark:text-[#c4b19f] hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             {a.tabSignin}
@@ -238,7 +232,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   {a.fullName} <span className="text-amber-500">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <User className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                  <User className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none dark:text-[#a8907f]" />
                   <input
                     id="auth-name"
                     type="text"
@@ -271,14 +265,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       </option>
                     ))}
                   </select>
-                  <span className="absolute right-3.5 pointer-events-none text-slate-400 text-xs">▼</span>
+                  <span className="absolute right-3.5 pointer-events-none text-slate-500 text-xs dark:text-[#a8907f]">▼</span>
                 </div>
               </div>
 
               {/* Telegram Username */}
               <div>
                 <label htmlFor="auth-telegram" className="block text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1.5">
-                  {a.telegram} <span className="normal-case font-normal text-slate-400">({a.optional})</span>
+                  {a.telegram} <span className="normal-case font-normal text-slate-500 dark:text-[#a8907f]">({a.optional})</span>
                 </label>
                 <div className="relative flex items-center">
                   <Send className="w-4 h-4 text-blue-500 absolute left-3.5 pointer-events-none" />
@@ -310,7 +304,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     autoComplete="tel"
                     inputMode="tel"
-                    placeholder="+251 91 123 4567"
+                    placeholder="+251 9XX XXX XXX"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     className="w-full bg-slate-50 dark:bg-[#251810] text-slate-900 dark:text-white text-xs pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#473020] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -326,7 +320,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {a.email} <span className="text-amber-500">*</span>
             </label>
             <div className="relative flex items-center">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+              <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none dark:text-[#a8907f]" />
               <input
                 id="auth-email"
                 type="email"
@@ -346,7 +340,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               {a.password} <span className="text-amber-500">*</span>
             </label>
             <div className="relative flex items-center">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+              <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none dark:text-[#a8907f]" />
               <input
                 id="auth-password"
                 type="password"
@@ -422,6 +416,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={async () => {
+                  setErrorMsg('');
+                  setSuccessMsg('');
                   if (!email.trim() || !email.includes('@')) {
                     setErrorMsg(a.errResetEmail);
                     return;

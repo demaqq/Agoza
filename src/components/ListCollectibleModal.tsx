@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { ShareButtons } from './ShareButtons';
 import { getPlanText } from '../i18n/plans';
 import { fmt } from '../i18n/translations';
 import { useDialog } from '../hooks/useDialog';
@@ -10,7 +11,6 @@ import { ImageWatermark } from './ImageWatermark';
 import {
   detectImageRepetition,
   applyAgozaWatermark,
-  RepetitionCheckResult,
 } from '../utils/imageRepetitionDetector';
 import {
   getMarketPriceIntelligence,
@@ -23,11 +23,9 @@ import {
 Plus,
   X,
   Check,
-  AlertTriangle,
   CheckCircle2,
   ShieldAlert,
   UploadCloud,
-  Camera,
   Trash2,
   RefreshCw,
   AlertCircle,
@@ -35,7 +33,6 @@ Plus,
   TrendingDown,
   Crown,
   Share2,
-  Send,
   Radio,
 } from 'lucide-react';
 
@@ -82,13 +79,11 @@ export const ListCollectibleModal: React.FC = () => {
     userPlan,
     setIsPlansModalOpen,
     activePlanDetails,
-    socialMarketingSettings,
-    setIsSocialModalOpen,
-    activeBroadcastPayload,
     currentUser,
     selectedCity,
     t,
     language,
+    userListings,
   } = useMarketplace();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +103,6 @@ export const ListCollectibleModal: React.FC = () => {
   const [uploadedPhotos, setUploadedPhotos] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessingImage, setIsProcessingImage] = useState(false);
-  const [repetitionResult, setRepetitionResult] = useState<RepetitionCheckResult | null>(null);
 
   const [customUrl, setCustomUrl] = useState('');
   const [description, setDescription] = useState('');
@@ -118,6 +112,9 @@ export const ListCollectibleModal: React.FC = () => {
   const [safeMeetupSpot, setSafeMeetupSpot] = useState(SAFE_HUBS[1].name);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // A double tap on Publish must not post the ad twice (the save takes a moment).
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Post-listing market price intelligence
   const [marketReport, setMarketReport] = useState<MarketIntelligenceReport | null>(null);
@@ -137,7 +134,6 @@ export const ListCollectibleModal: React.FC = () => {
     setTradeInterests('');
     setUploadedPhotos([]);
     setCustomUrl('');
-    setRepetitionResult(null);
     setIsSuccess(false);
     setErrorMessage(null);
     setMarketReport(null);
@@ -193,16 +189,24 @@ export const ListCollectibleModal: React.FC = () => {
       const processedBatch: string[] = [];
 
       for (const file of batchToProcess) {
-        // Read file as base64 data URL
-        const rawDataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        let watermarkedUrl: string;
+        try {
+          // Read file as base64 data URL
+          const rawDataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
 
-        // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
-        const watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+          // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
+          watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+        } catch (err) {
+          // One unreadable photo (e.g. HEIC) is left out; the others in the batch still go in.
+          console.warn('Skipped a photo that could not be read:', err);
+          setErrorMessage(t.postErr.readFail);
+          continue;
+        }
 
         // 2. Check repetition against marketplace catalog and current uploads
         const repCheck = await detectImageRepetition(
@@ -211,10 +215,10 @@ export const ListCollectibleModal: React.FC = () => {
           [...uploadedPhotos, ...processedBatch]
         );
 
-        setRepetitionResult(repCheck);
-
+        // A duplicate is left out, so it can't block the photos that are fine.
         if (repCheck.isDuplicate) {
-          setErrorMessage(repCheck.reason || 'Duplicate photo detected.');
+          setErrorMessage(t.postErr.dupPhoto);
+          continue;
         }
 
         processedBatch.push(watermarkedUrl);
@@ -223,7 +227,7 @@ export const ListCollectibleModal: React.FC = () => {
       setUploadedPhotos((prev) => [...prev, ...processedBatch]);
     } catch (err) {
       console.error('Failed to process image:', err);
-      setErrorMessage('Failed to read and process the image file. Please try another image.');
+      setErrorMessage(t.postErr.readFail);
     } finally {
       setIsProcessingImage(false);
       if (fileInputRef.current) {
@@ -250,13 +254,8 @@ export const ListCollectibleModal: React.FC = () => {
   };
 
   const handleRemovePhoto = (index: number) => {
-    setUploadedPhotos((prev) => {
-      const updated = prev.filter((_, i) => i !== index);
-      if (updated.length === 0) {
-        setRepetitionResult(null);
-      }
-      return updated;
-    });
+    setUploadedPhotos((prev) => prev.filter((_, i) => i !== index));
+    setErrorMessage(null);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -265,28 +264,29 @@ export const ListCollectibleModal: React.FC = () => {
 
     // 1. Photo presence check
     if (!activePhoto) {
-      setErrorMessage('Please upload at least one photo of your item to proceed.');
+      setErrorMessage(t.postErr.needPhoto);
+      return;
+    }
+
+    // 1a. Plan limit: count the seller's ads that are still live (active or reserved)
+    const liveAds = userListings.filter(
+      (c) => c.status === 'in-escrow' || (c.status === 'active' && c.moderationStatus !== 'flagged')
+    ).length;
+    const maxAds = activePlanDetails.maxListings;
+    if (typeof maxAds === 'number' && liveAds >= maxAds) {
+      setErrorMessage(fmt(t.more.limitReached, { n: maxAds }));
       return;
     }
 
     // 1b. Price sanity check
     if (!Number.isFinite(priceETB) || priceETB <= 0) {
-      setErrorMessage('Please enter a valid price in Birr.');
+      setErrorMessage(t.postErr.badPrice);
       return;
     }
 
     // 2. Safety Filter Check
     if (!safetyCheck.isSafe) {
-      setErrorMessage(safetyCheck.violationReason || t.prohibitedItemWarning);
-      return;
-    }
-
-    // 3. Image Repetition check validation
-    if (repetitionResult?.isDuplicate) {
-      setErrorMessage(
-        repetitionResult.reason ||
-          'Duplicate photo detected. Agoza policy requires unique, authentic photos taken by the seller.'
-      );
+      setErrorMessage(t.prohibitedItemWarning);
       return;
     }
 
@@ -298,6 +298,9 @@ export const ListCollectibleModal: React.FC = () => {
 
     const additionalImages = uploadedPhotos.length > 1 ? uploadedPhotos.slice(1) : undefined;
 
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     const res = await addCollectible({
       title,
       category,
@@ -309,7 +312,7 @@ export const ListCollectibleModal: React.FC = () => {
       era,
       origin: `${origin}, ${city}`,
       description,
-      provenance: provenance || 'Authentic item with valid paperwork / original receipt.',
+      provenance,
       imageUrl: activePhoto,
       additionalImages,
       openToTrade,
@@ -322,7 +325,7 @@ export const ListCollectibleModal: React.FC = () => {
       seller: {
         id: currentUser ? currentUser.id : 'usr-me',
         name: currentUser ? currentUser.name : 'You (Trader)',
-        avatar: currentUser?.avatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150&auto=format&fit=crop&q=80',
+        avatar: currentUser?.avatar || '',
         location: `${origin}, ${city}`,
         city: city || 'Addis Ababa',
         phone: currentUser?.phone || '',
@@ -332,9 +335,11 @@ export const ListCollectibleModal: React.FC = () => {
         memberSince: (currentUser?.createdAt || new Date().toISOString()).slice(0, 4),
         rating: 0,
         totalTrades: 0,
-        badge: 'Verified Trader',
-        responseRate: 'Under 10 mins',
+        responseRate: '',
       },
+    }).finally(() => {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     });
 
     if (!res.success) {
@@ -359,13 +364,6 @@ export const ListCollectibleModal: React.FC = () => {
     setCreatedItemId(res.id || null);
     setIsSuccess(true);
 
-    // If no similar items exist at different prices, close automatically after 1.5s
-    if (intel.similarCount === 0) {
-      setTimeout(() => {
-        setIsSuccess(false);
-        setIsListModalOpen(false);
-      }, 1500);
-    }
   };
 
   return (
@@ -381,8 +379,7 @@ export const ListCollectibleModal: React.FC = () => {
           </div>
           <button
             onClick={() => setIsListModalOpen(false)}
-            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer"
-          >
+            className="p-1.5 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -396,39 +393,13 @@ export const ListCollectibleModal: React.FC = () => {
                 <div className="p-3.5 rounded-2xl bg-red-100 dark:bg-red-950/70 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-200 text-xs flex items-start gap-2.5 shadow-sm">
                   <ShieldAlert className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-bold block mb-0.5">Safety Compliance Violation</span>
-                    <span>{safetyCheck.violationReason}</span>
+                    <span className="font-bold block mb-0.5">{t.postErr.safetyTitle}</span>
+                    <span>{t.prohibitedItemWarning}</span>
                   </div>
                 </div>
               )}
 
-              {/* Repetition Alert Banner (if duplicate photo detected) */}
-              {repetitionResult?.isDuplicate && (
-                <div className="p-3.5 rounded-2xl bg-slate-100 dark:bg-amber-950/70 border border-slate-200 dark:border-amber-800 text-slate-800 dark:text-amber-200 text-xs flex items-start gap-2.5 shadow-sm animate-pulse">
-                  <AlertTriangle className="w-5 h-5 text-emerald-700 dark:text-amber-400 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold block mb-0.5">Repetition Detected (Duplicate Photo)</span>
-                    <span className="text-[11px] block">{repetitionResult.reason}</span>
-                    <span className="text-[10px] text-slate-800 dark:text-amber-300/80 mt-1 block">
-                      {t.post.photoUnique}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Unique Photo Verified Banner */}
-              {repetitionResult && !repetitionResult.isDuplicate && (
-                <div className="p-3 rounded-2xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xs">
-                  <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="font-medium">
-                      ✓ {t.post.photoOk}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {errorMessage && !repetitionResult?.isDuplicate && (
+              {errorMessage && (
                 <div className="p-3 rounded-2xl bg-red-100 dark:bg-red-950/60 border border-red-300 dark:border-red-800 text-red-800 dark:text-red-300 text-xs flex items-center gap-2 shadow-xs">
                   <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{errorMessage}</span>
@@ -443,6 +414,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <input
                   type="text"
                   placeholder={t.post.titlePh}
+                  maxLength={200}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -508,7 +480,7 @@ export const ListCollectibleModal: React.FC = () => {
                       className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-4 py-2.5 text-sm font-mono font-bold text-slate-900 dark:text-[#f5f6f8] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
                       required
                     />
-                    <div className="absolute right-3 top-2.5 text-xs text-slate-400 font-mono">
+                    <div className="absolute right-3 top-2.5 text-xs text-slate-500 font-mono dark:text-[#a8907f]">
                       {priceETB > 0 ? `≈ ${formatPrice(priceETB)}` : ''}
                     </div>
                   </div>
@@ -639,17 +611,18 @@ export const ListCollectibleModal: React.FC = () => {
                           aspectRatio="aspect-[16/9]"
                           size="md"
                           allowZoom={true}
+                          zoomButtonClass="top-2.5 right-14"
                           showOverlayPattern={true}
                           watermarkLabel="አጎዛ Agoza"
                           itemTitle={title || 'New Listing Photo'}
                         />
-                        <div className="absolute top-2.5 left-2.5 bg-black/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">
+                        <div className="absolute top-2.5 left-2.5 z-20 bg-black/75 backdrop-blur-xs text-white text-[10px] px-2 py-0.5 rounded-md font-semibold">
                           {t.post.primary}
                         </div>
                         <button
                           type="button"
                           onClick={() => handleRemovePhoto(0)}
-                          className="absolute top-2.5 right-2.5 p-1.5 rounded-lg bg-red-600/85 hover:bg-red-700 text-white cursor-pointer transition-colors shadow"
+                          className="absolute top-2.5 right-2.5 z-20 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-red-700 hover:bg-red-700 text-white cursor-pointer transition-colors shadow"
                           title={t.post.removePhoto}
                           aria-label={t.post.removePhoto}
                         >
@@ -666,15 +639,15 @@ export const ListCollectibleModal: React.FC = () => {
                               className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-[#4d3424] aspect-square group"
                             >
                               <img src={photo} alt="" className="w-full h-full object-cover" />
-                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-1">
-                                <button
-                                  type="button"
-                                  onClick={() => handleRemovePhoto(index + 1)}
-                                  className="p-1 rounded bg-red-600 text-white"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                onClick={() => handleRemovePhoto(index + 1)}
+                                className="absolute top-1 right-1 w-8 h-8 flex items-center justify-center rounded-lg bg-red-700 hover:bg-red-600 text-white cursor-pointer shadow"
+                                title={t.post.removePhoto}
+                                aria-label={t.post.removePhoto}
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
                           ))}
                         </div>
@@ -690,7 +663,6 @@ export const ListCollectibleModal: React.FC = () => {
                       value={customUrl}
                       onChange={(e) => {
                         setCustomUrl(e.target.value);
-                        setRepetitionResult(null);
                       }}
                       className="w-full bg-white dark:bg-[#20150d] border border-slate-200 dark:border-[#4d3424] rounded-xl px-4 py-2 text-xs text-slate-900 dark:text-[#fbf5ef] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#d4a373]"
                     />
@@ -706,6 +678,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <textarea
                   rows={3}
                   placeholder={t.post.detailsPh}
+                  maxLength={5000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059] resize-none"
@@ -733,10 +706,11 @@ export const ListCollectibleModal: React.FC = () => {
 
               {/* Designated Safe Hub */}
               <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
+                <label htmlFor="post-hub" className="block text-xs font-bold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-1.5">
                   {t.post.hub} *
                 </label>
                 <select
+                  id="post-hub"
                   value={safeMeetupSpot}
                   onChange={(e) => setSafeMeetupSpot(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-3 py-2.5 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -751,7 +725,7 @@ export const ListCollectibleModal: React.FC = () => {
 
               <p className="text-[11px] text-slate-500 dark:text-[#a8907f] flex items-center gap-1.5">
                 <Share2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.post.shareNote}</span>
+                <span>{t.share.note}</span>
               </p>
 
               {/* Submit CTA */}
@@ -760,15 +734,15 @@ export const ListCollectibleModal: React.FC = () => {
                   type="submit"
                   disabled={
                     duplicateCheck.isDuplicate ||
-                    repetitionResult?.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                   }
                   className={`w-full py-3 px-4 text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                     duplicateCheck.isDuplicate ||
-                    repetitionResult?.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                       ? 'bg-slate-300 dark:bg-[#473020] text-slate-500 cursor-not-allowed'
                       : 'bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] cursor-pointer active:scale-98'
                   }`}
@@ -777,8 +751,6 @@ export const ListCollectibleModal: React.FC = () => {
                   <span>
                     {!safetyCheck.isSafe
                       ? t.post.btnProhibited
-                      : repetitionResult?.isDuplicate
-                      ? t.post.btnDupPhoto
                       : duplicateCheck.isDuplicate
                       ? t.post.btnDupItem
                       : isProcessingImage
@@ -805,21 +777,16 @@ export const ListCollectibleModal: React.FC = () => {
                 </div>
               </div>
 
-              {/* Share previews (no claims about audiences or auto-posting) */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs flex items-center justify-between gap-3">
-                <strong className="text-slate-900 dark:text-white flex items-center gap-2">
-                  <Radio className="w-4 h-4 text-[#0088cc]" aria-hidden="true" />
-                  {t.post.shareTitle}
-                </strong>
-                <button
-                  type="button"
-                  onClick={() => setIsSocialModalOpen(true)}
-                  className="px-2.5 py-1 bg-[#0088cc] hover:bg-[#0077b5] text-white rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer shadow-xs"
-                >
-                  <Share2 className="w-3 h-3" />
-                  <span>{t.post.shareBtn}</span>
-                </button>
-              </div>
+              {/* Share the new listing */}
+              {createdItemId && (
+                <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs space-y-2">
+                  <strong className="text-slate-900 dark:text-white flex items-center gap-2">
+                    <Radio className="w-4 h-4 text-[#0088cc]" aria-hidden="true" />
+                    {t.post.shareTitle}
+                  </strong>
+                  <ShareButtons itemId={createdItemId} title={title} price={formatPrice(priceUpdatedTo || priceETB)} />
+                </div>
+              )}
 
               {/* Price Suggestion & Transparency Banner */}
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24] space-y-3">
@@ -841,25 +808,25 @@ export const ListCollectibleModal: React.FC = () => {
                 {/* Market Benchmark Range */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 p-3 bg-white dark:bg-[#1e130c] rounded-xl border border-slate-200 dark:border-[#473020] text-xs font-mono">
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Your Listing</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Your Listing</span>
                     <span className="font-bold text-slate-900 dark:text-white">
                       {formatPrice(priceUpdatedTo || priceETB)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Lowest on Agoza</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Lowest on Agoza</span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-400">
                       {formatPrice(marketReport.lowestPrice)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Market Average</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Market Average</span>
                     <span className="font-bold text-slate-700 dark:text-slate-300">
                       {formatPrice(marketReport.averageMarketPrice)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-slate-400 block">Suggested Competitive</span>
+                    <span className="text-[10px] text-slate-500 block dark:text-[#a8907f]">Suggested Competitive</span>
                     <span className="font-bold text-[#1b5e20] dark:text-[#c5a059]">
                       {formatPrice(marketReport.recommendedCompetitivePrice)}
                     </span>
@@ -895,13 +862,13 @@ export const ListCollectibleModal: React.FC = () => {
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5">
+                          <div className="flex items-center gap-2 text-[11px] text-slate-500 mt-0.5 dark:text-[#a8907f]">
                             <span>Condition: {sugg.item.condition}</span>
                             <span>·</span>
                             <span
                               className={`font-mono font-bold ${
                                 sugg.priceDifferenceETB < 0
-                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
                                   : 'text-slate-600 dark:text-slate-400'
                               }`}
                             >
@@ -931,7 +898,7 @@ export const ListCollectibleModal: React.FC = () => {
                 {/* Price Adjustment Suggestion & Actions */}
                 {priceUpdatedTo ? (
                   <div className="p-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs flex items-center gap-2 font-bold">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                     <span>Listing price updated to competitive rate of {formatPrice(priceUpdatedTo)}!</span>
                   </div>
                 ) : marketReport.hasPriceDiscrepancy ? (
@@ -980,15 +947,20 @@ export const ListCollectibleModal: React.FC = () => {
           ) : (
             /* Standard Success Confirmation (when no similar items found) */
             <div className="text-center py-12 space-y-4">
-              <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-600 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-14 h-14 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-600 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <Check className="w-7 h-7 stroke-[2.5]" />
               </div>
               <h4 className="font-cinzel text-lg font-bold text-slate-900 dark:text-[#f5f6f8]">
                 {t.post.successTitle}
               </h4>
-              <p className="text-xs text-slate-500 max-w-xs mx-auto">
+              <p className="text-xs text-slate-500 max-w-xs mx-auto dark:text-[#a8907f]">
                 {t.post.successBody}
               </p>
+              {createdItemId && (
+                <div className="flex justify-center">
+                  <ShareButtons itemId={createdItemId} title={title} price={formatPrice(priceETB)} />
+                </div>
+              )}
               <button
                 type="button"
                 onClick={() => setIsListModalOpen(false)}

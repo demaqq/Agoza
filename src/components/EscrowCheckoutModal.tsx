@@ -1,10 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ProductImage } from './ProductImage';
 import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { SAFE_HUBS } from '../data/mockData';
 import { ShieldCheck, X, Check, Lock, Building2, Truck, Key } from 'lucide-react';
 import { fmt } from '../i18n/translations';
+import { PAYMENTS_ENABLED } from '../config/features';
 
 export const EscrowCheckoutModal: React.FC = () => {
   const {
@@ -14,7 +15,10 @@ export const EscrowCheckoutModal: React.FC = () => {
     formatPrice,
     createEscrowOrder,
     escrowOrders,
+    collectibles,
     currentUser,
+    isOwnListing,
+    live,
     t,
   } = useMarketplace();
   const e = t.escrow;
@@ -22,10 +26,12 @@ export const EscrowCheckoutModal: React.FC = () => {
   const [handoffMethod, setHandoffMethod] = useState<'safe-hub-meetup' | 'secure-escrow-courier'>(
     'safe-hub-meetup'
   );
-  const [selectedHub, setSelectedHub] = useState(SAFE_HUBS[0]?.name || 'CBE Main Tower Hub (Bole)');
+  const [selectedHub, setSelectedHub] = useState(SAFE_HUBS[0]?.name || 'Churchill Avenue Meetup Point');
   const [paymentMethod, setPaymentMethod] = useState<'telebirr' | 'cbe-birr' | 'bank-wire' | 'card'>('telebirr');
   const [isProcessing, setIsProcessing] = useState(false);
   const [confirmedOrderId, setConfirmedOrderId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
   const inspectionCode = escrowOrders.find((o) => o.id === confirmedOrderId)?.inspectionCode ?? null;
 
   // Start fresh each time the dialog opens (Escape/backdrop close used to leave the confirmation showing).
@@ -33,16 +39,23 @@ export const EscrowCheckoutModal: React.FC = () => {
     if (isEscrowModalOpen) {
       setConfirmedOrderId(null);
       setIsProcessing(false);
+      setFailed(false);
     }
+    // Closing the dialog (button, Escape, backdrop) stops a purchase that has not started.
+    return () => clearTimeout(timer.current);
   }, [isEscrowModalOpen]);
 
-  useDialog(isEscrowModalOpen && !!selectedCollectible, () => setIsEscrowModalOpen(false));
+  useDialog(isEscrowModalOpen && !!selectedCollectible, () => handleClose());
   if (!isEscrowModalOpen || !selectedCollectible) return null;
+
+  const available = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status === 'active';
+  const own = isOwnListing(selectedCollectible);
 
   const handleConfirmEscrow = () => {
     setIsProcessing(true);
-    setTimeout(() => {
-      const orderId = createEscrowOrder({
+    setFailed(false);
+    timer.current = window.setTimeout(async () => {
+      const created = await createEscrowOrder({
         collectibleId: selectedCollectible.id,
         collectibleTitle: selectedCollectible.title,
         collectibleImage: selectedCollectible.imageUrl,
@@ -53,18 +66,26 @@ export const EscrowCheckoutModal: React.FC = () => {
         buyerName: currentUser?.name || 'You',
         handoffMethod,
         selectedHub,
-        paymentMethod,
+        paymentMethod: PAYMENTS_ENABLED ? paymentMethod : 'in-person',
+      }).catch((err) => {
+        console.warn('Purchase failed:', err);
+        return null;
       });
 
-      setConfirmedOrderId(orderId);
       setIsProcessing(false);
-    }, 1200);
+      if (!created) {
+        setFailed(true); // reserved by someone else meanwhile, or no connection
+        return;
+      }
+      setConfirmedOrderId(created.id);
+    }, live ? 0 : 1200);
   };
 
-  const handleClose = () => {
+  function handleClose() {
+    if (live && isProcessing) return; // the reservation is already being written
     setIsEscrowModalOpen(false);
     setConfirmedOrderId(null);
-  };
+  }
 
   return (
     <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/85 backdrop-blur-xs overflow-y-auto">
@@ -128,7 +149,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step2B}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-[#251810] border border-slate-200 dark:border-[#473020]">
-                    <span className="font-mono text-xs font-bold text-emerald-600 dark:text-[#48bb78] block mb-1">03. {e.step3T}</span>
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-[#48bb78] block mb-1">03. {e.step3T}</span>
                     <p className="text-[11px] text-slate-600 dark:text-[#a8907f]">{e.step3B}</p>
                   </div>
                 </div>
@@ -139,7 +160,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
                   {e.methodLabel}
                 </label>
-                <div className="grid grid-cols-2 gap-3">
+                <div className={`grid ${PAYMENTS_ENABLED ? 'grid-cols-2' : 'grid-cols-1'} gap-3`}>
                   <button
                     type="button"
                     onClick={() => setHandoffMethod('safe-hub-meetup')}
@@ -156,7 +177,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                     <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.meetupDesc}</p>
                   </button>
 
-                  <button
+                  {PAYMENTS_ENABLED && <button
                     type="button"
                     onClick={() => setHandoffMethod('secure-escrow-courier')}
                     className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
@@ -170,7 +191,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                       <span>{e.courier}</span>
                     </div>
                     <p className="text-[11px] text-slate-500 dark:text-[#a8907f]">{e.courierDesc}</p>
-                  </button>
+                  </button>}
                 </div>
               </div>
 
@@ -194,8 +215,8 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
               )}
 
-              {/* Payment Methods */}
-              <div>
+              {/* Payment Methods (hidden until real payments exist) */}
+              {PAYMENTS_ENABLED && <div>
                 <label className="block text-xs font-semibold text-slate-700 dark:text-[#a8907f] uppercase tracking-wider mb-2">
                   {e.payLabel}
                 </label>
@@ -217,11 +238,11 @@ export const EscrowCheckoutModal: React.FC = () => {
                       }`}
                     >
                       <span className="block font-medium truncate">{p.name}</span>
-                      <span className="text-[10px] text-slate-400 dark:text-[#a8907f]">{p.sub}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-[#a8907f]">{p.sub}</span>
                     </button>
                   ))}
                 </div>
-              </div>
+              </div>}
 
               {/* Pricing breakdown */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs space-y-1.5 font-mono">
@@ -231,7 +252,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-slate-600 dark:text-[#a8907f]">
                   <span>{e.feeLabel}</span>
-                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{e.feeValue}</span>
+                  <span className="text-emerald-700 dark:text-emerald-400 font-semibold">{e.feeValue}</span>
                 </div>
                 <div className="flex justify-between text-slate-900 dark:text-[#f5f6f8] font-bold pt-2 border-t border-slate-200 dark:border-[#473020] text-sm">
                   <span>{e.total}</span>
@@ -239,12 +260,18 @@ export const EscrowCheckoutModal: React.FC = () => {
                 </div>
               </div>
 
+              {(own || failed || !available) && (
+                <p role="status" className="p-3 rounded-xl bg-amber-50 dark:bg-[#2d1c12] border border-amber-300 dark:border-[#5a3a24] text-xs text-slate-800 dark:text-[#ede0d4]">
+                  {own ? t.live.ownItem : available ? t.live.unavailable : t.avail.reservedNote}
+                </p>
+              )}
+
               {/* Submit CTA */}
               <button
                 type="button"
                 onClick={handleConfirmEscrow}
-                disabled={isProcessing}
-                className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2"
+                disabled={isProcessing || !available || own}
+                className="w-full py-3 px-4 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] active:bg-[#1b5e20] text-white dark:text-[#1e130c] font-bold text-sm rounded-xl transition-all shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isProcessing ? (
                   <span>{e.processing}</span>
@@ -259,7 +286,7 @@ export const EscrowCheckoutModal: React.FC = () => {
           ) : (
             /* Confirmation View */
             <div className="text-center py-6 space-y-6">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400 dark:border-emerald-600 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 border border-emerald-400 dark:border-emerald-600 text-emerald-700 dark:text-emerald-400 flex items-center justify-center mx-auto">
                 <Check className="w-8 h-8 stroke-[2.5]" />
               </div>
 
@@ -280,7 +307,7 @@ export const EscrowCheckoutModal: React.FC = () => {
                   </span>
                   <span className="font-mono text-[10px] text-emerald-700 dark:text-amber-400 font-bold">{e.noShare}</span>
                 </div>
-                <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-600 dark:text-emerald-400 tracking-wider">
+                <div className="font-mono text-xl font-bold text-center py-2.5 bg-white dark:bg-[#1a1009] rounded-lg border border-slate-200 dark:border-[#473020] text-emerald-700 dark:text-emerald-400 tracking-wider">
                   {inspectionCode}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-[#a8907f] mt-3">

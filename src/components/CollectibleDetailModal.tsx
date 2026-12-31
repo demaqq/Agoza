@@ -1,10 +1,14 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { relativeTime } from '../utils/time';
+import { useDialog } from '../hooks/useDialog';
+import { Avatar } from './Avatar';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { ImageWatermark } from './ImageWatermark';
 import { VerifiedBadge } from './VerifiedBadge';
 import { ProductImage } from './ProductImage';
 import { fmt } from '../i18n/translations';
 import { getMarketPriceIntelligence } from '../utils/marketPriceIntelligence';
+import { shareUrlForListing } from '../utils/listingUrl';
 import {
   X,
   ShieldCheck,
@@ -40,9 +44,13 @@ export const CollectibleDetailModal: React.FC = () => {
     getSellerTrustScore,
     getSellerReviews,
     addReview,
+    canReviewSeller,
+    isOwnListing,
+    isReservedByMe,
     escrowOrders,
     currentUser,
     t,
+    language,
   } = useMarketplace();
   const d = t.detail;
 
@@ -68,15 +76,7 @@ export const CollectibleDetailModal: React.FC = () => {
     setCopiedLink(false);
   }, [selectedId]);
 
-  // Close on Escape
-  useEffect(() => {
-    if (!selectedId) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setSelectedCollectible(null);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selectedId, setSelectedCollectible]);
+  useDialog(Boolean(selectedId), () => setSelectedCollectible(null));
 
   // Similar items market price comparison
   const marketIntel = useMemo(() => {
@@ -85,6 +85,12 @@ export const CollectibleDetailModal: React.FC = () => {
   }, [selectedCollectible, collectibles]);
 
   if (!selectedCollectible) return null;
+
+  // selectedCollectible is a snapshot; read the live status so a purchase made from
+  // this screen immediately shows the item as reserved.
+  const liveStatus = (collectibles.find((c) => c.id === selectedCollectible.id) || selectedCollectible).status;
+
+  const own = isOwnListing(selectedCollectible);
 
   const sellerTrust = getSellerTrustScore(selectedCollectible.seller.id);
   const sellerReviews = getSellerReviews(selectedCollectible.seller.id);
@@ -116,17 +122,24 @@ export const CollectibleDetailModal: React.FC = () => {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
+    const url = shareUrlForListing(window.location.origin, selectedCollectible.id);
     // Native share sheet on phones (Telegram, WhatsApp…), clipboard elsewhere.
     if (navigator.share) {
       try {
         await navigator.share({ title: selectedCollectible.title, text: formatPrice(selectedCollectible.priceETB), url });
         return;
-      } catch {
-        /* user cancelled — fall through to copy */
+      } catch (err) {
+        // Closing the share sheet isn't a failure: don't copy or say "copied".
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        /* share unavailable (e.g. not allowed here) — fall through to copy */
       }
     }
-    navigator.clipboard?.writeText(url).catch(() => {});
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(url);
+    } catch {
+      return; // copying was refused: don't claim the link was copied
+    }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -148,19 +161,17 @@ export const CollectibleDetailModal: React.FC = () => {
         className="relative w-full max-w-4xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col transition-colors">
         {/* Top Modal Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009]">
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-[#a8907f]">
-            <span className="font-bold text-[#1b5e20] dark:text-[#c5a059] uppercase tracking-wider text-[11px]">
+          <div className="flex flex-1 min-w-0 items-center gap-2 mr-3 text-xs text-slate-500 dark:text-[#a8907f]">
+            <span className="truncate font-bold text-[#1b5e20] dark:text-[#c5a059] uppercase tracking-wider text-[11px]">
               {t.categoryNames[selectedCollectible.category] || selectedCollectible.category}
             </span>
-            <span aria-hidden="true">·</span>
-            <span>ID: {selectedCollectible.id}</span>
-            <span aria-hidden="true">·</span>
+            <span className="hidden sm:inline font-mono whitespace-nowrap">· {selectedCollectible.id.slice(0, 11)}</span>
             {selectedCollectible.authenticityGuaranteed && (
               <VerifiedBadge variant="listing" size="xs" label={t.card.verifiedListing} />
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               onClick={() => toggleWatchlist(selectedCollectible.id)}
               className={`p-2 rounded-xl border transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center ${
@@ -192,7 +203,8 @@ export const CollectibleDetailModal: React.FC = () => {
             <button
               onClick={handleClose}
               className="p-2 rounded-xl bg-white dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#5a3a24] transition-colors cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
-            >
+            aria-label={t.common.close}
+          >
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -241,7 +253,7 @@ export const CollectibleDetailModal: React.FC = () => {
               )}
 
               <div className="flex items-center gap-1.5 text-[11px] font-mono text-emerald-700 dark:text-amber-400 bg-slate-50 dark:bg-amber-950/40 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-amber-700/50">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 <span>{d.inspectHint}</span>
               </div>
             </div>
@@ -257,7 +269,7 @@ export const CollectibleDetailModal: React.FC = () => {
                 </p>
               </div>
 
-              <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
+              {selectedCollectible.provenance && <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-[#e2c17c] mb-1.5">
                   <Award className="w-4 h-4 text-[#1b5e20] dark:text-[#c5a059]" />
                   <span>{d.warrantyTitle}</span>
@@ -265,7 +277,7 @@ export const CollectibleDetailModal: React.FC = () => {
                 <p className="text-xs text-slate-600 dark:text-[#c4b19f] leading-relaxed">
                   {selectedCollectible.provenance}
                 </p>
-              </div>
+              </div>}
 
               {/* Trade Interests */}
               {selectedCollectible.openToTrade && (
@@ -297,7 +309,7 @@ export const CollectibleDetailModal: React.FC = () => {
                   <MapPin className="w-3.5 h-3.5 text-amber-500" />
                   <span>{selectedCollectible.origin}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono">{selectedCollectible.listedAt}</span>
+                  <span className="font-mono">{relativeTime(selectedCollectible.listedAt, language)}</span>
                 </div>
                 <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-[#f5f6f8] leading-snug">
                   {selectedCollectible.title}
@@ -332,7 +344,7 @@ export const CollectibleDetailModal: React.FC = () => {
                   </div>
                   <div className="flex items-center justify-between">
                     <span>{d.inspection}:</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400 text-[11px]">{d.inspectionReady}</span>
+                    <span className="font-semibold text-emerald-700 dark:text-emerald-400 text-[11px]">{d.inspectionReady}</span>
                   </div>
                 </div>
               </div>
@@ -359,15 +371,15 @@ export const CollectibleDetailModal: React.FC = () => {
                   {/* Market Benchmark Range */}
                   <div className="flex items-center justify-between text-[10px] p-2 bg-white dark:bg-[#1e130c] rounded-xl border border-slate-200 dark:border-[#382214] font-mono">
                     <div>
-                      <span className="text-slate-400 block">{d.lowest}</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{formatPrice(marketIntel.lowestPrice)}</span>
+                      <span className="text-slate-500 block dark:text-[#a8907f]">{d.lowest}</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatPrice(marketIntel.lowestPrice)}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">{d.average}</span>
+                      <span className="text-slate-500 block dark:text-[#a8907f]">{d.average}</span>
                       <span className="font-bold text-slate-700 dark:text-slate-300">{formatPrice(marketIntel.averageMarketPrice)}</span>
                     </div>
                     <div>
-                      <span className="text-slate-400 block">{d.stance}</span>
+                      <span className="text-slate-500 block dark:text-[#a8907f]">{d.stance}</span>
                       <span className="font-bold text-emerald-700 dark:text-amber-400 uppercase">
                         {marketIntel.pricePosition === 'below-market' ? d.below : marketIntel.pricePosition === 'above-market' ? d.above : d.fair}
                       </span>
@@ -376,7 +388,7 @@ export const CollectibleDetailModal: React.FC = () => {
 
                   {/* Comparative Listings */}
                   <div className="space-y-2">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                    <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block dark:text-[#a8907f]">
                       {d.compareTitle}
                     </span>
                     {marketIntel.suggestions.slice(0, 2).map((sugg) => (
@@ -404,12 +416,12 @@ export const CollectibleDetailModal: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-1.5 text-[10px] mt-0.5">
-                              <span className="text-slate-500">{t.conditions[sugg.item.condition] || sugg.item.condition}</span>
-                              <span className="text-slate-400">·</span>
+                              <span className="text-slate-500 dark:text-[#a8907f]">{t.conditions[sugg.item.condition] || sugg.item.condition}</span>
+                              <span className="text-slate-500 dark:text-[#a8907f]">·</span>
                               <span
                                 className={`font-mono font-bold ${
                                   sugg.priceDifferenceETB < 0
-                                    ? 'text-emerald-600 dark:text-emerald-400'
+                                    ? 'text-emerald-700 dark:text-emerald-400'
                                     : 'text-slate-600 dark:text-slate-400'
                                 }`}
                               >
@@ -446,7 +458,15 @@ export const CollectibleDetailModal: React.FC = () => {
                 </div>
               )}
 
-              {/* Transaction Action Trio */}
+              {/* Transaction Action Trio (only while the item is still available) */}
+              {own && liveStatus === 'active' ? (
+                <p role="status" className="p-3.5 rounded-xl border border-amber-300 dark:border-[#5a3a24] bg-amber-50 dark:bg-[#2d1c12] text-xs text-slate-800 dark:text-[#ede0d4]">{t.live.ownItem}</p>
+              ) : liveStatus !== 'active' ? (
+                <div role="status" className="p-3.5 rounded-xl border border-amber-300 dark:border-[#5a3a24] bg-amber-50 dark:bg-[#2d1c12] text-xs text-slate-800 dark:text-[#ede0d4]">
+                  <strong className="block mb-0.5">{liveStatus === 'sold' ? t.avail.sold : t.avail.reserved}</strong>
+                  <span>{liveStatus === 'sold' ? t.avail.soldNote : isReservedByMe(selectedCollectible.id) ? t.live.reservedByYou : t.avail.reservedNote}</span>
+                </div>
+              ) : (
               <div className="space-y-2.5">
                 <button
                   onClick={() => setIsEscrowModalOpen(true)}
@@ -475,22 +495,19 @@ export const CollectibleDetailModal: React.FC = () => {
                   ) : (
                     <button
                       disabled
-                      className="py-2.5 px-3 bg-slate-100 dark:bg-[#251810] text-slate-400 text-xs rounded-xl border border-slate-200 dark:border-[#473020] text-center cursor-not-allowed min-h-[44px]"
+                      className="py-2.5 px-3 bg-slate-100 dark:bg-[#251810] text-slate-500 text-xs rounded-xl border border-slate-200 dark:border-[#473020] text-center cursor-not-allowed min-h-[44px] dark:text-[#a8907f]"
                     >
                       {d.swapsClosed}
                     </button>
                   )}
                 </div>
               </div>
+              )}
 
               {/* Seller Card (Jiji Ethiopia Style with Direct Call & Chat) */}
               <div className="bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] rounded-2xl p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <img
-                    src={selectedCollectible.seller.avatar}
-                    alt={selectedCollectible.seller.name}
-                    className="w-12 h-12 rounded-full object-cover border border-slate-300 dark:border-[#5a3a24]"
-                  />
+                  <Avatar src={selectedCollectible.seller.avatar} name={selectedCollectible.seller.name} className="w-12 h-12" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-bold text-sm text-slate-900 dark:text-[#f2f3f7] truncate">
@@ -498,26 +515,23 @@ export const CollectibleDetailModal: React.FC = () => {
                       </span>
                       {selectedCollectible.seller.verifiedKyc && <VerifiedBadge variant="seller" size="xs" label={t.card.verifiedSeller} />}
                     </div>
-                    <p className="text-xs text-[#1b5e20] dark:text-[#c5a059] font-medium mt-0.5">
-                      {selectedCollectible.seller.badge}
-                    </p>
                   </div>
 
-                  <button
+                  {!own && <button
                     onClick={() => openChatForCollectible(selectedCollectible)}
                     className="p-3 bg-[#1b5e20] dark:bg-[#473020] hover:bg-[#25732b] text-white rounded-xl transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
                     title={d.messageSeller}
                     aria-label={d.messageSeller}
                   >
                     <MessageSquare className="w-4 h-4" />
-                  </button>
+                  </button>}
                 </div>
 
                 {/* Seller rating: only real review data, no invented scores */}
                 <div className="mt-3 p-3 bg-white dark:bg-[#1a1009] rounded-xl border border-slate-200 dark:border-[#473020] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Shield className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <Shield className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                       <span className="font-bold text-xs text-slate-800 dark:text-white">{d.ratingTitle}</span>
                     </div>
                     <button
@@ -552,13 +566,13 @@ export const CollectibleDetailModal: React.FC = () => {
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {fmt(d.buyerReviews, { n: sellerReviews.length })}
                         </span>
-                        <button
+                        {!own && canReviewSeller(selectedCollectible.seller.id) && <button
                           type="button"
                           onClick={() => setShowReviewForm(!showReviewForm)}
                           className="text-[10px] font-bold text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer"
                         >
                           {showReviewForm ? d.cancel : d.writeReview}
-                        </button>
+                        </button>}
                       </div>
 
                       {reviewSubmitted && (
@@ -598,6 +612,7 @@ export const CollectibleDetailModal: React.FC = () => {
                           <textarea
                             rows={2}
                             placeholder={d.reviewPlaceholder}
+                            maxLength={2000}
                             value={commentInput}
                             onChange={(e) => setCommentInput(e.target.value)}
                             className="w-full bg-white dark:bg-[#1e130c] border border-slate-200 dark:border-[#5a3a24] rounded-lg p-2 text-xs text-slate-900 dark:text-white resize-none focus:outline-none focus:border-[#1b5e20]"
@@ -616,7 +631,7 @@ export const CollectibleDetailModal: React.FC = () => {
                       {/* Existing Reviews */}
                       <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                         {sellerReviews.length === 0 ? (
-                          <p className="text-[11px] text-slate-500 italic text-center py-2">
+                          <p className="text-[11px] text-slate-500 italic text-center py-2 dark:text-[#a8907f]">
                             {d.noReviews}
                           </p>
                         ) : (
@@ -633,7 +648,7 @@ export const CollectibleDetailModal: React.FC = () => {
                                   {[...Array(rev.rating)].map((_, i) => (
                                     <Star key={i} className="w-3 h-3 fill-current" />
                                   ))}
-                                  <span className="text-slate-400 ml-1 text-[9px]">{rev.date}</span>
+                                  <span className="text-slate-500 ml-1 text-[9px] dark:text-[#a8907f]">{relativeTime(rev.date, language)}</span>
                                 </div>
                               </div>
                               <p className="text-slate-600 dark:text-slate-300">{rev.comment}</p>
@@ -658,7 +673,7 @@ export const CollectibleDetailModal: React.FC = () => {
                   ) : (
                     <div className="p-3 bg-white dark:bg-[#382214] rounded-xl border border-slate-200 dark:border-[#473020] text-xs space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-500">Phone:</span>
+                        <span className="text-slate-500 dark:text-[#a8907f]">Phone:</span>
                         <a
                           href={`tel:${selectedCollectible.seller.phone}`}
                           className="font-mono text-[#1b5e20] dark:text-emerald-400 font-bold hover:underline"
@@ -668,7 +683,7 @@ export const CollectibleDetailModal: React.FC = () => {
                       </div>
                       {selectedCollectible.seller.telegramHandle && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-500">Telegram:</span>
+                          <span className="text-slate-500 dark:text-[#a8907f]">Telegram:</span>
                           <span className="text-blue-500 font-mono font-medium">
                             {selectedCollectible.seller.telegramHandle}
                           </span>
@@ -683,15 +698,15 @@ export const CollectibleDetailModal: React.FC = () => {
               <div className="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 dark:bg-[#251810] border border-slate-200 dark:border-[#473020] text-xs">
                 <MapPin className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-bold text-slate-800 dark:text-[#f0f1f5] block">Designated Safe Trade Hub:</span>
+                  <span className="font-bold text-slate-800 dark:text-[#f0f1f5] block">{t.extra.safeHub}</span>
                   <span className="text-slate-600 dark:text-[#c4b19f]">{selectedCollectible.safeMeetupSpot}</span>
                 </div>
               </div>
             </div>
 
             {/* Buyer Protection Guarantee */}
-            <div className="pt-3 border-t border-slate-100 dark:border-[#382214] text-[11px] text-slate-500 flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-[#48bb78] shrink-0" />
+            <div className="pt-3 border-t border-slate-100 dark:border-[#382214] text-[11px] text-slate-500 flex items-center gap-2 dark:text-[#a8907f]">
+              <ShieldCheck className="w-4 h-4 text-emerald-700 dark:text-[#48bb78] shrink-0" />
               <span>
                 {d.footer}
               </span>

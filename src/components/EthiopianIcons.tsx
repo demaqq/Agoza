@@ -161,34 +161,3 @@ export const MesobIcon: React.FC<IconProps> = ({ className = 'w-4 h-4', size, ..
     <ellipse cx="12" cy="21" rx="4" ry="1" fill="#c5a059" />
   </svg>
 );
-
-// 5. Historic Coptic Cross (የኢትዮጵያ መስቀል)
-export const CopticCrossIcon: React.FC<IconProps> = ({ className = 'w-4 h-4', size, ...props }) => (
-  <svg
-    viewBox="0 0 24 24"
-    fill="none"
-    width={size}
-    height={size}
-    className={className}
-    xmlns="http://www.w3.org/2000/svg"
-    {...props}
-  >
-    {/* Central cross */}
-    <path
-      d="M12 2V22M6 8H18"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="square"
-    />
-    {/* Top crosslet */}
-    <path d="M10 4H14" stroke="currentColor" strokeWidth="1.5" />
-    {/* Left arm crosslet */}
-    <path d="M7 6V10" stroke="currentColor" strokeWidth="1.5" />
-    {/* Right arm crosslet */}
-    <path d="M17 6V10" stroke="currentColor" strokeWidth="1.5" />
-    {/* Intersecting ornamental filigree ring */}
-    <circle cx="12" cy="8" r="3.2" stroke="#c5a059" strokeWidth="1.2" fill="none" />
-    {/* Lower handle base / shaft details */}
-    <path d="M9 16H15M10 19H14" stroke="#c5a059" strokeWidth="1.2" strokeLinecap="round" />
-  </svg>
-);

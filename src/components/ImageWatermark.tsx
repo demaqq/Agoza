@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
+import { useMarketplace } from '../context/MarketplaceContext';
 import { CategoryArt } from './CategoryArt';
 import { sizedImage } from '../utils/image';
 import type { CollectibleCategory } from '../types';
-import { X, ZoomIn, ZoomOut, RotateCcw, Eye, ShieldCheck } from 'lucide-react';
+import { X, ZoomIn, ZoomOut, RotateCcw, Eye } from 'lucide-react';
 import agozaLogoImg from '../assets/images/agoza_logo.svg';
 
 interface ImageWatermarkProps {
@@ -11,6 +12,8 @@ interface ImageWatermarkProps {
   className?: string;
   aspectRatio?: string;
   allowZoom?: boolean;
+  /** Position of the zoom button, for screens that put another button in that corner. */
+  zoomButtonClass?: string;
   sellerName?: string;
   itemTitle?: string;
   category?: CollectibleCategory;
@@ -27,8 +30,10 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
   className = '',
   aspectRatio = 'aspect-[4/3]',
   allowZoom = true,
+  zoomButtonClass = 'top-2.5 right-2.5',
   onImageClick,
 }) => {
+  const { t } = useMarketplace();
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
   const [imageError, setImageError] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
@@ -98,10 +103,6 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
               Agoza Marketplace
             </span>
           </div>
-          <div className="flex items-center gap-1 bg-emerald-950/80 border border-emerald-500/60 px-2 py-0.5 rounded text-[8px] sm:text-[9px] font-mono text-emerald-300 backdrop-blur-xs font-semibold">
-            <ShieldCheck className="w-2.5 h-2.5 text-emerald-400" />
-            <span>Verified</span>
-          </div>
         </div>
 
         {/* Click to Open / Zoom Indicator */}
@@ -113,11 +114,12 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
               setZoomLevel(1);
               setIsLightboxOpen(true);
             }}
-            className="absolute top-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 backdrop-blur-xs text-white p-1.5 rounded-lg cursor-pointer flex items-center gap-1 text-[10px] font-semibold border border-white/20 hover:bg-black/90 shadow-md z-10"
-            title="Inspect full image"
+            className={`absolute ${zoomButtonClass} opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity bg-black/70 backdrop-blur-xs text-white p-1.5 rounded-lg cursor-pointer flex items-center gap-1 text-[10px] font-semibold border border-white/20 hover:bg-black/90 shadow-md z-10`}
+            title={t.extra.inspectImage}
+            aria-label={t.extra.inspectImage}
           >
             <Eye className="w-3.5 h-3.5 text-amber-300" />
-            <span className="hidden sm:inline">Inspect</span>
+            <span className="hidden sm:inline">{t.card.inspect}</span>
           </button>
         )}
       </div>
@@ -177,8 +179,7 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
                   type="button"
                   onClick={() => setIsLightboxOpen(false)}
                   className="p-1.5 rounded-lg bg-red-950/60 hover:bg-red-900 border border-red-700 text-white cursor-pointer transition-colors"
-                  title="Close viewer"
-                >
+                  title="Close viewer" aria-label={t.common.close}>
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -203,11 +204,6 @@ export const ImageWatermark: React.FC<ImageWatermarkProps> = ({
                     <img src={agozaLogoImg} alt="Agoza" className="w-full h-full object-cover" />
                   </div>
                   <span className="font-cinzel font-bold text-amber-300">Agoza Marketplace</span>
-                  <span className="text-slate-300 text-[10px] font-mono hidden sm:inline">· Verified Authentication</span>
-                </div>
-                <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-400 font-semibold bg-black/60 px-2 py-0.5 rounded border border-emerald-500/40">
-                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
-                  <span>100% Protected Handshake</span>
                 </div>
               </div>
             </div>

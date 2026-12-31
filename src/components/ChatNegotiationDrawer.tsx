@@ -1,4 +1,8 @@
 import { fmt } from '../i18n/translations';
+import { relativeTime } from '../utils/time';
+import { useDialog } from '../hooks/useDialog';
+import { ProductImage } from './ProductImage';
+import { Avatar } from './Avatar';
 import React, { useState } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
@@ -25,27 +29,19 @@ export const ChatNegotiationDrawer: React.FC = () => {
     formatPrice,
     setSelectedCollectible,
     collectibles,
+    live,
+    isOwnListing,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
   const [inputMessage, setInputMessage] = useState('');
   const [inboxSearch, setInboxSearch] = useState('');
-  const [showPhoneModal, setShowPhoneModal] = useState<string | null>(null);
   const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [chatCounterPrice, setChatCounterPrice] = useState<number>(0);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsChatOpen(false);
-      }
-    };
-    if (isChatOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isChatOpen, setIsChatOpen]);
+  useDialog(isChatOpen, () => setIsChatOpen(false));
 
   // Active thread lookup (if activeChatThreadId is null, user is in the "All Chats / Inbox" view)
   const activeThread = activeChatThreadId
@@ -89,7 +85,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
   const handleSendCounterFromSlider = () => {
     if (!activeThread || !currentItem) return;
     const pct = Math.round((chatCounterPrice / currentItem.priceETB) * 100);
-    const text = `🤝 Bargain Counter-Offer: ${formatPrice(chatCounterPrice)} (${pct}% of original asking price). I am ready to conclude this deal with verified Safe Hub handoff!`;
+    const text = fmt(t.live.bargainMsg, { price: formatPrice(chatCounterPrice), pct });
     sendMessage(activeThread.id, text, {
       type: 'cash',
       amountETB: chatCounterPrice,
@@ -136,15 +132,9 @@ export const ChatNegotiationDrawer: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            {activeThread && (
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded text-[10px] font-mono bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300">
-                P2P Chat
-              </span>
-            )}
             <button
               onClick={() => setIsChatOpen(false)}
-              className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
-            >
+              className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -156,7 +146,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
             {/* Search Inbox */}
             <div className="p-3 border-b border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810]">
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3 pointer-events-none dark:text-[#a8907f]" />
                 <input
                   type="text"
                   placeholder={m.chatSearch}
@@ -178,12 +168,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   >
                     {/* Seller Avatar */}
                     <div className="relative shrink-0">
-                      <img
-                        src={thread.sellerAvatar}
-                        alt={thread.sellerName}
-                        className="w-11 h-11 rounded-full object-cover border border-slate-200 dark:border-[#5a3a24]"
-                      />
-                      <span className="w-3 h-3 rounded-full bg-emerald-500 border-2 border-white dark:border-[#1a1009] absolute -bottom-0.5 -right-0.5" />
+                      <Avatar src={thread.sellerAvatar} name={thread.sellerName} className="w-11 h-11" />
                     </div>
 
                     {/* Middle Info */}
@@ -192,8 +177,8 @@ export const ChatNegotiationDrawer: React.FC = () => {
                         <span className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate group-hover:text-[#1b5e20] dark:group-hover:text-[#c5a059]">
                           {thread.sellerName}
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono shrink-0 ml-1">
-                          {thread.lastTimestamp}
+                        <span className="text-[10px] text-slate-500 font-mono shrink-0 ml-1 dark:text-[#a8907f]">
+                          {relativeTime(thread.lastTimestamp, language)}
                         </span>
                       </div>
 
@@ -217,7 +202,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   </button>
                 ))
               ) : (
-                <div className="p-8 text-center text-xs text-slate-500">
+                <div className="p-8 text-center text-xs text-slate-500 dark:text-[#a8907f]">
                   {fmt(m.chatNone, { q: inboxSearch })}
                 </div>
               )}
@@ -226,20 +211,8 @@ export const ChatNegotiationDrawer: React.FC = () => {
         ) : (
           /* VIEW 2: ACTIVE CONVERSATION THREAD */
           <div className="flex-1 flex flex-col min-h-0">
-            {/* Header Mini Switcher for other chats */}
-            <div className="px-3 py-2 bg-slate-100 dark:bg-[#251810] border-b border-slate-200 dark:border-[#473020] flex items-center justify-between text-xs">
-              <span className="text-slate-500 dark:text-slate-400 text-[11px]">
-                Chatting with <strong className="text-slate-800 dark:text-slate-200">{activeThread.sellerName}</strong>
-              </span>
-
-              {/* View Other Chats Quick Link */}
-              <button
-                onClick={() => setActiveChatThreadId(null)}
-                className="text-xs text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer font-semibold flex items-center gap-1"
-              >
-                <span>View Other Chats ({chatThreads.length})</span>
-                <span>→</span>
-              </button>
+            <div className="px-3 py-2 bg-slate-100 dark:bg-[#251810] border-b border-slate-200 dark:border-[#473020] text-xs">
+              <strong className="text-slate-800 dark:text-slate-200">{activeThread.sellerName}</strong>
             </div>
 
             {/* Item Context Banner */}
@@ -250,11 +223,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
               className="p-3 bg-white dark:bg-[#251810] border-b border-slate-200 dark:border-[#473020] flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-[#382214] transition-colors shadow-xs"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <img
-                  src={activeThread.collectibleImage}
-                  alt={activeThread.collectibleTitle}
-                  className="w-10 h-10 rounded-lg object-cover border border-slate-200 dark:border-[#5a3a24]"
-                />
+                <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0"><ProductImage src={activeThread.collectibleImage} alt={activeThread.collectibleTitle} category={currentItem?.category} width={40} compact /></div>
                 <div className="min-w-0">
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-[#f5f6f8] truncate">
                     {activeThread.collectibleTitle}
@@ -283,18 +252,18 @@ export const ChatNegotiationDrawer: React.FC = () => {
               </div>
 
               {activeThread.messages.map((msg) => {
-                const isMe = msg.senderId === 'buyer-me' || msg.senderName === 'You';
+                const isMe = msg.senderId === 'buyer-me' || (!live && msg.senderName === 'You');
                 return (
                   <div
                     key={msg.id}
                     className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                   >
-                    <span className="text-[10px] text-slate-400 mb-1 px-1">
-                      {msg.senderName} · {msg.timestamp}
+                    <span className="text-[10px] text-slate-500 mb-1 px-1 dark:text-[#a8907f]">
+                      {msg.senderName} · {relativeTime(msg.timestamp, language)}
                     </span>
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed [overflow-wrap:anywhere] ${
                         isMe
                           ? 'bg-[#1b5e20] text-white dark:bg-[#c5a059] dark:text-[#1e130c] rounded-br-xs font-medium shadow-sm'
                           : 'bg-white dark:bg-[#2d1c12] text-slate-900 dark:text-[#edeef2] border border-slate-200 dark:border-[#473020] rounded-bl-xs shadow-xs'
@@ -317,8 +286,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   </div>
                   <button
                     onClick={() => setIsSliderOpen(false)}
-                    className="p-1 rounded-md text-slate-400 hover:text-slate-600 dark:text-[#a8907f] cursor-pointer"
-                  >
+                    className="p-1 rounded-md text-slate-500 hover:text-slate-600 dark:text-[#a8907f] cursor-pointer" aria-label={t.common.close}>
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -336,14 +304,14 @@ export const ChatNegotiationDrawer: React.FC = () => {
                   className="w-full py-2.5 px-3 bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#d4a373] dark:hover:bg-[#e0b487] text-white dark:text-[#1e130c] font-bold text-xs rounded-xl shadow transition-colors cursor-pointer flex items-center justify-center gap-1.5 min-h-[40px]"
                 >
                   <CoffeeBeansIcon className="w-4 h-4" />
-                  <span>Send Bargain Offer ({formatPrice(chatCounterPrice || Math.round(currentItem.priceETB * 0.9))})</span>
+                  <span>{fmt(t.live.sendOffer, { price: formatPrice(chatCounterPrice || Math.round(currentItem.priceETB * 0.9)) })}</span>
                 </button>
               </div>
             )}
 
             {/* Quick Negotiation Chips */}
             <div className="p-2 bg-white dark:bg-[#1a110a] border-t border-slate-200 dark:border-[#382316] flex gap-1.5 overflow-x-auto scrollbar-none text-xs">
-              {currentItem && (
+              {currentItem && currentItem.status === 'active' && !isOwnListing(currentItem) && (
                 <button
                   type="button"
                   onClick={() => setIsSliderOpen(!isSliderOpen)}
@@ -392,6 +360,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
               <input
                 type="text"
                 placeholder={fmt(m.msgPlaceholder, { name: activeThread.sellerName })}
+                maxLength={2000}
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 className="flex-1 bg-slate-100 dark:bg-[#251810] text-slate-900 dark:text-[#fbf5ef] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#422919] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#d4a373]"

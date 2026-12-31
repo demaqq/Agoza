@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { relativeTime } from '../utils/time';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Activity,
@@ -14,22 +16,13 @@ export const ActivityFeedDrawer: React.FC = () => {
     activityFeed,
     formatPrice,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
   const [filterType, setFilterType] = useState<'all' | 'escrow' | 'swap' | 'offer' | 'listing'>('all');
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsActivityFeedOpen(false);
-      }
-    };
-    if (isActivityFeedOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isActivityFeedOpen, setIsActivityFeedOpen]);
+  useDialog(isActivityFeedOpen, () => setIsActivityFeedOpen(false));
 
   if (!isActivityFeedOpen) return null;
 
@@ -57,8 +50,7 @@ export const ActivityFeedDrawer: React.FC = () => {
           </div>
           <button
             onClick={() => setIsActivityFeedOpen(false)}
-            className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
-          >
+            className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -123,9 +115,9 @@ export const ActivityFeedDrawer: React.FC = () => {
                       <span className="text-xs font-bold text-slate-900 dark:text-[#fbf5ef] truncate">
                         {item.actorName}
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono shrink-0 flex items-center gap-1">
+                      <span className="text-[10px] text-slate-500 font-mono shrink-0 flex items-center gap-1 dark:text-[#a8907f]">
                         <Clock className="w-2.5 h-2.5" />
-                        {item.timestamp}
+                        {relativeTime(item.timestamp, language)}
                       </span>
                     </div>
 

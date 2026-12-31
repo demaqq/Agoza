@@ -1,4 +1,7 @@
 import { fmt } from '../i18n/translations';
+import { relativeTime } from '../utils/time';
+import { CollectibleCard } from './CollectibleCard';
+import { Avatar } from './Avatar';
 import { ProductImage } from './ProductImage';
 import { getPlanText, getPlansUi } from '../i18n/plans';
 import { SUBSCRIPTION_PLANS } from '../data/plansData';
@@ -12,12 +15,12 @@ import {
   User,
   Plus,
   Eye,
-  CheckCircle2,
   Trash2,
   Check,
   ShieldAlert,
   Crown,
   Zap,
+  Bookmark,
 } from 'lucide-react';
 
 export const UserDashboardView: React.FC = () => {
@@ -33,31 +36,42 @@ export const UserDashboardView: React.FC = () => {
     formatPrice,
     setIsListModalOpen,
     setActiveView,
-    openChatForCollectible,
     setSelectedCollectible,
     userPlan,
     setIsPlansModalOpen,
     activePlanDetails,
     currentUser,
     selectedCity,
-    setIsAuthModalOpen,
-    setAuthModalMode,
     logout,
     t,
     isAdmin,
     language,
+    watchlist,
+    cancelEscrow,
+    live,
   } = useMarketplace();
   const d = t.dash;
+  const savedItems = collectibles.filter((c) => watchlist.includes(c.id) && c.status !== 'sold');
   const pu = getPlansUi(language);
   const planName = (id: string) => getPlanText(SUBSCRIPTION_PLANS.find((p) => p.id === id) || SUBSCRIPTION_PLANS[0], language).name;
   const statusLabel = (st: string) => ({ pending: d.pending, accepted: d.accepted, declined: d.declined, countered: d.countered } as Record<string, string>)[st] || st;
 
-  const [activeTab, setActiveTab] = useState<'ads' | 'offers' | 'escrow' | 'profile' | 'plans'>('ads');
+  const [activeTab, setActiveTab] = useState<'ads' | 'saved' | 'offers' | 'escrow' | 'profile' | 'plans'>('ads');
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
   const [successToast, setSuccessToast] = useState<string | null>(null);
 
   const handleActionToast = (msg: string) => {
     setSuccessToast(msg);
     setTimeout(() => setSuccessToast(null), 3000);
+  };
+
+  const closeDeal = async (orderId: string, action: (id: string) => Promise<boolean>, done: string) => {
+    setBusyId(orderId);
+    const ok = await action(orderId);
+    setBusyId(null);
+    setCancellingId(null);
+    handleActionToast(ok ? done : t.live.actionFailed);
   };
 
   return (
@@ -169,6 +183,18 @@ export const UserDashboardView: React.FC = () => {
           </button>
 
           <button
+            onClick={() => setActiveTab('saved')}
+            aria-pressed={activeTab === 'saved'}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5 ${
+              activeTab === 'saved'
+                ? 'bg-slate-900 text-white dark:bg-[#c5a059] dark:text-[#1e130c]'
+                : 'bg-slate-100 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Bookmark className="w-3.5 h-3.5" />
+            <span>{fmt(t.more.savedTab, { n: savedItems.length })}</span>
+          </button>
+          <button
             onClick={() => setActiveTab('offers')}
             className={`px-4 py-2 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer transition-colors flex items-center gap-1.5 ${
               activeTab === 'offers'
@@ -234,8 +260,8 @@ export const UserDashboardView: React.FC = () => {
           </div>
 
           {userListings.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
-              <Package className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
+            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500 dark:text-[#a8907f]">
+              <Package className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-500 dark:text-[#a8907f]" />
               <h3 className="text-sm font-semibold text-slate-900 dark:text-white mb-1">
                 {d.noAdsTitle}
               </h3>
@@ -264,18 +290,17 @@ export const UserDashboardView: React.FC = () => {
                           {t.categoryNames[ad.category] || ad.category}
                         </span>
                         <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
-                          ad.status === 'sold'
+                          ad.status !== 'active' || ad.moderationStatus === 'flagged'
                             ? 'bg-slate-200 text-slate-800 dark:bg-slate-800 dark:text-slate-300'
                             : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
                         }`}>
-                          {ad.status === 'sold' ? d.sold : d.active}
+                          {ad.moderationStatus === 'flagged' ? t.live.rejected : ad.status === 'sold' ? d.sold : ad.status === 'in-escrow' ? t.avail.reserved : d.active}
                         </span>
                       </div>
 
                       <h3
                         onClick={() => setSelectedCollectible(ad)}
                         className="text-sm font-bold text-slate-900 dark:text-white line-clamp-1 cursor-pointer hover:text-[#1b5e20] dark:hover:text-[#d4a373] transition-colors"
-                        title="Click to view listing details"
                       >
                         {ad.title}
                       </h3>
@@ -295,9 +320,11 @@ export const UserDashboardView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-[#473020]">
-                    {ad.status !== 'sold' && (
+                    {ad.status === 'active' && ad.moderationStatus !== 'flagged' && (
                       <button
                         onClick={() => {
+                          // Selling can't be undone (the ad leaves the feed for good), so ask first.
+                          if (!window.confirm(`${d.markSold}: "${ad.title}"?`)) return;
                           markAsSold(ad.id);
                           handleActionToast(fmt(d.markedSold, { title: ad.title }));
                         }}
@@ -306,8 +333,10 @@ export const UserDashboardView: React.FC = () => {
                         {d.markSold}
                       </button>
                     )}
-                    <button
+                    {ad.status !== 'in-escrow' && <button
                       onClick={() => {
+                        // One tap next to "Mark as sold" used to remove the ad with no way back.
+                        if (!window.confirm(`${d.deleteAd}: "${ad.title}"?`)) return;
                         deleteListing(ad.id);
                         handleActionToast(fmt(d.removed, { title: ad.title }));
                       }}
@@ -316,7 +345,7 @@ export const UserDashboardView: React.FC = () => {
                       aria-label={d.deleteAd}
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </button>}
                   </div>
                 </div>
               ))}
@@ -335,31 +364,29 @@ export const UserDashboardView: React.FC = () => {
           </div>
 
           {tradeOffers.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500">
-              <Tag className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-400" />
+            <div className="text-center py-16 bg-white dark:bg-[#1e130c] rounded-2xl border border-slate-200 dark:border-[#473020] p-6 text-slate-500 dark:text-[#a8907f]">
+              <Tag className="w-12 h-12 mx-auto mb-3 opacity-40 text-slate-500 dark:text-[#a8907f]" />
               <p className="text-xs">{d.noOffers}</p>
             </div>
           ) : (
             <div className="space-y-3">
               {tradeOffers.map((offer) => {
-                const isPending = offer.status === 'pending';
+                // Only the seller answers an offer.
+                const isMine = live ? offer.buyerId === currentUser?.id : offer.buyerId === 'buyer-me';
+                const isPending = offer.status === 'pending' && !isMine;
                 return (
                   <div
                     key={offer.id}
                     className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm"
                   >
                     <div className="flex items-start gap-4">
-                      <img
-                        src={offer.buyerAvatar}
-                        alt={offer.buyerName}
-                        className="w-10 h-10 rounded-full object-cover border border-slate-300 dark:border-slate-700"
-                      />
+                      <Avatar src={offer.buyerAvatar} name={offer.buyerName} className="w-10 h-10" />
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-slate-900 dark:text-white">
                             {offer.buyerName}
                           </span>
-                          <span className="text-[11px] text-slate-500">· {offer.createdAt}</span>
+                          <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">· {relativeTime(offer.createdAt, language)}</span>
                           <span className={`text-[10px] font-mono uppercase px-2 py-0.5 rounded font-bold ${
                             offer.status === 'accepted'
                               ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-400'
@@ -423,29 +450,27 @@ export const UserDashboardView: React.FC = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {escrowOrders.map((order) => {
               const isReleased = order.status === 'funds-released';
+              const isCancelled = order.status === 'cancelled';
+              const isBuyer = !live || order.buyerId === currentUser?.id;
               return (
                 <div
                   key={order.id}
                   className="bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-5 flex flex-col justify-between shadow-sm"
                 >
                   <div>
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-100 dark:border-[#473020]">
-                      <span className="font-mono">Order: {order.id}</span>
+                    <div className="flex items-center justify-between text-xs text-slate-500 mb-3 pb-3 border-b border-slate-100 dark:border-[#473020] dark:text-[#a8907f]">
+                      <span className="font-mono truncate mr-2">{order.id.slice(0, 18)}</span>
                       <span className={`font-semibold text-[11px] px-2 py-0.5 rounded ${
                         isReleased
                           ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-400'
                           : 'bg-slate-100 text-slate-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}>
-                        {isReleased ? `✓ ${d.completed}` : d.inTrust}
+                        {isReleased ? `✓ ${d.completed}` : isCancelled ? t.live.statusCancelled : d.inTrust}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 mb-4">
-                      <img
-                        src={order.collectibleImage}
-                        alt={order.collectibleTitle}
-                        className="w-14 h-14 rounded-lg object-cover"
-                      />
+                      <div className="w-14 h-14 rounded-lg overflow-hidden shrink-0"><ProductImage src={order.collectibleImage} alt={order.collectibleTitle} width={56} compact /></div>
                       <div className="min-w-0">
                         <h4 className="text-xs font-semibold text-slate-900 dark:text-white truncate">
                           {order.collectibleTitle}
@@ -453,35 +478,62 @@ export const UserDashboardView: React.FC = () => {
                         <span className="font-mono text-sm font-bold text-[#1b5e20] dark:text-[#c5a059]">
                           {formatPrice(order.priceETB)}
                         </span>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
+                        <p className="text-[11px] text-slate-500 mt-0.5 dark:text-[#a8907f]">
                           {fmt(d.hub, { name: order.selectedHub })}
                         </p>
                       </div>
                     </div>
 
-                    <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
-                      <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
+                    {!isCancelled && <div className="bg-slate-50 dark:bg-[#382214] rounded-xl p-3 text-xs space-y-1.5 mb-4 border border-slate-200 dark:border-[#5a3a24]">
+                      {isBuyer ? <div className="flex items-center justify-between text-slate-600 dark:text-slate-400">
                         <span>{d.code}</span>
-                        <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold tracking-wider">
+                        <span className="font-mono text-emerald-700 dark:text-emerald-400 font-bold tracking-wider">
                           {order.inspectionCode}
                         </span>
-                      </div>
-                    </div>
+                      </div> : <p className="text-slate-600 dark:text-slate-400">{t.live.askBuyer}</p>}
+                    </div>}
                   </div>
 
-                  {!isReleased ? (
-                    <button
-                      onClick={() => {
-                        completeEscrowInspection(order.id);
-                        handleActionToast(fmt(d.released, { title: order.collectibleTitle }));
-                      }}
-                      className="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
+                  {isCancelled ? null : !isReleased ? (
+                    <div className="space-y-2">
+                    {cancellingId === order.id ? (
+                      <div role="alertdialog" aria-label={t.live.cancelOrder} className="p-3 rounded-xl border border-red-300 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-xs text-red-900 dark:text-red-200 space-y-2.5">
+                        <p>{t.live.cancelAsk}</p>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => closeDeal(order.id, cancelEscrow, t.live.cancelled)}
+                            disabled={busyId === order.id}
+                            className="flex-1 min-h-[40px] px-3 rounded-lg bg-red-700 hover:bg-red-600 text-white font-bold cursor-pointer disabled:opacity-50"
+                          >
+                            {t.live.cancelYes}
+                          </button>
+                          <button
+                            onClick={() => setCancellingId(null)}
+                            className="flex-1 min-h-[40px] px-3 rounded-lg bg-white dark:bg-[#251810] border border-slate-300 dark:border-[#5a3a24] text-slate-800 dark:text-slate-200 font-semibold cursor-pointer"
+                          >
+                            {t.live.cancelKeep}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => setCancellingId(order.id)}
+                        className="w-full min-h-[40px] px-3 text-xs font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-xl cursor-pointer transition-colors"
+                      >
+                        {t.live.cancelOrder}
+                      </button>
+                    )}
+                    {isBuyer && cancellingId !== order.id && <button
+                      disabled={busyId === order.id}
+                      onClick={() => closeDeal(order.id, completeEscrowInspection, fmt(d.released, { title: order.collectibleTitle }))}
+                      className="disabled:opacity-50 w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-xl transition-colors cursor-pointer flex items-center justify-center gap-2 shadow"
                     >
                       <Check className="w-4 h-4" />
                       <span>{d.verifyRelease}</span>
-                    </button>
+                    </button>}
+                    </div>
                   ) : (
-                    <div className="text-center py-2 text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    <div className="text-center py-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                       {d.dealDone}
                     </div>
                   )}
@@ -493,6 +545,32 @@ export const UserDashboardView: React.FC = () => {
       )}
 
       {/* Tab 4: Profile & KYC */}
+      {activeTab === 'saved' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h3 className="font-bold text-base text-slate-900 dark:text-white">{t.more.savedTitle}</h3>
+            <button
+              onClick={() => setActiveView('marketplace')}
+              className="text-xs font-semibold text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer"
+            >
+              {d.browseMore}
+            </button>
+          </div>
+          {savedItems.length === 0 ? (
+            <div className="text-center py-16 bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl text-slate-500 dark:text-[#a8907f]">
+              <Bookmark className="w-10 h-10 mx-auto mb-3 opacity-40" aria-hidden="true" />
+              <p className="text-sm">{d.noSaved}</p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {savedItems.map((item) => (
+                <CollectibleCard key={item.id} collectible={item} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {activeTab === 'profile' && (
         <div className="max-w-xl bg-white dark:bg-[#1a1009] border border-slate-200 dark:border-[#473020] rounded-2xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -514,7 +592,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.cityLabel}</span>
-                <span className="text-[11px] text-slate-500">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">📍 {currentUser?.city || selectedCity || 'Addis Ababa'}</span>
               </div>
               <span className="text-emerald-700 dark:text-amber-400 font-mono font-bold">
                 {currentUser?.city || selectedCity || 'Addis Ababa'}
@@ -524,7 +602,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.telegram}</span>
-                <span className="text-[11px] text-slate-500">{d.telegramHint}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{d.telegramHint}</span>
               </div>
               <span className="font-mono text-blue-500 dark:text-blue-400 font-bold">
                 {currentUser?.telegramUsername || '—'}
@@ -534,7 +612,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.phone}</span>
-                <span className="text-[11px] text-slate-500">{currentUser?.phone || '—'}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{currentUser?.phone || '—'}</span>
               </div>
               
             </div>
@@ -542,7 +620,7 @@ export const UserDashboardView: React.FC = () => {
             <div className="flex items-center justify-between p-3 bg-slate-50 dark:bg-[#2d1c12] rounded-xl border border-slate-200 dark:border-[#473020]">
               <div>
                 <span className="font-semibold text-slate-900 dark:text-white block">{d.rating}</span>
-                <span className="text-[11px] text-slate-500">{d.ratingHint}</span>
+                <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">{d.ratingHint}</span>
               </div>
               <span className="font-bold font-mono text-amber-500">{d.noRating}</span>
             </div>
@@ -587,35 +665,35 @@ export const UserDashboardView: React.FC = () => {
             {/* Quota & Feature Usage Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelListings}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelListings}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
                   {userListings.length} / {activePlanDetails.maxListings === 'Unlimited' ? d.unlimitedInf : fmt(d.maxN, { n: activePlanDetails.maxListings })}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.activeAds}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.activeAds}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelPhotos}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelPhotos}</span>
                 <span className="text-sm font-bold text-slate-900 dark:text-white font-mono mt-1 block">
                   {fmt(pu.photos, { count: activePlanDetails.maxPhotosPerListing })}
                 </span>
-                <span className="text-[9px] text-emerald-600 dark:text-emerald-400">{d.highRes}</span>
+                <span className="text-[9px] text-emerald-700 dark:text-emerald-400">{d.highRes}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelFee}</span>
-                <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono mt-1 block">
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelFee}</span>
+                <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400 font-mono mt-1 block">
                   {activePlanDetails.commissionEscrowRate === 0 ? pu.feeFree : `${activePlanDetails.commissionEscrowRate}%`}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.platformFee}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.platformFee}</span>
               </div>
 
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#5a3a24]">
-                <span className="text-[10px] text-slate-400 uppercase font-mono block">{pu.labelBoost}</span>
+                <span className="text-[10px] text-slate-500 uppercase font-mono block dark:text-[#a8907f]">{pu.labelBoost}</span>
                 <span className="text-xs font-bold text-emerald-700 dark:text-amber-400 font-mono mt-1 block">
                   {getPlanText(activePlanDetails, language).visibilityBoost}
                 </span>
-                <span className="text-[9px] text-slate-500">{d.priority}</span>
+                <span className="text-[9px] text-slate-500 dark:text-[#a8907f]">{d.priority}</span>
               </div>
             </div>
 
@@ -628,9 +706,9 @@ export const UserDashboardView: React.FC = () => {
                 <div className={`p-3 rounded-xl border ${userPlan === 'free' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold">{planName('free')}</span>
-                    <span className="font-mono text-slate-500">{formatPrice(0)}</span>
+                    <span className="font-mono text-slate-500 dark:text-[#a8907f]">{formatPrice(0)}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.freeShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.freeShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'starter' ? 'border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
@@ -638,7 +716,7 @@ export const UserDashboardView: React.FC = () => {
                     <span className="font-bold">{planName('starter')}</span>
                     <span className="font-mono font-bold text-[#1b5e20] dark:text-[#c5a059]">{formatPrice(699)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.starterShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.starterShort}</p>
                 </div>
 
                 <div className={`p-3 rounded-xl border ${userPlan === 'pro' ? 'border-amber-400 bg-slate-50/50 dark:bg-amber-950/20' : 'border-slate-200 dark:border-[#5a3a24]'}`}>
@@ -646,7 +724,7 @@ export const UserDashboardView: React.FC = () => {
                     <span className="font-bold">{planName('pro')}</span>
                     <span className="font-mono font-bold text-amber-500">{formatPrice(1499)}{pu.perMonth}</span>
                   </div>
-                  <p className="text-[10px] text-slate-500 mt-1">{d.proShort}</p>
+                  <p className="text-[10px] text-slate-500 mt-1 dark:text-[#a8907f]">{d.proShort}</p>
                 </div>
               </div>
             </div>

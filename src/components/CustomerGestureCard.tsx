@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { getSubcategoryLabel } from '../data/categoriesData';
 import { Collectible } from '../types';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { useTouchGestures } from '../hooks/useTouchGestures';
@@ -27,7 +28,9 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
     watchlist,
     toggleWatchlist,
     setIsOfferModalOpen,
+    isOwnListing,
     t,
+    language,
   } = useMarketplace();
 
   const isSaved = watchlist.includes(collectible.id);
@@ -61,7 +64,6 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
     longPressDelay: 420,
     onSwipeRight: handleSaveGesture,
     onLongPress: handleLongPress,
-    onTap: handleCardClick,
     enableMouseDrag: true,
   });
 
@@ -176,7 +178,12 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                 {collectible.brand}
               </div>
             )}
-            {collectible.openToTrade && (
+            {collectible.status !== 'active' && (
+              <div className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-amber-400 text-slate-950 shadow-xs">
+                {collectible.status === 'sold' ? t.avail.sold : t.avail.reserved}
+              </div>
+            )}
+            {collectible.openToTrade && collectible.status === 'active' && (
               <div className="bg-white/95 dark:bg-[#1a110a]/90 backdrop-blur-xs px-2 py-0.5 rounded-lg text-[10px] font-bold text-emerald-800 dark:text-[#d4a373] flex items-center gap-1 border border-emerald-300 dark:border-[#4d3221] shadow-xs">
                 <ArrowLeftRight className="w-2.5 h-2.5" />
                 <span>{t.openToSwaps}</span>
@@ -189,20 +196,12 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
         <div className="p-4 flex-1 flex flex-col justify-between">
           <div>
             {/* Metadata Row: Category + Subcategory + Condition */}
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-              <span className="font-bold uppercase tracking-wider text-[10px] text-[#1b5e20] dark:text-[#d4a373]">
+            <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 mb-1.5 min-w-0" title={collectible.subcategory ? getSubcategoryLabel(collectible.category, collectible.subcategory, language) : undefined}>
+              <span className="font-bold uppercase tracking-wider text-[10px] text-[#1b5e20] dark:text-[#d4a373] truncate">
                 {t.categoryNames[collectible.category] || collectible.category}
               </span>
-              {collectible.subcategory && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-[10px] font-medium text-slate-600 dark:text-slate-300 capitalize">
-                    {collectible.subcategory.replace(/-/g, ' ')}
-                  </span>
-                </>
-              )}
               <span aria-hidden="true">·</span>
-              <span className="text-[10px]">{t.conditions[collectible.condition] || collectible.condition}</span>
+              <span className="text-[10px] whitespace-nowrap">{t.conditions[collectible.condition] || collectible.condition}</span>
             </div>
 
             {/* Title with Verified Badge */}
@@ -229,7 +228,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
           <div className="pt-3 border-t border-slate-100 dark:border-[#3d2719] mt-2">
             <div className="flex items-start justify-between gap-2 mb-3">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 dark:text-[#a8907f] block">
+                <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                   {t.listingPrice}
                 </span>
                 <span className="font-mono text-base sm:text-lg font-bold text-[#1b5e20] dark:text-[#d4a373] tabular-nums whitespace-nowrap">
@@ -243,7 +242,7 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                   <span className="font-medium">{collectible.seller.name}</span>
                   {isSellerVerified && <VerifiedBadge variant="seller" size="xs" label={t.card.verifiedSeller} />}
                 </div>
-                <span className="text-[10px] text-slate-400 font-mono">
+                <span className="text-[10px] text-slate-500 font-mono dark:text-[#a8907f]">
                   {collectible.seller.totalTrades > 0 ? `★ ${collectible.seller.rating} (${collectible.seller.totalTrades})` : t.card.newSeller}
                 </span>
               </div>
@@ -257,7 +256,9 @@ export const CustomerGestureCard: React.FC<CustomerGestureCardProps> = ({
                   setSelectedCollectible(collectible);
                   setIsOfferModalOpen(true);
                 }}
-                className="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a110a] dark:hover:bg-[#251810] text-slate-800 dark:text-[#ede0d4] text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer text-center whitespace-nowrap min-h-[44px]"
+                disabled={collectible.status !== 'active' || isOwnListing(collectible)}
+                title={isOwnListing(collectible) ? t.live.ownItem : undefined}
+                className="py-2.5 px-2 bg-slate-100 hover:bg-slate-200 dark:bg-[#1a110a] dark:hover:bg-[#251810] text-slate-800 dark:text-[#ede0d4] text-xs font-semibold rounded-xl border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer text-center whitespace-nowrap min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {t.makeOffer}
               </button>

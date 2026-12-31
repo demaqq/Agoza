@@ -5,19 +5,7 @@ import { fmt } from '../i18n/translations';
 import {
   RotateCcw,
   ArrowUpDown,
-  Filter,
-  Sparkles,
   MapPin,
-  Palette,
-  Smartphone,
-  Laptop,
-  Car,
-  Home,
-  Shirt,
-  Armchair,
-  Wheat,
-  BookOpen,
-  Briefcase,
   X,
   Layers,
   ArrowLeftRight,
@@ -38,20 +26,6 @@ const cityOptionsBase = [
 ];
 
 const CONDITION_VALUES: ItemCondition[] = ['Brand New', 'Like New', 'Used - Excellent', 'Used - Good', 'Refurbished'];
-
-const CATEGORY_ICON_MAP: Record<string, React.ElementType> = {
-  Sparkles,
-  Palette,
-  Smartphone,
-  Laptop,
-  Car,
-  Home,
-  Shirt,
-  Armchair,
-  Wheat,
-  BookOpen,
-  Briefcase,
-};
 
 /** Price range popover: min/max inputs plus one-tap presets. */
 const PriceFilter: React.FC = () => {
@@ -111,7 +85,7 @@ const PriceFilter: React.FC = () => {
       </button>
 
       {open && (
-        <div role="dialog" aria-label={t.fbar.price} className="absolute left-0 top-full mt-2 z-40 w-72 rounded-2xl border border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810] shadow-xl p-4 space-y-3">
+        <div role="dialog" aria-label={t.fbar.price} className="fixed inset-x-3 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 sm:absolute sm:inset-x-auto sm:bottom-auto sm:left-0 sm:top-full sm:mt-2 sm:w-72 rounded-2xl border border-slate-200 dark:border-[#473020] bg-white dark:bg-[#251810] shadow-xl p-4 space-y-3">
           <div className="grid grid-cols-2 gap-2">
             <label className="text-[11px] font-semibold text-slate-500 dark:text-[#a8907f]">
               {t.fbar.min}
@@ -207,10 +181,6 @@ export const FilterBar: React.FC = () => {
     (c) => c.id === filters.category
   );
 
-  const activeSubcategoryDef = activeCategoryDef?.subcategories.find(
-    (s) => s.id === filters.subcategory
-  );
-
   // Compute category item counts for live badge feedback
   const categoryCounts = React.useMemo(() => {
     const counts: Record<string, number> = { all: collectibles.length };
@@ -277,7 +247,7 @@ export const FilterBar: React.FC = () => {
                     <Icon className="h-3.5 w-3.5" style={{ color: art.accent }} strokeWidth={1.8} aria-hidden="true" />
                   </span>
                   <span>{categoryName(cat.id)}</span>
-                  {count > 0 && <span className={`tabular-nums text-[11px] ${isActive ? 'opacity-70' : 'text-slate-400 dark:text-[#a8907f]'}`}>{count}</span>}
+                  {count > 0 && <span className={`tabular-nums text-[11px] ${isActive ? 'opacity-90' : 'text-slate-500 dark:text-[#a8907f]'}`}>{count}</span>}
                 </button>
               );
             })}
@@ -418,7 +388,7 @@ export const FilterBar: React.FC = () => {
                     <span>{sub.name}</span>
                     <span
                       className={`text-[10px] font-serif opacity-75 hidden sm:inline ${
-                        isSubActive ? 'text-emerald-100 dark:text-amber-950' : 'text-slate-400'
+                        isSubActive ? 'text-emerald-100 dark:text-amber-950' : 'text-slate-500'
                       }`}
                     >
                       · {sub.amharic}

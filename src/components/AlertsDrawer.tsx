@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { relativeTime } from '../utils/time';
+import { useDialog } from '../hooks/useDialog';
 import { useMarketplace } from '../context/MarketplaceContext';
 import {
   Bell,
@@ -16,8 +18,8 @@ export const AlertsDrawer: React.FC = () => {
     alertNotifications,
     alertSettings,
     updateAlertSettings,
-    sendAlert,
     t,
+    language,
   } = useMarketplace();
   const m = t.misc;
 
@@ -26,17 +28,7 @@ export const AlertsDrawer: React.FC = () => {
   const [emailInput, setEmailInput] = useState(alertSettings.emailAddress);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsAlertsOpen(false);
-      }
-    };
-    if (isAlertsOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAlertsOpen, setIsAlertsOpen]);
+  useDialog(isAlertsOpen, () => setIsAlertsOpen(false));
 
   if (!isAlertsOpen) return null;
 
@@ -56,21 +48,6 @@ export const AlertsDrawer: React.FC = () => {
     setTimeout(() => setSettingsSaved(false), 2000);
   };
 
-  const handleTestSms = () => {
-    sendAlert(
-      'sms',
-      'Agoza Test SMS Alert',
-      `[EthioTelecom/Safaricom] Test notification sent to ${alertSettings.phoneNumber}. Safe inspection alert active.`
-    );
-  };
-
-  const handleTestEmail = () => {
-    sendAlert(
-      'email',
-      'Agoza Test Email Dispatch',
-      `Test email delivered to ${alertSettings.emailAddress}. Your collectible trade alerts and inspection receipts are properly configured.`
-    );
-  };
 
   return (
     <div
@@ -91,8 +68,7 @@ export const AlertsDrawer: React.FC = () => {
           </div>
           <button
             onClick={() => setIsAlertsOpen(false)}
-            className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer"
-          >
+            className="p-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-[#251810] text-slate-600 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white border border-slate-300 dark:border-[#5a3a24] transition-colors cursor-pointer" aria-label={t.common.close}>
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -118,7 +94,7 @@ export const AlertsDrawer: React.FC = () => {
                   : 'text-slate-500 dark:text-[#a8907f] hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <Smartphone className="w-3 h-3 text-emerald-600 dark:text-[#48bb78]" />
+              <Smartphone className="w-3 h-3 text-emerald-700 dark:text-[#48bb78]" />
               <span>SMS</span>
             </button>
             <button
@@ -151,29 +127,10 @@ export const AlertsDrawer: React.FC = () => {
         {/* Body */}
         {activeTab !== 'settings' ? (
           <div className="flex-1 flex flex-col min-h-0 bg-slate-50/50 dark:bg-transparent">
-            {/* Quick Test dispatch trigger strip */}
-            <div className="p-2.5 bg-slate-100 dark:bg-[#2d1c12] border-b border-slate-200 dark:border-[#473020] flex items-center justify-between text-xs">
-              <span className="text-[11px] text-slate-500 dark:text-[#a8907f]">Instant Verification:</span>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleTestSms}
-                  className="px-2 py-1 bg-white dark:bg-[#473020] hover:bg-emerald-50 dark:hover:bg-[#473020] text-[11px] text-emerald-700 dark:text-[#48bb78] rounded-lg border border-emerald-300 dark:border-emerald-900/60 cursor-pointer flex items-center gap-1 transition-colors font-medium shadow-xs"
-                >
-                  <Smartphone className="w-3 h-3" /> Test SMS
-                </button>
-                <button
-                  onClick={handleTestEmail}
-                  className="px-2 py-1 bg-white dark:bg-[#473020] hover:bg-blue-50 dark:hover:bg-[#473020] text-[11px] text-blue-700 dark:text-[#63b3ed] rounded-lg border border-blue-300 dark:border-blue-900/60 cursor-pointer flex items-center gap-1 transition-colors font-medium shadow-xs"
-                >
-                  <Mail className="w-3 h-3" /> Test Email
-                </button>
-              </div>
-            </div>
-
             {/* Notification logs list */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {filteredAlerts.length === 0 ? (
-                <div className="py-12 text-center text-slate-400 dark:text-[#a8907f]">
+                <div className="py-12 text-center text-slate-500 dark:text-[#a8907f]">
                   <Bell className="w-8 h-8 mx-auto mb-2 opacity-40" />
                   <p className="text-xs">No alerts recorded yet.</p>
                 </div>
@@ -188,7 +145,7 @@ export const AlertsDrawer: React.FC = () => {
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-1.5">
                           {isSms ? (
-                            <span className="flex items-center gap-1 text-[11px] font-mono text-emerald-600 dark:text-[#48bb78] font-bold">
+                            <span className="flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-[#48bb78] font-bold">
                               <Smartphone className="w-3 h-3" /> SMS
                             </span>
                           ) : (
@@ -196,9 +153,9 @@ export const AlertsDrawer: React.FC = () => {
                               <Mail className="w-3 h-3" /> Email
                             </span>
                           )}
-                          <span className="text-slate-400 dark:text-[#8a7565] text-[10px]">· {item.recipient}</span>
+                          <span className="text-slate-500 dark:text-[#8a7565] text-[10px]">· {item.recipient}</span>
                         </div>
-                        <span className="text-[10px] text-slate-400 dark:text-[#a8907f] font-mono">{item.timestamp}</span>
+                        <span className="text-[10px] text-slate-500 dark:text-[#a8907f] font-mono">{relativeTime(item.timestamp, language)}</span>
                       </div>
 
                       <h4 className="text-xs font-semibold text-slate-900 dark:text-[#f1f2f6]">
@@ -210,8 +167,8 @@ export const AlertsDrawer: React.FC = () => {
                       </p>
 
                       <div className="flex items-center justify-between pt-1.5 border-t border-slate-100 dark:border-[#382214] text-[10px] text-slate-500 dark:text-[#8a7565]">
-                        <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <CheckCircle2 className="w-2.5 h-2.5" /> Delivered Successfully
+                        <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
+                          <CheckCircle2 className="w-2.5 h-2.5" /> {t.extra.shownInApp}
                         </span>
                         {item.metadata?.code && (
                           <span className="font-mono text-[#1b5e20] dark:text-[#c5a059] font-bold">
@@ -243,7 +200,7 @@ export const AlertsDrawer: React.FC = () => {
                   {m.phoneLabel}
                 </label>
                 <div className="relative">
-                  <Smartphone className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                  <Smartphone className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 pointer-events-none dark:text-[#a8907f]" />
                   <input
                     type="tel"
                     value={phoneNumberInput}
@@ -252,7 +209,7 @@ export const AlertsDrawer: React.FC = () => {
                     required
                   />
                 </div>
-                <span className="text-[10px] text-slate-400 dark:text-[#a8907f] mt-1 block">Supports Ethio Telecom & Safaricom networks</span>
+                <span className="text-[10px] text-slate-500 dark:text-[#a8907f] mt-1 block">Supports Ethio Telecom & Safaricom networks</span>
               </div>
 
               <div>
@@ -260,7 +217,7 @@ export const AlertsDrawer: React.FC = () => {
                   {m.emailLabel}
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3 pointer-events-none" />
+                  <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3 pointer-events-none dark:text-[#a8907f]" />
                   <input
                     type="email"
                     value={emailInput}

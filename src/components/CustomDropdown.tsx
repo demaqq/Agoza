@@ -110,14 +110,14 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
             {selectedOption ? selectedOption.label : placeholder}
           </span>
           {selectedOption?.sublabel && (
-            <span className="text-[11px] text-slate-400 dark:text-[#b89f8b] font-serif truncate hidden sm:inline">
+            <span className="text-[11px] text-slate-500 dark:text-[#b89f8b] font-serif truncate hidden sm:inline">
               ({selectedOption.sublabel})
             </span>
           )}
         </div>
 
         <ChevronDown
-          className={`w-4 h-4 text-slate-400 dark:text-[#b89f8b] shrink-0 transition-transform duration-200 ${
+          className={`w-4 h-4 text-slate-500 dark:text-[#b89f8b] shrink-0 transition-transform duration-200 ${
             isOpen ? 'rotate-180 text-emerald-700 dark:text-[#d4a373]' : ''
           }`}
         />
@@ -129,7 +129,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
           {searchable && (
             <div className="p-2 border-b border-slate-100 dark:border-[#382519] sticky top-0 bg-white/95 dark:bg-[#261a12]/95 backdrop-blur-xs">
               <div className="relative flex items-center">
-                <Search className="w-3.5 h-3.5 text-slate-400 dark:text-[#a18875] absolute left-2.5 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-slate-500 dark:text-[#a18875] absolute left-2.5 pointer-events-none" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -142,8 +142,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 text-slate-400 hover:text-slate-600 dark:hover:text-white"
-                  >
+                    className="absolute right-2 text-slate-500 hover:text-slate-600 dark:hover:text-white dark:text-[#a8907f]" aria-label="Close">
                     <X className="w-3 h-3" />
                   </button>
                 )}
@@ -152,7 +151,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
           )}
 
           {filteredOptions.length === 0 ? (
-            <div className="p-3 text-center text-xs text-slate-400 dark:text-[#a18875]">
+            <div className="p-3 text-center text-xs text-slate-500 dark:text-[#a18875]">
               No options match "{searchQuery}"
             </div>
           ) : (
@@ -177,12 +176,12 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     {OptionIcon && (
-                      <OptionIcon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#1b5e20] dark:text-[#d4a373]' : 'text-slate-400 dark:text-[#9c8472]'}`} />
+                      <OptionIcon className={`w-4 h-4 shrink-0 ${isSelected ? 'text-[#1b5e20] dark:text-[#d4a373]' : 'text-slate-500 dark:text-[#9c8472]'}`} />
                     )}
                     <div className="truncate">
                       <span className="block truncate">{option.label}</span>
                       {option.sublabel && (
-                        <span className="text-[10px] text-slate-400 dark:text-[#a18875] font-serif block">
+                        <span className="text-[10px] text-slate-500 dark:text-[#a18875] font-serif block">
                           {option.sublabel}
                         </span>
                       )}

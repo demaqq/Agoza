@@ -17,12 +17,10 @@ import {
   SellerReview,
   PlanTier,
   SubscriptionPlan,
-  SocialBroadcastPayload,
-  SocialMarketingSettings,
   UserAccount,
 } from '../types';
 import { getPlanById } from '../data/plansData';
-import { DEFAULT_SOCIAL_SETTINGS, createSocialBroadcastPayload } from '../utils/socialAutoBroadcaster';
+import { PAYMENTS_ENABLED } from '../config/features';
 import {
   INITIAL_COLLECTIBLES,
   INITIAL_OFFERS,
@@ -32,7 +30,8 @@ import {
   INITIAL_ALERTS,
   INITIAL_REVIEWS,
 } from '../data/mockData';
-import { getTranslations, LANGUAGE_LOCALES, Translations } from '../i18n/translations';
+import { getTranslations, fmt, Translations } from '../i18n/translations';
+import { initialLanguage, isLocaleReady, loadLocale } from '../i18n/locales';
 import { checkSafetyCompliance } from '../utils/safetyFilter';
 import { aiScreenListing } from '../services/aiSafetyFilter';
 import {
@@ -41,17 +40,21 @@ import {
   logoutUser,
   fetchUserAccount,
   subscribeToAuth,
-  computeIsAdmin,
 } from '../firebase/authLazy';
-import {
-  saveUserSettings,
-  fetchUserSettings,
-  saveListing,
-  updateListing,
-  deleteListingDoc,
-  updateOfferStatus as firestoreUpdateOfferStatus,
-  updateEscrow,
-} from '../firebase/firestore';
+import { isFirebaseEnabled } from '../firebase/config';
+import * as remote from '../firebase/firestore';
+import { resizeDataUrl } from '../utils/imageRepetitionDetector';
+import { linkedListingId, urlForListing } from '../utils/listingUrl';
+
+/**
+ * Live mode: Firebase is configured, so listings, offers, deals, chats and reviews
+ * come from Firestore and are shared between users. Otherwise the app is a demo
+ * that runs on sample data kept in this browser.
+ */
+const LIVE = isFirebaseEnabled;
+const LISTINGS_KEY = LIVE ? 'agoza_listings_live' : 'agoza_ecommerce_v6';
+/** Only enough for a fast first paint; the live feed replaces it. */
+const LIVE_CACHE_SIZE = 30;
 
 /** Read + JSON.parse a localStorage key; corrupt or missing data falls back safely. */
 function loadJSON<T>(key: string, fallback: T): T {
@@ -73,12 +76,39 @@ function saveJSON(key: string, value: unknown): void {
   }
 }
 
+/** Shared or private records: Firestore owns them in live mode, this browser in demo mode. */
+const loadDemo = <T,>(key: string, demo: T[]): T[] => (LIVE ? [] : loadJSON<T[]>(key, demo));
+const saveDemo = (key: string, value: unknown) => {
+  if (!LIVE) saveJSON(key, value);
+};
+
+/** A stored chat as one participant sees it. */
+function toThread(c: remote.RemoteChat, uid: string): ChatThread {
+  const iAmBuyer = c.buyerId === uid;
+  return {
+    id: c.id,
+    buyerId: c.buyerId,
+    sellerId: c.sellerId,
+    collectibleId: c.collectibleId,
+    collectibleTitle: c.collectibleTitle,
+    collectibleImage: c.collectibleImage,
+    collectiblePriceETB: c.collectiblePriceETB,
+    sellerName: iAmBuyer ? c.sellerName : c.buyerName,
+    sellerAvatar: iAmBuyer ? c.sellerAvatar : c.buyerAvatar,
+    lastMessage: c.lastMessage,
+    lastTimestamp: c.lastTimestamp,
+    unreadCount: c.unread?.[uid] || 0,
+    messages: c.messages.map((m) => (m.senderId === uid ? { ...m, senderId: 'buyer-me', senderName: 'You' } : m)),
+  };
+}
+
+const isOpenDeal = (o: EscrowTransaction) => o.status !== 'funds-released' && o.status !== 'cancelled';
+
 /** Fire-and-forget Firestore write that never produces an unhandled rejection. */
 function persist(label: string, op: () => Promise<unknown>): void {
   op().catch((e) => console.warn(`[firestore] ${label} failed:`, e));
 }
 
-const LANGUAGES: Language[] = ['en', 'am', 'ti', 'om', 'so'];
 
 export interface FilterState {
   category: CollectibleCategory;
@@ -119,8 +149,8 @@ interface MarketplaceContextType {
   filters: FilterState;
   setFilters: React.Dispatch<React.SetStateAction<FilterState>>;
   resetFilters: () => void;
-activeView: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans';
-setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans') => void;
+activeView: 'marketplace' | 'user-dashboard' | 'admin-dashboard';
+setActiveView: (view: 'marketplace' | 'user-dashboard' | 'admin-dashboard') => void;
   
   // Modals & Drawers
   isListModalOpen: boolean;
@@ -143,11 +173,6 @@ setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashbo
   setIsMobileCategoriesOpen: (open: boolean) => void;
   isSearchModalOpen: boolean;
   setIsSearchModalOpen: (open: boolean) => void;
-  isQuickBuyOpen: boolean;
-  setIsQuickBuyOpen: (open: boolean) => void;
-  quickBuyItem: Collectible | null;
-  setQuickBuyItem: (item: Collectible | null) => void;
-  openQuickBuy: (item: Collectible) => void;
   isAuthModalOpen: boolean;
   setIsAuthModalOpen: (open: boolean) => void;
   authModalMode: 'signin' | 'signup';
@@ -171,15 +196,6 @@ setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashbo
   activePlanDetails: SubscriptionPlan;
   subscribeToPlan: (planId: PlanTier, paymentMethod?: string) => { success: boolean; message: string };
 
-  // Social Auto-Broadcasting & Omnichannel Syndication
-  socialMarketingSettings: SocialMarketingSettings;
-  updateSocialMarketingSettings: (settings: Partial<SocialMarketingSettings>) => void;
-  socialBroadcasts: SocialBroadcastPayload[];
-  broadcastListingToSocials: (item: Collectible) => SocialBroadcastPayload;
-  isSocialModalOpen: boolean;
-  setIsSocialModalOpen: (open: boolean) => void;
-  activeBroadcastPayload: SocialBroadcastPayload | null;
-  setActiveBroadcastPayload: (payload: SocialBroadcastPayload | null) => void;
   
   // Repetition & Safety Handlers
   checkDuplicateListing: (title: string, imageUrl: string) => DuplicateCheckResult;
@@ -188,26 +204,31 @@ setActiveView: (view: 'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashbo
   // Reviews & Seller Trust
   reviews: SellerReview[];
   addReview: (review: Omit<SellerReview, 'id' | 'date'>) => void;
+  /** Whether the current user may review this seller (live mode: after a completed deal, once per deal). */
+  canReviewSeller: (sellerId: string) => boolean;
   getSellerReviews: (sellerId: string) => SellerReview[];
-  getSellerTrustScore: (sellerId: string) => {
-    score: number;
-    reviewCount: number;
-    positivePercent: number;
-    breakdown: {
-      accuracy: number;
-      escrow: number;
-      communication: number;
-      authenticity: number;
-    };
-  };
+  /** Average of real reviews (0 when there are none; show "no rating yet"). */
+  getSellerTrustScore: (sellerId: string) => { score: number; reviewCount: number };
 
   // Data actions
-  addCollectible: (item: Omit<Collectible, 'id' | 'likesCount' | 'viewsCount' | 'listedAt' | 'status'>) => Promise<{ success: boolean; id?: string; error?: string; broadcastPayload?: SocialBroadcastPayload | null }>;
+  addCollectible: (item: Omit<Collectible, 'id' | 'likesCount' | 'viewsCount' | 'listedAt' | 'status'>) => Promise<{ success: boolean; id?: string; error?: string }>;
   updateCollectiblePrice: (id: string, newPriceETB: number) => void;
-  submitOffer: (offer: Omit<TradeOffer, 'id' | 'status' | 'createdAt'>) => void;
+  /** True when Firebase is on and data is shared between users. */
+  live: boolean;
+  /** The first live feed has not arrived yet and nothing is cached. */
+  listingsLoading: boolean;
+  isOwnListing: (item: Collectible) => boolean;
+  /** The current user is the one holding this item in an open deal. */
+  isReservedByMe: (itemId: string) => boolean;
+  /** Resolves false when the offer could not be sent. */
+  submitOffer: (offer: Omit<TradeOffer, 'id' | 'status' | 'createdAt'>) => Promise<boolean>;
   updateOfferStatus: (offerId: string, status: 'accepted' | 'declined' | 'countered', counterAmount?: number) => void;
-  createEscrowOrder: (order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>) => string;
-  completeEscrowInspection: (orderId: string) => void;
+  /** Returns the new order's id and inspection code, or null if the item is no longer available. */
+  createEscrowOrder: (order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>) => Promise<{ id: string; inspectionCode: string } | null>;
+  /** Buyer confirms the item: the seller is paid and the item is sold. Resolves false on failure. */
+  completeEscrowInspection: (orderId: string) => Promise<boolean>;
+  /** Cancels an open deal and makes the item available again. Resolves false on failure. */
+  cancelEscrow: (orderId: string) => Promise<boolean>;
   sendMessage: (threadId: string, text: string, offerDetails?: ChatMessage['offerDetails']) => void;
   openChatForCollectible: (item: Collectible) => void;
 
@@ -254,10 +275,12 @@ const MarketplaceContext = createContext<MarketplaceContextType | undefined>(und
 
 export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [collectibles, setCollectibles] = useState<Collectible[]>(() => {
+    if (LIVE) return loadJSON<Collectible[]>(LISTINGS_KEY, []);
     try {
       // Purge old relic versions
       localStorage.removeItem('agoza_collectibles');
       localStorage.removeItem('agoza_collectibles_v2');
+      localStorage.removeItem('agoza_alerts');
       localStorage.removeItem('agoza_collectibles_v3');
       localStorage.removeItem('agoza_collectibles_v4');
       localStorage.removeItem('agoza_collectibles_v5');
@@ -267,12 +290,18 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         const parsed = JSON.parse(saved);
         // Ensure no legacy relic IDs like ad-art-01 exist in cache
         const hasRelics = parsed.some((item: any) =>
-          item.id?.startsWith('ad-art') ||
-          item.title?.toLowerCase().includes('axumite') ||
-          item.title?.toLowerCase().includes('lalibela cross')
+          item.id?.startsWith('ad-art')
         );
         if (!hasRelics && Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          // Refresh catalogue fields of the seeded demo listings (fixes cached copies
+          // that carried subcategory ids which don't exist in the category list).
+          const seed = new Map(INITIAL_COLLECTIBLES.map((c) => [c.id, c]));
+          return parsed.map((item: Collectible) => {
+            const fresh = seed.get(item.id);
+            return fresh
+              ? { ...item, category: fresh.category, subcategory: fresh.subcategory, seller: { ...item.seller, phone: fresh.seller.phone } }
+              : item;
+          });
         }
       }
     } catch (e) {
@@ -282,6 +311,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     saveJSON('agoza_ecommerce_v6', INITIAL_COLLECTIBLES);
     return INITIAL_COLLECTIBLES;
   });
+  const collectiblesRef = React.useRef(collectibles);
+  collectiblesRef.current = collectibles;
+  const [listingsLoading, setListingsLoading] = useState(LIVE && collectibles.length === 0);
 
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -322,8 +354,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             telegramUsername: '',
             plan: 'free',
             createdAt: new Date().toISOString().split('T')[0],
-            verified: fbUser.emailVerified,
-            isAdmin: computeIsAdmin(fbUser.email),
+            verified: false, // only an admin can verify a seller
+            isAdmin: false, // granted only through users/{uid} (see firestore.rules)
           });
         }
       } catch (e) {
@@ -369,19 +401,55 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   const logout = async () => {
     await logoutUser();
     setCurrentUser(null);
+    // Don't leave one person's private data for the next one on a shared device.
+    setTradeOffers([]);
+    setEscrowOrders([]);
+    setChatThreads([]);
+    setActivityFeed([]);
+    setAlertNotifications([]);
+    setWatchlist([]);
+    setActiveChatThreadId(null);
+    setAlertSettings((prev) => ({ ...prev, phoneNumber: '', emailAddress: '' }));
+  };
+
+  const me = currentUser?.id;
+  const isOwnListing = (item: Collectible) => item.seller.id === (LIVE ? me : me || 'usr-me');
+
+  /** Live mode needs an account to post, buy, offer or chat: asks for one and returns false. */
+  const requireAccount = (): boolean => {
+    if (!LIVE || currentUser) return true;
+    setAuthModalMode('signin');
+    setIsAuthModalOpen(true);
+    return false;
   };
 
   const [currency, setCurrency] = useState<Currency>(() => {
     return localStorage.getItem('agoza_currency') === 'USD' ? 'USD' : 'ETB';
   });
 
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('agoza_language') as Language | null;
-    if (saved && LANGUAGES.includes(saved)) return saved;
-    // First visit: honour the browser's language when we support it.
-    const browser = (navigator.language || 'en').slice(0, 2) as Language;
-    return LANGUAGES.includes(browser) ? browser : 'en';
-  });
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
+  // Bumped when a language pack finishes downloading so `t` re-reads the tables.
+  const [, setLocaleVersion] = useState(0);
+
+  // Switch only once the language pack is available, so the UI never flashes English.
+  const requestedLang = React.useRef<Language>(language);
+  const setLanguage = (lang: Language) => {
+    requestedLang.current = lang;
+    if (isLocaleReady(lang)) {
+      setLanguageState(lang);
+      return;
+    }
+    loadLocale(lang).then(() => {
+      // Ignore a download that lost the race to a newer choice, or that failed.
+      if (requestedLang.current !== lang || !isLocaleReady(lang)) return;
+      setLanguageState(lang);
+      setLocaleVersion((v) => v + 1);
+    });
+  };
+
+  useEffect(() => {
+    if (!isLocaleReady(language)) loadLocale(language).then(() => setLocaleVersion((v) => v + 1));
+  }, [language]);
 
   const [theme, setTheme] = useState<Theme>(() => {
     const saved = localStorage.getItem('agoza_theme');
@@ -389,12 +457,16 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   });
 
-  const [watchlist, setWatchlist] = useState<string[]>(() => loadJSON('agoza_watchlist', ['ad-01', 'ad-02']));
-  const [tradeOffers, setTradeOffers] = useState<TradeOffer[]>(() => loadJSON('agoza_offers', INITIAL_OFFERS));
-  const [escrowOrders, setEscrowOrders] = useState<EscrowTransaction[]>(() => loadJSON('agoza_escrow', INITIAL_ESCROW_ORDERS));
-  const [chatThreads, setChatThreads] = useState<ChatThread[]>(() => loadJSON('agoza_chats_v2', INITIAL_CHAT_THREADS));
-  const [activityFeed, setActivityFeed] = useState<ActivityItem[]>(() => loadJSON('agoza_activity', INITIAL_ACTIVITIES));
-  const [alertNotifications, setAlertNotifications] = useState<AlertNotification[]>(() => loadJSON('agoza_alerts', INITIAL_ALERTS));
+  const [watchlist, setWatchlist] = useState<string[]>(() => loadJSON('agoza_watchlist', []));
+  const [tradeOffers, setTradeOffers] = useState<TradeOffer[]>(() => loadDemo('agoza_offers', INITIAL_OFFERS));
+  const [escrowOrders, setEscrowOrders] = useState<EscrowTransaction[]>(() => loadDemo('agoza_escrow', INITIAL_ESCROW_ORDERS));
+  const [chatThreads, setChatThreads] = useState<ChatThread[]>(() => loadDemo('agoza_chats_v2', INITIAL_CHAT_THREADS));
+  const [activityFeed, setActivityFeed] = useState<ActivityItem[]>(() => loadDemo('agoza_activity', INITIAL_ACTIVITIES));
+  const [alertNotifications, setAlertNotifications] = useState<AlertNotification[]>(() => {
+    // v2: older builds cached alerts seeded with real contact details; that key is abandoned.
+    const saved = loadDemo<AlertNotification>('agoza_alerts_v2', INITIAL_ALERTS);
+    return Array.isArray(saved) ? saved : INITIAL_ALERTS;
+  });
 
   const [alertSettings, setAlertSettings] = useState<AlertSettings>(() =>
     loadJSON<AlertSettings>('agoza_alert_settings', {
@@ -408,10 +480,10 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     })
   );
 
-  const [reviews, setReviews] = useState<SellerReview[]>(() => loadJSON('agoza_reviews', INITIAL_REVIEWS));
+  const [reviews, setReviews] = useState<SellerReview[]>(() => loadDemo('agoza_reviews', INITIAL_REVIEWS));
 
   useEffect(() => {
-    saveJSON('agoza_reviews', reviews);
+    saveDemo('agoza_reviews', reviews);
   }, [reviews]);
 
   // Fill empty alert contact details from the signed-in account.
@@ -424,13 +496,39 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [currentUser]);
 
+  /** A completed purchase from this seller that the current user hasn't reviewed yet. */
+  const reviewableDeal = (sellerId: string) =>
+    escrowOrders.find(
+      (o) =>
+        o.sellerId === sellerId &&
+        o.status === 'funds-released' &&
+        (!LIVE || o.buyerId === me) &&
+        !reviews.some((r) => r.orderId === o.id)
+    );
+
+  // Live mode: only buyers who completed a deal can review, once per deal (see firestore.rules).
+  const canReviewSeller = (sellerId: string) => !LIVE || Boolean(reviewableDeal(sellerId));
+
   const addReview = (review: Omit<SellerReview, 'id' | 'date'>) => {
+    if (!requireAccount()) return;
+    const deal = reviewableDeal(review.sellerId);
+    if (LIVE && !deal) return;
     const newReview: SellerReview = {
       ...review,
-      id: `rev-${Date.now()}`,
-      date: 'Just now',
+      // One review per deal: the id is tied to the deal, so a second one is refused.
+      id: LIVE && deal ? `rev-${deal.id}` : `rev-${crypto.randomUUID()}`,
+      date: new Date().toISOString(),
+      reviewerId: me,
+      verifiedPurchase: Boolean(deal),
+      ...(deal ? { orderId: deal.id } : {}),
     };
     setReviews((prev) => [newReview, ...prev]);
+    if (LIVE) {
+      remote.saveReview(newReview).catch((e) => {
+        console.warn('[firestore] saveReview failed:', e);
+        setReviews((prev) => prev.filter((r) => r.id !== newReview.id));
+      });
+    }
   };
 
   const getSellerReviews = (sellerId: string): SellerReview[] => {
@@ -439,47 +537,21 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const getSellerTrustScore = (sellerId: string) => {
     const sellerReviews = getSellerReviews(sellerId);
-    if (sellerReviews.length === 0) {
-      return {
-        score: 98,
-        reviewCount: 0,
-        positivePercent: 99,
-        breakdown: {
-          accuracy: 4.9,
-          escrow: 5.0,
-          communication: 4.8,
-          authenticity: 5.0,
-        },
-      };
-    }
-
-    const avgRating =
-      sellerReviews.reduce((sum, r) => sum + r.rating, 0) / sellerReviews.length;
-    const positiveCount = sellerReviews.filter((r) => r.rating >= 4 || r.recommend).length;
-    const positivePercent = Math.round((positiveCount / sellerReviews.length) * 100);
-    const score = Math.min(100, Math.round(avgRating * 20));
-
-    return {
-      score,
-      reviewCount: sellerReviews.length,
-      positivePercent,
-      breakdown: {
-        accuracy: +(avgRating * 0.98).toFixed(1),
-        escrow: 5.0,
-        communication: +(avgRating * 0.96).toFixed(1),
-        authenticity: +avgRating.toFixed(1),
-      },
-    };
+    if (sellerReviews.length === 0) return { score: 0, reviewCount: 0 };
+    const avgRating = sellerReviews.reduce((sum, r) => sum + r.rating, 0) / sellerReviews.length;
+    return { score: Math.min(100, Math.round(avgRating * 20)), reviewCount: sellerReviews.length };
   };
 
   // Sync user-specific preferences (watchlist + alert settings) to Firestore
+  // Only after the saved copy has been read, or a slow connection would overwrite it.
+  const [settingsLoadedFor, setSettingsLoadedFor] = useState<string | null>(null);
   useEffect(() => {
-    if (!currentUser || !authReady) return;
+    if (!currentUser || !authReady || settingsLoadedFor !== currentUser.id) return;
     let cancelled = false;
     const uid = currentUser.id;
     const timer = setTimeout(async () => {
       try {
-        await saveUserSettings(uid, { watchlist, alertSettings });
+        await remote.saveUserSettings(uid, { watchlist, alertSettings });
       } catch (e) {
         console.warn('[firestore] failed to sync user settings:', e);
       }
@@ -490,7 +562,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser, authReady, watchlist, alertSettings]);
+  }, [currentUser, authReady, watchlist, alertSettings, settingsLoadedFor]);
 
   // Pull user settings from Firestore on login (cross-device sync)
   useEffect(() => {
@@ -498,11 +570,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     let cancelled = false;
     (async () => {
       try {
-        const settings = await fetchUserSettings(currentUser.id);
+        const settings = await remote.fetchUserSettings(currentUser.id);
         if (settings && !cancelled) {
-          if (settings.watchlist) setWatchlist(settings.watchlist);
+          // Keep what was saved before signing in.
+          const saved = settings.watchlist;
+          if (saved) setWatchlist((prev) => [...new Set([...saved, ...prev])]);
           if (settings.alertSettings) setAlertSettings(settings.alertSettings);
         }
+        if (!cancelled) setSettingsLoadedFor(currentUser.id);
       } catch (e) {
         console.warn('[firestore] failed to fetch user settings:', e);
       }
@@ -514,35 +589,61 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [currentUser?.id, authReady]);
 
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
-  const [activeView, setActiveView] = useState<'marketplace' | 'vault' | 'user-dashboard' | 'admin-dashboard' | 'plans'>('marketplace');
+  const [activeView, setActiveView] = useState<'marketplace' | 'user-dashboard' | 'admin-dashboard'>('marketplace');
   const [selectedCollectible, setSelectedCollectible] = useState<Collectible | null>(null);
 
   // Modals & Drawers
-  const [isListModalOpen, setIsListModalOpen] = useState(false);
+  const [isListModalOpen, setListModalShown] = useState(false);
   const [isPlansModalOpen, setIsPlansModalOpen] = useState(false);
-  const [isOfferModalOpen, setIsOfferModalOpen] = useState(false);
-  const [isSwapModalOpen, setIsSwapModalOpen] = useState(false);
-  const [isEscrowModalOpen, setIsEscrowModalOpen] = useState(false);
+  const [isOfferModalOpen, setOfferModalShown] = useState(false);
+  const [isSwapModalOpen, setSwapModalShown] = useState(false);
+  const [isEscrowModalOpen, setEscrowModalShown] = useState(false);
   const [isChatOpen, setIsChatOpen] = useState(false);
   const [isActivityFeedOpen, setIsActivityFeedOpen] = useState(false);
   const [isAlertsOpen, setIsAlertsOpen] = useState(false);
   const [isMobileCategoriesOpen, setIsMobileCategoriesOpen] = useState(false);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
-  const [isQuickBuyOpen, setIsQuickBuyOpen] = useState(false);
-  const [quickBuyItem, setQuickBuyItem] = useState<Collectible | null>(null);
 
-  const openQuickBuy = (item: Collectible) => {
-    setQuickBuyItem(item);
-    setIsQuickBuyOpen(true);
+  const gated = (show: (open: boolean) => void) => (open: boolean) => {
+    if (!open || requireAccount()) show(open);
   };
+  const setIsListModalOpen = gated(setListModalShown);
+  const setIsOfferModalOpen = gated(setOfferModalShown);
+  const setIsSwapModalOpen = gated(setSwapModalShown);
+  const setIsEscrowModalOpen = gated(setEscrowModalShown);
+
   const [activeChatThreadId, setActiveChatThreadId] = useState<string | null>(null);
+
+  // Which conversation is on screen right now (read inside delayed callbacks).
+  const viewingThreadRef = React.useRef<string | null>(null);
+  viewingThreadRef.current = isChatOpen ? activeChatThreadId : null;
+
+  // Opening a conversation marks it read.
+  useEffect(() => {
+    if (!isChatOpen || !activeChatThreadId) return;
+    const open = chatThreads.find((th) => th.id === activeChatThreadId);
+    if (!open || open.unreadCount === 0) return;
+    if (LIVE && me) persist('markThreadRead', () => remote.markThreadRead(open.id, me));
+    setChatThreads((prev) =>
+      prev.some((th) => th.id === activeChatThreadId && th.unreadCount > 0)
+        ? prev.map((th) => (th.id === activeChatThreadId ? { ...th, unreadCount: 0 } : th))
+        : prev
+    );
+  }, [isChatOpen, activeChatThreadId, chatThreads]);
+
+  // Opening the alerts drawer marks every alert read.
+  useEffect(() => {
+    if (!isAlertsOpen) return;
+    setAlertNotifications((prev) =>
+      prev.some((a) => a.status !== 'read') ? prev.map((a) => ({ ...a, status: 'read' as const })) : prev
+    );
+  }, [isAlertsOpen, alertNotifications]);
 
   // User Subscription Plan State
   const [userPlan, setUserPlan] = useState<PlanTier>(() => {
     const saved = localStorage.getItem('agoza_user_plan');
-    if (saved === 'starter' || saved === 'pro' || saved === 'free') {
-      return saved as PlanTier;
-    }
+    // Paid plans can't be active until real payments exist.
+    if (PAYMENTS_ENABLED && (saved === 'starter' || saved === 'pro')) return saved as PlanTier;
     return 'free';
   });
 
@@ -551,30 +652,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [userPlan]);
 
   const activePlanDetails = getPlanById(userPlan);
-
-  // Social Auto-Broadcasting & Omnichannel Marketing State
-  const [socialMarketingSettings, setSocialMarketingSettings] = useState<SocialMarketingSettings>(() =>
-    loadJSON('agoza_social_settings', DEFAULT_SOCIAL_SETTINGS)
-  );
-
-  const [socialBroadcasts, setSocialBroadcasts] = useState<SocialBroadcastPayload[]>(() =>
-    loadJSON('agoza_social_broadcasts', [])
-  );
-
-  const [isSocialModalOpen, setIsSocialModalOpen] = useState(false);
-  const [activeBroadcastPayload, setActiveBroadcastPayload] = useState<SocialBroadcastPayload | null>(null);
-
-  useEffect(() => {
-    saveJSON('agoza_social_settings', socialMarketingSettings);
-  }, [socialMarketingSettings]);
-
-  useEffect(() => {
-    saveJSON('agoza_social_broadcasts', socialBroadcasts);
-  }, [socialBroadcasts]);
-
-  const updateSocialMarketingSettings = (newSettings: Partial<SocialMarketingSettings>) => {
-    setSocialMarketingSettings((prev) => ({ ...prev, ...newSettings }));
-  };
 
   // Sync theme with HTML class
   useEffect(() => {
@@ -591,39 +668,141 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
-  // Deep-link: Read ?item=id from URL on initial load and sync when selectedCollectible changes
-  useEffect(() => {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const itemId = params.get('item');
-      if (itemId && !selectedCollectible) {
-        const found = collectibles.find((c) => c.id === itemId);
-        if (found) {
-          setSelectedCollectible(found);
-        }
-      }
-    } catch (e) {
-      console.warn('URL params parsing skipped:', e);
-    }
-  }, [collectibles]);
+  // ---- Live data (Firestore) ----
+  const feedRef = React.useRef<Collectible[] | null>(null);
+  const ownRef = React.useRef<Collectible[]>([]);
+  /** Listings opened by link that are older than the feed window. */
+  const linkedRef = React.useRef<Collectible[]>([]);
+  const publishListings = () => {
+    const byId = new Map([...linkedRef.current, ...(feedRef.current || []), ...ownRef.current].map((c) => [c.id, c]));
+    setCollectibles(
+      [...byId.values()]
+        .filter((c) => (c.status as string) !== 'deleted')
+        .sort((a, b) => b.listedAt.localeCompare(a.listedAt))
+    );
+  };
 
   useEffect(() => {
+    if (!LIVE) return;
+    // Don't show "loading" forever when offline.
+    const giveUp = setTimeout(() => setListingsLoading(false), 10_000);
+    const stop = remote.subscribeToListings((items) => {
+      feedRef.current = items;
+      publishListings();
+      setListingsLoading(false);
+    });
+    return () => {
+      clearTimeout(giveUp);
+      stop();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const codesRef = React.useRef(new Map<string, string>());
+  useEffect(() => {
+    if (!LIVE || !me) return;
+    const withCodes = (orders: EscrowTransaction[]) =>
+      orders.map((o) => ({ ...o, inspectionCode: codesRef.current.get(o.id) || '' }));
+    const stops = [
+      remote.subscribeToOwnListings(me, (items) => {
+        ownRef.current = items;
+        if (feedRef.current) publishListings();
+      }),
+      remote.subscribeToOffers(me, setTradeOffers),
+      remote.subscribeToEscrow(me, (orders) => {
+        setEscrowOrders(withCodes(orders));
+        orders
+          .filter((o) => o.buyerId === me && !codesRef.current.has(o.id))
+          .forEach((o) =>
+            remote
+              .fetchInspectionCode(o.id)
+              .then((code) => {
+                if (!code) return;
+                codesRef.current.set(o.id, code);
+                setEscrowOrders(withCodes);
+              })
+              .catch((e) => console.warn('[firestore] inspection code failed:', e))
+          );
+      }),
+      remote.subscribeToChats(me, (chats) =>
+        setChatThreads((prev) => {
+          const known = new Set(chats.map((c) => c.id));
+          return [...prev.filter((th) => th.draft && !known.has(th.id)), ...chats.map((c) => toThread(c, me))];
+        })
+      ),
+    ];
+    return () => {
+      stops.forEach((stop) => stop());
+      ownRef.current = [];
+      codesRef.current.clear();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
+
+  // Deep link: open /item/<id> (or the older ?item=<id>) once, as soon as that listing is known.
+  const linkedId = React.useRef(linkedListingId(window.location));
+  useEffect(() => {
+    const found = linkedId.current && collectibles.find((c) => c.id === linkedId.current);
+    if (!found) return;
+    linkedId.current = null;
+    setSelectedCollectible(found);
+  }, [collectibles]);
+  useEffect(() => {
+    const id = linkedId.current;
+    if (!LIVE || !id) return;
+    remote
+      .fetchListing(id)
+      .then((item) => {
+        if (!item || (item.status as string) === 'deleted' || item.moderationStatus === 'flagged') return;
+        linkedRef.current = [item];
+        publishListings();
+      })
+      .catch((e) => console.warn('[firestore] linked listing failed:', e));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // The live feed carries thumbnails; load full photos and reviews for the open listing.
+  const openId = selectedCollectible?.id;
+  const openSellerId = selectedCollectible?.seller.id;
+  useEffect(() => {
+    if (!LIVE || !openId || !openSellerId) return;
+    let cancelled = false;
+    remote
+      .fetchListingPhotos(openId)
+      .then((photos) => {
+        if (cancelled || photos.length === 0) return;
+        setSelectedCollectible((prev) =>
+          prev?.id === openId ? { ...prev, imageUrl: photos[0], additionalImages: photos.slice(1) } : prev
+        );
+      })
+      .catch((e) => console.warn('[firestore] photos failed:', e));
+    remote
+      .fetchSellerReviews(openSellerId)
+      .then((items) => {
+        if (!cancelled) setReviews((prev) => [...items, ...prev.filter((r) => r.sellerId !== openSellerId)]);
+      })
+      .catch((e) => console.warn('[firestore] reviews failed:', e));
+    return () => {
+      cancelled = true;
+    };
+  }, [openId, openSellerId]);
+
+  // Keep the address bar on the open ad (/item/<id>), so a copied or shared link opens it.
+  const selectedId = selectedCollectible?.id ?? null;
+  useEffect(() => {
+    if (selectedId) linkedId.current = null; // the visitor moved on; don't pop the linked ad open later
+    else if (linkedId.current) return; // the linked ad is still loading: keep its address
     try {
-      const url = new URL(window.location.href);
-      if (selectedCollectible) {
-        url.searchParams.set('item', selectedCollectible.id);
-      } else {
-        url.searchParams.delete('item');
-      }
-      window.history.replaceState({}, '', url.toString());
+      const next = urlForListing(window.location.href, selectedId);
+      if (next !== window.location.href) window.history.replaceState({}, '', next);
     } catch (e) {
       console.warn('URL history sync skipped:', e);
     }
-  }, [selectedCollectible]);
+  }, [selectedId]);
 
   // Persistence
   useEffect(() => {
-    saveJSON('agoza_ecommerce_v6', collectibles);
+    saveJSON(LISTINGS_KEY, LIVE ? collectibles.slice(0, LIVE_CACHE_SIZE) : collectibles);
   }, [collectibles]);
 
   useEffect(() => {
@@ -639,23 +818,23 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   }, [watchlist]);
 
   useEffect(() => {
-    saveJSON('agoza_offers', tradeOffers);
+    saveDemo('agoza_offers', tradeOffers);
   }, [tradeOffers]);
 
   useEffect(() => {
-    saveJSON('agoza_escrow', escrowOrders);
+    saveDemo('agoza_escrow', escrowOrders);
   }, [escrowOrders]);
 
   useEffect(() => {
-    saveJSON('agoza_chats_v2', chatThreads);
+    saveDemo('agoza_chats_v2', chatThreads);
   }, [chatThreads]);
 
   useEffect(() => {
-    saveJSON('agoza_activity', activityFeed);
+    saveDemo('agoza_activity', activityFeed);
   }, [activityFeed]);
 
   useEffect(() => {
-    saveJSON('agoza_alerts', alertNotifications);
+    saveDemo('agoza_alerts_v2', alertNotifications);
   }, [alertNotifications]);
 
   useEffect(() => {
@@ -667,6 +846,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Keep <html lang> in sync so screen readers and fonts pick the right script.
   useEffect(() => {
     document.documentElement.lang = language;
+    // A ?lang= in the address wins on reload, so it follows the visitor's own choice.
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang') && u.searchParams.get('lang') !== language) {
+        if (language === 'en') u.searchParams.delete('lang');
+        else u.searchParams.set('lang', language);
+        window.history.replaceState({}, '', u.toString());
+      }
+    } catch {
+      /* address bar not writable here */
+    }
   }, [language]);
 
   const formatPrice = (priceETB: number) => {
@@ -683,6 +873,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // effect runs exactly once (updaters may be invoked twice in StrictMode).
     const wasSaved = watchlist.includes(id);
     setWatchlist((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
+    if (LIVE) return; // shared counters can't be changed by visitors
     setCollectibles((cols) =>
       cols.map((c) => (c.id === id ? { ...c, likesCount: Math.max(0, c.likesCount + (wasSaved ? -1 : 1)) } : c))
     );
@@ -755,7 +946,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       recipient,
       title,
       body,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       status: 'delivered',
       metadata,
     };
@@ -764,6 +955,9 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
   const subscribeToPlan = (planId: PlanTier, paymentMethod: string = 'Telebirr') => {
     const targetPlan = getPlanById(planId);
+    if (!PAYMENTS_ENABLED && targetPlan.priceETB > 0) {
+      return { success: false, message: 'Paid plans are coming soon.' };
+    }
     setUserPlan(planId);
 
     // Activity feed
@@ -774,7 +968,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       actionText: `subscribed to ${targetPlan.name} (${targetPlan.priceETB === 0 ? 'Free' : formatPrice(targetPlan.priceETB) + '/mo'})`,
       targetTitle: `${targetPlan.name} Membership`,
       location: 'Addis Ababa',
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'shield',
     };
     setActivityFeed((prev) => [activity, ...prev]);
@@ -803,38 +997,14 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   };
 
-  const broadcastListingToSocials = (item: Collectible): SocialBroadcastPayload => {
-    const payload = createSocialBroadcastPayload(
-      item,
-      formatPrice(item.priceETB),
-      socialMarketingSettings
-    );
-    setSocialBroadcasts((prev) => [payload, ...prev.filter((p) => p.itemId !== item.id)]);
-    setActiveBroadcastPayload(payload);
-
-    // Push to Activity Feed
-    const activity: ActivityItem = {
-      id: `act-${Date.now()}`,
-      type: 'listing',
-      actorName: 'Agoza Marketing Bot',
-      actionText: `auto-broadcasted "${item.title}" to Telegram (54k), Instagram (36k), Facebook (82k), TikTok (45k), Pinterest (18k)`,
-      targetTitle: item.title,
-      location: item.origin,
-      timestamp: 'Just now',
-      iconType: 'tag',
-    };
-    setActivityFeed((prev) => [activity, ...prev]);
-
-    return payload;
-  };
-
   const addCollectible = async (
     item: Omit<Collectible, 'id' | 'likesCount' | 'viewsCount' | 'listedAt' | 'status'>
   ) => {
+    if (!requireAccount()) return { success: false, error: t.live.saveFailed };
     // 1. Prohibited Items / Harmful Items / Drug Safety Check (local fast path)
     const safetyCheck = checkSafetyCompliance(item.title, item.description);
     if (!safetyCheck.isSafe) {
-      return { success: false, error: safetyCheck.violationReason || t.prohibitedItemWarning };
+      return { success: false, error: t.prohibitedItemWarning };
     }
 
     // 1b. AI-powered safety screen (best-effort secondary gate)
@@ -843,7 +1013,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       if (!aiVerdict.safe && aiVerdict.confidence >= 0.8) {
         return {
           success: false,
-          error: aiVerdict.reason || 'Listing rejected by AI safety screen.',
+          error: t.postErr.aiRejected,
         };
       }
     } catch (e) {
@@ -859,17 +1029,23 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
 
     const newItem: Collectible = {
       ...item,
-      id: `ad-${Date.now()}`,
-      likesCount: 1,
-      viewsCount: 1,
-      listedAt: 'Just now',
+      id: LIVE ? `ad-${crypto.randomUUID()}` : `ad-${Date.now()}`,
+      likesCount: 0,
+      viewsCount: 0,
+      listedAt: new Date().toISOString(),
       status: 'active',
       moderationStatus: 'approved',
     };
-    setCollectibles((prev) => [newItem, ...prev]);
-
-    // Persist to Firestore (best-effort; offline cache keeps UI responsive)
-    if (currentUser) persist('saveListing', () => saveListing(newItem));
+    if (LIVE) {
+      try {
+        await remote.createListing(newItem, await resizeDataUrl(newItem.imageUrl, 480));
+      } catch (e) {
+        console.warn('[firestore] createListing failed:', e);
+        return { success: false, error: t.live.saveFailed };
+      }
+    } else {
+      setCollectibles((prev) => [newItem, ...prev]);
+    }
 
     // Push to Activity Feed
     const activity: ActivityItem = {
@@ -879,57 +1055,54 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       actionText: 'posted new classified ad',
       targetTitle: item.title,
       location: item.seller.location,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'plus',
     };
     setActivityFeed((prev) => [activity, ...prev]);
 
-    // 3. Automated Social Omnichannel Syndication (Telegram, IG, FB, TikTok, Pinterest)
-    let broadcastPayload: SocialBroadcastPayload | null = null;
-    if (socialMarketingSettings.autoBroadcastEnabled) {
-      broadcastPayload = broadcastListingToSocials(newItem);
-    }
-
     // Alert dispatch
-    if (alertSettings.enableSms) {
-      sendAlert(
-        'sms',
-        'Agoza Ad Published & Marketed',
-        `Your listing "${item.title}" is live on Agoza Marketplace (${formatPrice(item.priceETB)}) and auto-broadcasted to official Telegram & Social channels.`
-      );
-    }
-    if (alertSettings.enableEmail) {
-      sendAlert(
-        'email',
-        'Listing Live & Social Syndication Active: ' + item.title,
-        `Congratulations! Your item is live on Agoza Ethiopia and automatically syndicated to our 265,000+ social subscriber base across Telegram, Instagram, Facebook, TikTok, and Pinterest.`
-      );
-    }
+    const posted = fmt(t.live.postedBody, { title: item.title, price: formatPrice(item.priceETB) });
+    if (alertSettings.enableSms) sendAlert('sms', t.live.postedTitle, posted);
+    if (alertSettings.enableEmail) sendAlert('email', t.live.postedTitle, posted);
 
-    return { success: true, id: newItem.id, broadcastPayload };
+    return { success: true, id: newItem.id };
   };
 
   const updateCollectiblePrice = (id: string, newPriceETB: number) => {
     setCollectibles((prev) =>
       prev.map((c) => (c.id === id ? { ...c, priceETB: newPriceETB } : c))
     );
+    persist('updatePrice', () => remote.updateListing(id, { priceETB: newPriceETB }));
   };
 
-  const submitOffer = (offer: Omit<TradeOffer, 'id' | 'status' | 'createdAt'>) => {
+  const submitOffer = async (offer: Omit<TradeOffer, 'id' | 'status' | 'createdAt'>): Promise<boolean> => {
+    if (!requireAccount()) return false;
+    const targetCol = collectiblesRef.current.find((c) => c.id === offer.collectibleId);
+    if (!targetCol || targetCol.status !== 'active' || isOwnListing(targetCol)) return false;
     const newOffer: TradeOffer = {
       ...offer,
-      id: `off-${Date.now()}`,
+      id: LIVE ? `off-${crypto.randomUUID()}` : `off-${Date.now()}`,
+      buyerId: me || 'buyer-me',
+      sellerId: targetCol.seller.id,
       status: 'pending',
-      createdAt: 'Just now',
+      createdAt: new Date().toISOString(),
     };
-    setTradeOffers((prev) => [newOffer, ...prev]);
+    if (LIVE) {
+      try {
+        await remote.saveOffer(newOffer);
+      } catch (e) {
+        console.warn('[firestore] saveOffer failed:', e);
+        return false;
+      }
+    } else {
+      setTradeOffers((prev) => [newOffer, ...prev]);
+    }
 
-    const targetCol = collectibles.find((c) => c.id === offer.collectibleId);
-    if (targetCol) {
-      const offerText =
-        offer.type === 'cash-offer'
-          ? `Cash Offer: ${formatPrice(offer.offerAmountETB || 0)}`
-          : `Swap Proposal: Offered "${offer.offeredItemTitle}" + ${formatPrice(offer.cashAdjustmentETB || 0)}`;
+    {
+      // The offer modal already writes a localized message that states the amount,
+      // so the chat shows that message once (previously it was prefixed with an
+      // English 'Cash Offer: …' that repeated the same amount).
+      const offerText = offer.message;
 
       const activity: ActivityItem = {
         id: `act-${Date.now()}`,
@@ -938,7 +1111,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         actionText: offer.type === 'cash-offer' ? `submitted offer of ${formatPrice(offer.offerAmountETB || 0)} for` : `proposed swap for`,
         targetTitle: targetCol.title,
         amountETB: offer.offerAmountETB,
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
         iconType: offer.type === 'cash-offer' ? 'tag' : 'refresh',
       };
       setActivityFeed((prev) => [activity, ...prev]);
@@ -950,45 +1123,15 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         sendAlert('email', 'Offer Confirmation', `Your offer on "${targetCol.title}" is pending seller review.`);
       }
 
-      const existingThread = chatThreads.find((t) => t.collectibleId === targetCol.id);
-      if (existingThread) {
-        sendMessage(existingThread.id, `${offerText}. "${offer.message}"`, {
-          type: offer.type === 'cash-offer' ? 'cash' : 'swap',
-          amountETB: offer.offerAmountETB,
-          itemName: offer.offeredItemTitle,
-        });
-      } else {
-        const newThread: ChatThread = {
-          id: `chat-${targetCol.id}`,
-          collectibleId: targetCol.id,
-          collectibleTitle: targetCol.title,
-          collectibleImage: targetCol.imageUrl,
-          collectiblePriceETB: targetCol.priceETB,
-          sellerName: targetCol.seller.name,
-          sellerAvatar: targetCol.seller.avatar,
-          lastMessage: offerText,
-          lastTimestamp: 'Just now',
-          unreadCount: 0,
-          messages: [
-            {
-              id: `m-${Date.now()}`,
-              senderId: 'buyer-me',
-              senderName: 'You',
-              text: `${offerText}. "${offer.message}"`,
-              timestamp: 'Just now',
-              isOfferCard: true,
-              offerDetails: {
-                type: offer.type === 'cash-offer' ? 'cash' : 'swap',
-                amountETB: offer.offerAmountETB,
-                itemName: offer.offeredItemTitle,
-              },
-            },
-          ],
-        };
-        setChatThreads((prev) => [newThread, ...prev]);
-        setActiveChatThreadId(newThread.id);
-      }
+      const thread = findThread(targetCol) || newThread(targetCol);
+      deliverMessage(thread, offerText, {
+        type: offer.type === 'cash-offer' ? 'cash' : 'swap',
+        amountETB: offer.offerAmountETB,
+        ...(offer.offeredItemTitle ? { itemName: offer.offeredItemTitle } : {}),
+      });
+      setActiveChatThreadId(thread.id);
     }
+    return true;
   };
 
   const updateOfferStatus = (offerId: string, status: 'accepted' | 'declined' | 'countered', counterAmount?: number) => {
@@ -1009,124 +1152,208 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       sendAlert('sms', `Agoza Offer ${status.toUpperCase()}`, `The offer on "${offer.collectibleTitle}" was marked as ${status}.`);
     }
 
-    persist('updateOfferStatus', () => firestoreUpdateOfferStatus(offerId, status, counterAmount));
+    persist('updateOfferStatus', () => remote.updateOfferStatus(offerId, status, counterAmount));
   };
 
-  const createEscrowOrder = (
+  const createEscrowOrder = async (
     order: Omit<EscrowTransaction, 'id' | 'createdAt' | 'status' | 'inspectionCode'>
-  ): string => {
-    const code = `AGOZA-${Math.floor(1000 + Math.random() * 9000)}-SEC`;
-    const newOrder: EscrowTransaction = {
-      ...order,
-      id: `esc-${Date.now()}`,
-      status: 'funds-in-escrow',
-      inspectionCode: code,
-      createdAt: 'Just now',
-    };
-    setEscrowOrders((prev) => [newOrder, ...prev]);
-
-    setCollectibles((prev) =>
-      prev.map((c) => (c.id === order.collectibleId ? { ...c, status: 'in-escrow' } : c))
+  ): Promise<{ id: string; inspectionCode: string } | null> => {
+    if (!requireAccount()) return null;
+    // One buyer at a time: an item that is reserved (in escrow) or sold can't be bought again.
+    // Read the live list through a ref: this function can be called from a delayed callback
+    // created before the item changed state.
+    const target = collectiblesRef.current.find((c) => c.id === order.collectibleId);
+    if (!target || target.status !== 'active' || isOwnListing(target)) return null;
+    if (!LIVE) collectiblesRef.current = collectiblesRef.current.map((c) =>
+      c.id === order.collectibleId ? { ...c, status: 'in-escrow' as const } : c
     );
 
+    const code = `AGOZA-${1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000)}-SEC`;
+    const newOrder: EscrowTransaction = {
+      ...order,
+      // The list copy holds a small thumbnail in live mode, not the full photo.
+      collectibleImage: target.imageUrl,
+      priceETB: target.priceETB,
+      buyerId: me || 'buyer-me',
+      id: LIVE ? `esc-${crypto.randomUUID()}` : `esc-${Date.now()}`,
+      status: 'funds-in-escrow',
+      inspectionCode: code,
+      createdAt: new Date().toISOString(),
+    };
+    if (LIVE) {
+      codesRef.current.set(newOrder.id, code);
+      if (!(await remote.reserveListing(newOrder))) return null;
+    } else {
+      setEscrowOrders((prev) => [newOrder, ...prev]);
+      setCollectibles((prev) =>
+        prev.map((c) => (c.id === order.collectibleId ? { ...c, status: 'in-escrow' } : c))
+      );
+    }
+
+    // Agoza holds no money: a deal is a reservation, paid to the seller in person.
     const activity: ActivityItem = {
       id: `act-${Date.now()}`,
       type: 'escrow',
       actorName: 'You (Buyer)',
-      actionText: `deposited ${formatPrice(order.priceETB)} in safe buyer protection for`,
+      actionText: 'reserved',
       targetTitle: order.collectibleTitle,
       location: order.selectedHub,
       amountETB: order.priceETB,
-      timestamp: 'Just now',
+      timestamp: new Date().toISOString(),
       iconType: 'shield',
     };
     setActivityFeed((prev) => [activity, ...prev]);
 
+    const reservedBody = `${fmt(t.escrow.doneBody, { name: target.seller.name })} ${t.escrow.codeNote}`;
     if (alertSettings.enableSms && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'sms',
-        'Agoza Safe Deposit Locked',
-        `Funds (${formatPrice(order.priceETB)}) are safely held in trust. Private Inspection Code: ${code}. Meet at ${order.selectedHub}.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('sms', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
     if (alertSettings.enableEmail && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'email',
-        `Buyer Protection Confirmation [${code}]`,
-        `Your payment for "${order.collectibleTitle}" is safely protected in Agoza Vault. Provide code ${code} ONLY after in-person inspection.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('email', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
 
-    return newOrder.id;
+    return { id: newOrder.id, inspectionCode: code };
   };
 
-  const completeEscrowInspection = (orderId: string) => {
-    const order = escrowOrders.find((o) => o.id === orderId);
-    setEscrowOrders((prev) =>
-      prev.map((ord) => {
-        if (ord.id === orderId) {
-          return { ...ord, status: 'funds-released' };
-        }
-        return ord;
-      })
-    );
+  /** Close an open deal both locally and, in live mode, for the other person. */
+  const closeDeal = async (order: EscrowTransaction, status: 'funds-released' | 'cancelled'): Promise<boolean> => {
+    if (LIVE) {
+      try {
+        await remote.closeEscrow(order, status);
+        return true;
+      } catch (e) {
+        console.warn('[firestore] closeEscrow failed:', e);
+        return false;
+      }
+    }
+    setEscrowOrders((prev) => prev.map((o) => (o.id === order.id ? { ...o, status } : o)));
+    const itemStatus = status === 'cancelled' ? 'active' : 'sold';
+    setCollectibles((prev) => prev.map((c) => (c.id === order.collectibleId ? { ...c, status: itemStatus } : c)));
+    return true;
+  };
 
-    persist('updateEscrow', () => updateEscrow(orderId, { status: 'funds-released' }));
+  const cancelEscrow = async (orderId: string): Promise<boolean> => {
+    const order = escrowOrders.find((o) => o.id === orderId);
+    if (!order || !isOpenDeal(order)) return false;
+    return closeDeal(order, 'cancelled');
+  };
+
+  const isReservedByMe = (itemId: string) =>
+    escrowOrders.some((o) => o.collectibleId === itemId && isOpenDeal(o) && o.buyerId === (me || 'buyer-me'));
+
+  const completeEscrowInspection = async (orderId: string): Promise<boolean> => {
+    const order = escrowOrders.find((o) => o.id === orderId);
+    if (!order || !isOpenDeal(order)) return false;
+    if (!(await closeDeal(order, 'funds-released'))) return false;
 
     if (order) {
       const activity: ActivityItem = {
         id: `act-${Date.now()}`,
         type: 'inspection',
         actorName: 'You (Buyer)',
-        actionText: 'verified inspection & released protected payment for',
+        actionText: 'confirmed receiving',
         targetTitle: order.collectibleTitle,
         location: order.selectedHub,
         amountETB: order.priceETB,
-        timestamp: 'Just now',
+        timestamp: new Date().toISOString(),
         iconType: 'check',
       };
       setActivityFeed((prev) => [activity, ...prev]);
 
       if (alertSettings.enableSms) {
-        sendAlert(
-          'sms',
-          'Agoza Safe Payment Released',
-          `Inspection verified! ${formatPrice(order.priceETB)} transferred to ${order.sellerName}. Transaction complete.`
-        );
+        sendAlert('sms', t.dash.dealDone, fmt(t.dash.released, { title: order.collectibleTitle }));
       }
     }
+    return true;
   };
 
-  const sendMessage = (threadId: string, text: string, offerDetails?: ChatMessage['offerDetails']) => {
-    const newMsg: ChatMessage = {
-      id: `msg-${Date.now()}`,
-      senderId: 'buyer-me',
-      senderName: 'You',
-      text,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      isOfferCard: Boolean(offerDetails),
-      offerDetails,
-    };
+  const findThread = (item: Collectible) =>
+    chatThreads.find((th) => th.collectibleId === item.id && (!LIVE || th.buyerId === me));
 
-    setChatThreads((prev) =>
-      prev.map((thread) => {
-        if (thread.id === threadId) {
-          return {
-            ...thread,
-            lastMessage: text,
-            lastTimestamp: 'Just now',
-            messages: [...thread.messages, newMsg],
-          };
-        }
-        return thread;
+  const newThread = (item: Collectible): ChatThread => ({
+    id: LIVE ? `chat-${item.id}-${me}` : `chat-${item.id}`,
+    collectibleId: item.id,
+    collectibleTitle: item.title,
+    collectibleImage: collectiblesRef.current.find((c) => c.id === item.id)?.imageUrl || item.imageUrl,
+    collectiblePriceETB: item.priceETB,
+    sellerName: item.seller.name,
+    sellerAvatar: item.seller.avatar,
+    lastMessage: '',
+    lastTimestamp: new Date().toISOString(),
+    unreadCount: 0,
+    messages: [],
+    ...(LIVE ? { buyerId: me, sellerId: item.seller.id, draft: true } : {}),
+  });
+
+  /** Chats whose first message is on its way; later messages wait for it. */
+  const creatingRef = React.useRef(new Map<string, Promise<void>>());
+
+  const deliverLive = async (thread: ChatThread, msg: ChatMessage) => {
+    if (!currentUser || !thread.sellerId || !thread.buyerId) return;
+    const recipient = thread.buyerId === currentUser.id ? thread.sellerId : thread.buyerId;
+    const pending = creatingRef.current.get(thread.id);
+    if (!thread.draft || pending) {
+      await pending;
+      await remote.addMessageToThread(thread.id, msg, recipient);
+      return;
+    }
+    const creating = remote
+      .createChat({
+        id: thread.id,
+        participantIds: [thread.buyerId, thread.sellerId],
+        buyerId: thread.buyerId,
+        sellerId: thread.sellerId,
+        buyerName: currentUser.name,
+        buyerAvatar: currentUser.avatar || '',
+        sellerName: thread.sellerName,
+        sellerAvatar: thread.sellerAvatar,
+        collectibleId: thread.collectibleId,
+        collectibleTitle: thread.collectibleTitle,
+        collectibleImage: thread.collectibleImage,
+        collectiblePriceETB: thread.collectiblePriceETB,
+        lastMessage: msg.text,
+        lastTimestamp: msg.timestamp,
+        unread: { [thread.sellerId]: 1, [thread.buyerId]: 0 },
+        messages: [msg],
       })
-    );
+      // The chat may already exist (started on another device).
+      .catch(() => remote.addMessageToThread(thread.id, msg, recipient));
+    creatingRef.current.set(thread.id, creating);
+    await creating;
+  };
+
+  const deliverMessage = (thread: ChatThread, text: string, offerDetails?: ChatMessage['offerDetails']) => {
+    const newMsg: ChatMessage = {
+      id: `msg-${crypto.randomUUID()}`,
+      senderId: LIVE ? me || '' : 'buyer-me',
+      senderName: LIVE ? currentUser?.name || '' : 'You',
+      text,
+      timestamp: new Date().toISOString(),
+      isOfferCard: Boolean(offerDetails),
+      ...(offerDetails ? { offerDetails } : {}),
+    };
+    if (LIVE) {
+      persist('sendMessage', () => deliverLive(thread, newMsg));
+      return;
+    }
+
+    const threadId = thread.id;
+    setChatThreads((prev) => {
+      const current = prev.find((th) => th.id === threadId) || thread;
+      const updated = {
+        ...current,
+        lastMessage: text,
+        lastTimestamp: newMsg.timestamp,
+        messages: [...current.messages, newMsg],
+      };
+      return prev.some((th) => th.id === threadId)
+        ? prev.map((th) => (th.id === threadId ? updated : th))
+        : [updated, ...prev];
+    });
 
     setTimeout(() => {
-      // Simulated seller reply (demo mode only — no real seller backend yet).
-    const responses = [
+      // Simulated seller reply (demo mode only).
+      const responses = [
         "Selam! Yes, the item is available with complete papers. Can you meet at Bole Morning Star Hub?",
         "Amesegenalehu! That's a fair proposal. Let's arrange safe hub handoff so both sides are secured.",
         "Yes, original customs clearance and warranty are ready. What time works best for you?",
@@ -1138,17 +1365,19 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         prev.map((thread) => {
           if (thread.id === threadId) {
             const replyMsg: ChatMessage = {
-              id: `msg-${Date.now() + 1}`,
+              id: `msg-${crypto.randomUUID()}`,
               senderId: 'seller',
               senderName: thread.sellerName,
               text: randomResponse,
-              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              timestamp: new Date().toISOString(),
             };
             return {
               ...thread,
               lastMessage: randomResponse,
-              lastTimestamp: 'Just now',
+              lastTimestamp: new Date().toISOString(),
               messages: [...thread.messages, replyMsg],
+              // Unread unless the buyer is looking at this conversation right now.
+              unreadCount: viewingThreadRef.current === threadId ? 0 : (thread.unreadCount || 0) + 1,
             };
           }
           return thread;
@@ -1157,31 +1386,30 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }, 1200);
   };
 
+  const sendMessage = (threadId: string, text: string, offerDetails?: ChatMessage['offerDetails']) => {
+    const thread = chatThreads.find((th) => th.id === threadId);
+    if (thread) deliverMessage(thread, text, offerDetails);
+  };
+
   const openChatForCollectible = (item: Collectible) => {
-    let thread = chatThreads.find((t) => t.collectibleId === item.id);
+    if (isOwnListing(item) || !requireAccount()) return;
+    let thread = findThread(item);
     if (!thread) {
-      thread = {
-        id: `chat-${item.id}`,
-        collectibleId: item.id,
-        collectibleTitle: item.title,
-        collectibleImage: item.imageUrl,
-        collectiblePriceETB: item.priceETB,
-        sellerName: item.seller.name,
-        sellerAvatar: item.seller.avatar,
-        lastMessage: 'Conversation started',
-        lastTimestamp: 'Just now',
-        unreadCount: 0,
-        messages: [
+      thread = newThread(item);
+      if (!LIVE) {
+        thread.lastMessage = 'Conversation started';
+        thread.messages = [
           {
             id: `m-init-${Date.now()}`,
             senderId: item.seller.id,
             senderName: item.seller.name,
             text: `Selam! Thanks for inquiring about "${item.title}". I'm available for questions, price bargaining, or safe hub inspection.`,
-            timestamp: 'Just now',
+            timestamp: new Date().toISOString(),
           },
-        ],
-      };
-      setChatThreads((prev) => [thread!, ...prev]);
+        ];
+      }
+      const created = thread;
+      setChatThreads((prev) => [created, ...prev]);
     }
     setActiveChatThreadId(thread.id);
     setIsChatOpen(true);
@@ -1192,38 +1420,36 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     setCollectibles((prev) =>
       prev.map((c) => (c.id === id ? { ...c, moderationStatus: 'approved', flagReason: undefined } : c))
     );
-    persist('approveListing', () => updateListing(id, { moderationStatus: 'approved', flagReason: undefined }));
+    persist('approveListing', () => remote.updateListing(id, { moderationStatus: 'approved', flagReason: undefined }));
   };
 
   const rejectListing = (id: string, reason: string) => {
     setCollectibles((prev) =>
       prev.map((c) => (c.id === id ? { ...c, moderationStatus: 'flagged', flagReason: reason } : c))
     );
-    persist('rejectListing', () => updateListing(id, { moderationStatus: 'flagged', flagReason: reason }));
+    persist('rejectListing', () => remote.updateListing(id, { moderationStatus: 'flagged', flagReason: reason }));
   };
 
   const flagListing = (id: string, reason: string) => {
     setCollectibles((prev) =>
       prev.map((c) => (c.id === id ? { ...c, moderationStatus: 'flagged', flagReason: reason } : c))
     );
-    persist('flagListing', () => updateListing(id, { moderationStatus: 'flagged', flagReason: reason }));
+    persist('flagListing', () => remote.updateListing(id, { moderationStatus: 'flagged', flagReason: reason }));
   };
 
   const deleteListing = (id: string) => {
     setCollectibles((prev) => prev.filter((c) => c.id !== id));
-    persist('deleteListing', () => deleteListingDoc(id));
+    persist('deleteListing', () => remote.deleteListingDoc(id));
   };
 
   const markAsSold = (id: string) => {
     setCollectibles((prev) =>
       prev.map((c) => (c.id === id ? { ...c, status: 'sold' } : c))
     );
-    persist('markAsSold', () => updateListing(id, { status: 'sold' }));
+    persist('markAsSold', () => remote.updateListing(id, { status: 'sold' }));
   };
 
-  const userListings = collectibles.filter(
-    (c) => c.seller.id === 'usr-me' || (currentUser != null && c.seller.id === currentUser.id) || c.seller.name.includes('You')
-  );
+  const userListings = collectibles.filter(isOwnListing);
 
   const isAdmin = Boolean(currentUser?.isAdmin);
 
@@ -1256,14 +1482,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setUserPlan,
         activePlanDetails,
         subscribeToPlan,
-        socialMarketingSettings,
-        updateSocialMarketingSettings,
-        socialBroadcasts,
-        broadcastListingToSocials,
-        isSocialModalOpen,
-        setIsSocialModalOpen,
-        activeBroadcastPayload,
-        setActiveBroadcastPayload,
         isOfferModalOpen,
         setIsOfferModalOpen,
         isSwapModalOpen,
@@ -1280,11 +1498,6 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         setIsMobileCategoriesOpen,
         isSearchModalOpen,
         setIsSearchModalOpen,
-        isQuickBuyOpen,
-        setIsQuickBuyOpen,
-        quickBuyItem,
-        setQuickBuyItem,
-        openQuickBuy,
         isAuthModalOpen,
         setIsAuthModalOpen,
         authModalMode,
@@ -1303,6 +1516,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         checkImageDuplicate,
         reviews,
         addReview,
+        canReviewSeller,
         getSellerReviews,
         getSellerTrustScore,
         addCollectible,
@@ -1311,6 +1525,11 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         updateOfferStatus,
         createEscrowOrder,
         completeEscrowInspection,
+        cancelEscrow,
+        live: LIVE,
+        listingsLoading,
+        isOwnListing,
+        isReservedByMe,
         sendMessage,
         openChatForCollectible,
         approveListing,

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useMarketplace } from '../context/MarketplaceContext';
 import { ShieldCheck, CheckCircle2, Award, Check } from 'lucide-react';
 
 export interface VerifiedBadgeProps {
@@ -16,6 +17,7 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
   className = '',
   showIcon = true,
 }) => {
+  const { t } = useMarketplace();
   const sizeClasses = {
     xs: 'text-[9px] px-1.5 py-0.5 gap-1',
     sm: 'text-[10px] sm:text-[11px] px-2 py-0.5 gap-1',
@@ -34,9 +36,9 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
     return (
       <span
         className={`inline-flex items-center rounded-lg font-bold border transition-colors bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-300/80 dark:border-emerald-700/60 shadow-2xs ${sizeClasses[size]} ${className}`}
-        title="Authenticated & Verified Seller"
+        title={t.extra.verifiedSellerTitle}
       >
-        {showIcon && <CheckCircle2 className={`${iconSizes[size]} text-emerald-600 dark:text-emerald-400 shrink-0`} />}
+        {showIcon && <CheckCircle2 className={`${iconSizes[size]} text-emerald-700 dark:text-emerald-400 shrink-0`} />}
         <span>{label || 'Verified Seller'}</span>
       </span>
     );
@@ -76,7 +78,7 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
         className={`inline-flex items-center rounded-md font-mono font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-400/50 ${sizeClasses[size]} ${className}`}
         title="Verified Authenticated Listing"
       >
-        {showIcon && <Check className={`${iconSizes[size]} stroke-[3] text-emerald-600 dark:text-emerald-400 shrink-0`} />}
+        {showIcon && <Check className={`${iconSizes[size]} stroke-[3] text-emerald-700 dark:text-emerald-400 shrink-0`} />}
         <span>{label || 'Verified'}</span>
       </span>
     );
@@ -85,8 +87,8 @@ export const VerifiedBadge: React.FC<VerifiedBadgeProps> = ({
   // Default: 'listing' authenticated badge
   return (
     <span
-      className={`inline-flex items-center rounded-lg font-bold border transition-colors bg-emerald-600 text-white dark:bg-[#1b5e20] dark:text-emerald-100 border-emerald-500 dark:border-emerald-600/80 shadow-xs ${sizeClasses[size]} ${className}`}
-      title="Authenticated & Verified Listing"
+      className={`inline-flex items-center rounded-lg font-bold border transition-colors bg-emerald-700 text-white dark:bg-[#1b5e20] dark:text-emerald-100 border-emerald-500 dark:border-emerald-600/80 shadow-xs ${sizeClasses[size]} ${className}`}
+      title={t.extra.verifiedListingTitle}
     >
       {showIcon && <ShieldCheck className={`${iconSizes[size]} text-white dark:text-amber-300 shrink-0`} />}
       <span>{label || 'Verified Authenticated'}</span>

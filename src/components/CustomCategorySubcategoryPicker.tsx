@@ -217,7 +217,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
 
               {/* Instant Search Bar */}
               <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-500 absolute left-3.5 pointer-events-none dark:text-[#a8907f]" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -230,8 +230,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 text-slate-400 hover:text-slate-600 dark:hover:text-white p-1"
-                  >
+                    className="absolute right-3 text-slate-500 hover:text-slate-600 dark:hover:text-white p-1 dark:text-[#a8907f]" aria-label="Close">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 )}
@@ -243,7 +242,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
               {searchResults ? (
                 /* Instant Search Results Grid */
                 <div className="p-4 sm:p-6 overflow-y-auto space-y-3">
-                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
+                  <div className="flex items-center justify-between text-xs text-slate-500 mb-2 dark:text-[#a8907f]">
                     <span>Matching Results ({searchResults.length})</span>
                     <button
                       type="button"
@@ -255,7 +254,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                   </div>
 
                   {searchResults.length === 0 ? (
-                    <div className="text-center py-12 text-slate-400">
+                    <div className="text-center py-12 text-slate-500 dark:text-[#a8907f]">
                       <p className="text-sm font-semibold">No category matches for "{searchQuery}"</p>
                       <p className="text-xs mt-1">Try searching broader keywords like "Car", "Art", "Phone", or "Coffee"</p>
                     </div>
@@ -288,7 +287,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                                 <span className="text-xs font-bold text-slate-900 dark:text-white block truncate">
                                   {subcategory.name}
                                 </span>
-                                <span className="text-[10px] font-serif text-slate-400 block truncate">
+                                <span className="text-[10px] font-serif text-slate-500 block truncate dark:text-[#a8907f]">
                                   {subcategory.amharic}
                                 </span>
                               </div>
@@ -301,7 +300,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                                   : 'border border-slate-300 dark:border-slate-600'
                               }`}
                             >
-                              {isCurrent ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-400" />}
+                              {isCurrent ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <ChevronRight className="w-3.5 h-3.5 text-slate-500 dark:text-[#a8907f]" />}
                             </div>
                           </button>
                         );
@@ -314,7 +313,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                 <div className="flex-1 flex flex-col sm:flex-row overflow-hidden">
                   {/* LEFT PANE: Primary Categories List */}
                   <div className="w-full sm:w-1/3 border-b sm:border-b-0 sm:border-r border-slate-200 dark:border-[#473020] bg-slate-50/70 dark:bg-[#1a1009] overflow-y-auto p-2 sm:p-3 space-y-1.5">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-2 py-1 block">
+                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider px-2 py-1 block dark:text-[#a8907f]">
                       Primary Categories (10)
                     </span>
 
@@ -345,7 +344,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                               </span>
                               <span
                                 className={`text-[10px] font-serif block truncate ${
-                                  isSelectedCat ? 'text-emerald-100 dark:text-black/80' : 'text-slate-400'
+                                  isSelectedCat ? 'text-emerald-100 dark:text-black/80' : 'text-slate-500'
                                 }`}
                               >
                                 {cat.amharic}
@@ -383,7 +382,7 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
                             ({activeCategoryTabDef.amharic})
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="text-xs text-slate-500 mt-0.5 dark:text-[#a8907f]">
                           Choose the specific subcategory to maximize targeted buyer inquiries
                         </p>
                       </div>
@@ -441,10 +440,10 @@ export const CustomCategorySubcategoryPicker: React.FC<CustomCategorySubcategory
             {/* Modal Footer Summary */}
             <div className="px-5 py-3.5 border-t border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#1a1009] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2 text-xs truncate min-w-0">
-                <span className="text-slate-500 hidden sm:inline">Active Choice:</span>
+                <span className="text-slate-500 hidden sm:inline dark:text-[#a8907f]">Active Choice:</span>
                 <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5 truncate">
                   <span className="text-[#1b5e20] dark:text-[#c5a059] font-semibold">{currentCategoryDef.name}</span>
-                  <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                  <ChevronRight className="w-3.5 h-3.5 text-slate-500 dark:text-[#a8907f]" />
                   <span className="truncate">{currentSubcategoryDef?.name || 'General'}</span>
                 </span>
               </div>

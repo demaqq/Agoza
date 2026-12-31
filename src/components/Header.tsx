@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Language } from '../types';
 import { Logo } from './Logo';
-import { updatePageMeta, MetaSnapshot } from '../utils/seoMetaManager';
+import { updatePageMeta, applyPageMeta, MetaSnapshot } from '../utils/seoMetaManager';
+import { listingPath } from '../utils/listingUrl';
 import { ETHIOPIAN_CITIES } from '../data/citiesData';
 import { AuthModal } from './AuthModal';
 import {
@@ -50,20 +51,15 @@ export const Header: React.FC = () => {
     setIsAlertsOpen,
     filters,
     setFilters,
-    isSearchModalOpen,
     setIsSearchModalOpen,
     chatThreads,
     alertNotifications,
-    userPlan,
-    setIsPlansModalOpen,
     selectedCollectible,
-    formatPrice,
     currentUser,
     isAuthModalOpen,
     setIsAuthModalOpen,
     authModalMode,
     setAuthModalMode,
-    selectedCity,
     setSelectedCity,
     isAdmin,
   } = useMarketplace();
@@ -123,6 +119,7 @@ export const Header: React.FC = () => {
     };
   }, [cityMenuOpen, settingsMenuOpen, langMenuOpen, mobileMenuOpen]);
 
+  const unreadAlerts = alertNotifications.filter((a) => a.status !== 'read').length;
   const totalUnreadMessages = chatThreads.reduce((acc, thread) => acc + (thread.unreadCount || 0), 0);
 
   const handleCitySelect = (cityName: string) => {
@@ -137,11 +134,14 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  // Synchronize dynamic HTML meta tags for SEO
+  // Keep the page title, description, canonical link and structured data in step with the screen.
+  const homeTitle = t.heroHeadline;
+  const homeDescription = t.heroSubtitle;
   useEffect(() => {
-    const snapshot = updatePageMeta(selectedCollectible, formatPrice);
+    const snapshot = updatePageMeta(selectedCollectible, language, { title: homeTitle, description: homeDescription });
+    applyPageMeta(snapshot, selectedCollectible ? listingPath(selectedCollectible.id) : '/');
     setMetaSnapshot(snapshot);
-  }, [selectedCollectible, formatPrice]);
+  }, [selectedCollectible, language, homeTitle, homeDescription]);
 
   const handleCopyLink = () => {
     if (!metaSnapshot) return;
@@ -283,7 +283,7 @@ export const Header: React.FC = () => {
                       }`}
                     >
                       <span className="font-medium">{c.id === 'all' ? t.filters.allCities : c.name}</span>
-                      <span className="font-serif text-[11px] text-slate-400">{c.amharic}</span>
+                      <span className="font-serif text-[11px] text-slate-500 dark:text-[#a8907f]">{c.amharic}</span>
                     </button>
                   ))}
                 </div>
@@ -298,7 +298,7 @@ export const Header: React.FC = () => {
               aria-label={t.header.search}
             >
               <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
-              <span className="truncate max-w-[80px] 2xl:max-w-[140px] text-slate-500 dark:text-[#a8907f] font-medium">{t.header.search}</span>
+              <span className="truncate max-w-[80px] 2xl:max-w-[140px] text-slate-600 dark:text-[#a8907f] font-medium">{t.header.search}</span>
               <kbd className="hidden 2xl:inline text-[9px] bg-white dark:bg-black/40 px-1.5 py-0.5 rounded border border-slate-200 dark:border-[#473020] font-mono ml-auto">⌘K</kbd>
             </button>
 
@@ -311,9 +311,9 @@ export const Header: React.FC = () => {
                 aria-label={t.header.alerts}
               >
                 <Bell className="w-4 h-4" />
-                {alertNotifications.length > 0 && (
+                {unreadAlerts > 0 && (
                   <span className="absolute top-1 right-1 bg-[#1b5e20] dark:bg-[#d4a373] text-white dark:text-[#1e130c] text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center font-mono">
-                    {alertNotifications.length}
+                    {unreadAlerts > 9 ? '9+' : unreadAlerts}
                   </span>
                 )}
               </button>
@@ -487,7 +487,7 @@ export const Header: React.FC = () => {
                         <Search className="w-3.5 h-3.5 text-[#1b5e20] dark:text-[#d4a373]" />
                         <span>{t.header.seoInspector}</span>
                       </div>
-                      <ExternalLink className="w-3 h-3 text-slate-400" />
+                      <ExternalLink className="w-3 h-3 text-slate-500 dark:text-[#a8907f]" />
                     </button>
 
                     <button
@@ -501,7 +501,7 @@ export const Header: React.FC = () => {
                         <ShieldAlert className="w-3.5 h-3.5 text-emerald-700 dark:text-amber-400" />
                         <span>{t.header.adminModeration}</span>
                       </div>
-                      <ChevronDown className="w-3 h-3 text-slate-400 -rotate-90" />
+                      <ChevronDown className="w-3 h-3 text-slate-500 -rotate-90 dark:text-[#a8907f]" />
                     </button>
                   </div>
                   )}
@@ -532,7 +532,7 @@ export const Header: React.FC = () => {
                 {currentUser ? currentUser.name.split(' ')[0] : t.header.signIn}
               </span>
               {currentUser && (
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
               )}
             </button>
 
@@ -560,6 +560,18 @@ export const Header: React.FC = () => {
         {/* Mobile Navigation Drawer Sheet */}
         {mobileMenuOpen && (
           <div className="2xl:hidden border-t border-slate-200/80 dark:border-[#382214] bg-white dark:bg-[#1e130c] px-4 py-5 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2">
+            {/* Search: the header search pill is hidden on small phones */}
+            <button
+              onClick={() => {
+                setIsSearchModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="sm:hidden w-full flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#251810] text-xs font-bold text-slate-800 dark:text-[#f3ddc9] cursor-pointer min-h-[44px]"
+            >
+              <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
+              <span>{t.header.search}</span>
+            </button>
+
             {/* Primary Mobile Nav Links */}
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -675,8 +687,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowSeoModal(false)}
-                className="p-1.5 rounded-xl bg-white dark:bg-[#2d1c12] text-slate-600 dark:text-[#d5c3b1] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer"
-              >
+                className="p-1.5 rounded-xl bg-white dark:bg-[#2d1c12] text-slate-600 dark:text-[#d5c3b1] hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-[#422919] transition-colors cursor-pointer" aria-label={t.common.close}>
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -745,8 +756,8 @@ export const Header: React.FC = () => {
                     />
                   </div>
                   <div className="p-3.5 space-y-1">
-                    <span className="text-[10px] font-mono text-slate-400 uppercase">
-                      agoza.et · {metaSnapshot.ogType.toUpperCase()}
+                    <span className="text-[10px] font-mono text-slate-500 uppercase dark:text-[#a8907f]">
+                      {window.location.host} · {metaSnapshot.ogType.toUpperCase()}
                     </span>
                     <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1">
                       {metaSnapshot.title}
@@ -764,7 +775,7 @@ export const Header: React.FC = () => {
                   <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-[#a8907f] block">
                     Schema.org Structured Data (JSON-LD) Injected:
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                  <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold">
                     ✓ Validated for Rich Snippets
                   </span>
                 </div>
