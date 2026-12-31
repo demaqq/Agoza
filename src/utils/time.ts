@@ -59,6 +59,3 @@ export function relativeTime(value: string | undefined, lang: Language): string 
   if (ago < 365 * 86400) return fmt(w.months, { n: n(30 * 86400) });
   return fmt(w.years, { n: n(365 * 86400) });
 }
-
-/** ISO timestamp for now. */
-export const nowIso = () => new Date().toISOString();

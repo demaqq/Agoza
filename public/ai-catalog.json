@@ -1,25 +1,15 @@
 {
   "name": "Agoza",
-  "description": "Ethiopia's verified peer-to-peer e-commerce marketplace",
-  "url": "https://anza.et",
+  "description": "Ethiopia's peer-to-peer marketplace. Buyers meet sellers in person and inspect before paying.",
   "version": "0.0.0",
   "capabilities": [
     "marketplace-browsing",
     "user-account",
     "trade-offers",
-    "escrow",
-    "chat-negotiation",
-    "safe-hubs",
-    "subscriptions"
+    "reservations",
+    "chat-negotiation"
   ],
   "endpoints": {
-    "marketplace": "/",
-    "vault": "/vault",
-    "dashboard": "/user-dashboard",
-    "admin": "/admin-dashboard",
-    "plans": "/plans"
-  },
-  "contact": {
-    "email": "support@anza.et"
+    "marketplace": "/"
   }
 }

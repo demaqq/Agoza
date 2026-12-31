@@ -19,7 +19,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
       { text: '1 Photo per listing with Agoza security mark', included: true },
       { text: 'Standard P2P chat & trade negotiations', included: true },
       { text: 'Access to 10 verified Safe Hubs in Addis Ababa', included: true },
-      { text: 'Basic buyer protection & safe handoff safeguards', included: true },
+      { text: 'Meet in a public place and check the item before you pay', included: true },
       { text: 'Limited market price comparison', included: true },
       { text: 'Verified Trader Trust Badge', included: false },
       { text: 'Priority category feed placement', included: false },

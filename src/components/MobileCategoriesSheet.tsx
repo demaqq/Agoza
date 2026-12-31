@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useDialog } from '../hooks/useDialog';
 import { fmt } from '../i18n/translations';
 import { useMarketplace } from '../context/MarketplaceContext';

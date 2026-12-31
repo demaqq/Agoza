@@ -38,7 +38,6 @@ export const ChatNegotiationDrawer: React.FC = () => {
 
   const [inputMessage, setInputMessage] = useState('');
   const [inboxSearch, setInboxSearch] = useState('');
-  const [showPhoneModal, setShowPhoneModal] = useState<string | null>(null);
   const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [chatCounterPrice, setChatCounterPrice] = useState<number>(0);
 
@@ -264,7 +263,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
                     </span>
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                      className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed [overflow-wrap:anywhere] ${
                         isMe
                           ? 'bg-[#1b5e20] text-white dark:bg-[#c5a059] dark:text-[#1e130c] rounded-br-xs font-medium shadow-sm'
                           : 'bg-white dark:bg-[#2d1c12] text-slate-900 dark:text-[#edeef2] border border-slate-200 dark:border-[#473020] rounded-bl-xs shadow-xs'
@@ -361,6 +360,7 @@ export const ChatNegotiationDrawer: React.FC = () => {
               <input
                 type="text"
                 placeholder={fmt(m.msgPlaceholder, { name: activeThread.sellerName })}
+                maxLength={2000}
                 value={inputMessage}
                 onChange={(e) => setInputMessage(e.target.value)}
                 className="flex-1 bg-slate-100 dark:bg-[#251810] text-slate-900 dark:text-[#fbf5ef] text-xs px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-[#422919] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#d4a373]"

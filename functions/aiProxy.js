@@ -86,7 +86,12 @@ export async function handle(req, deps) {
     return { status: 502, headers, body: { error: 'AI service unreachable.' } };
   }
   if (!res.ok) return { status: 502, headers, body: { error: `AI service error (${res.status}).` } };
-  const data = await res.json();
+  let data;
+  try {
+    data = await res.json();
+  } catch {
+    return { status: 502, headers, body: { error: 'AI service sent an unreadable reply.' } };
+  }
   const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   return { status: 200, headers, body: { text } };
 }

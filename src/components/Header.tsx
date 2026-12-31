@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useMarketplace } from '../context/MarketplaceContext';
 import { Language } from '../types';
 import { Logo } from './Logo';
-import { updatePageMeta, MetaSnapshot } from '../utils/seoMetaManager';
+import { updatePageMeta, applyPageMeta, MetaSnapshot } from '../utils/seoMetaManager';
+import { listingPath } from '../utils/listingUrl';
 import { ETHIOPIAN_CITIES } from '../data/citiesData';
 import { AuthModal } from './AuthModal';
 import {
@@ -50,20 +51,15 @@ export const Header: React.FC = () => {
     setIsAlertsOpen,
     filters,
     setFilters,
-    isSearchModalOpen,
     setIsSearchModalOpen,
     chatThreads,
     alertNotifications,
-    userPlan,
-    setIsPlansModalOpen,
     selectedCollectible,
-    formatPrice,
     currentUser,
     isAuthModalOpen,
     setIsAuthModalOpen,
     authModalMode,
     setAuthModalMode,
-    selectedCity,
     setSelectedCity,
     isAdmin,
   } = useMarketplace();
@@ -138,11 +134,14 @@ export const Header: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  // Synchronize dynamic HTML meta tags for SEO
+  // Keep the page title, description, canonical link and structured data in step with the screen.
+  const homeTitle = t.heroHeadline;
+  const homeDescription = t.heroSubtitle;
   useEffect(() => {
-    const snapshot = updatePageMeta(selectedCollectible, formatPrice);
+    const snapshot = updatePageMeta(selectedCollectible, language, { title: homeTitle, description: homeDescription });
+    applyPageMeta(snapshot, selectedCollectible ? listingPath(selectedCollectible.id) : '/');
     setMetaSnapshot(snapshot);
-  }, [selectedCollectible, formatPrice]);
+  }, [selectedCollectible, language, homeTitle, homeDescription]);
 
   const handleCopyLink = () => {
     if (!metaSnapshot) return;
@@ -561,6 +560,18 @@ export const Header: React.FC = () => {
         {/* Mobile Navigation Drawer Sheet */}
         {mobileMenuOpen && (
           <div className="2xl:hidden border-t border-slate-200/80 dark:border-[#382214] bg-white dark:bg-[#1e130c] px-4 py-5 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2">
+            {/* Search: the header search pill is hidden on small phones */}
+            <button
+              onClick={() => {
+                setIsSearchModalOpen(true);
+                setMobileMenuOpen(false);
+              }}
+              className="sm:hidden w-full flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-[#473020] bg-slate-50 dark:bg-[#251810] text-xs font-bold text-slate-800 dark:text-[#f3ddc9] cursor-pointer min-h-[44px]"
+            >
+              <Search className="w-4 h-4 text-[#1b5e20] dark:text-[#d4a373] shrink-0" />
+              <span>{t.header.search}</span>
+            </button>
+
             {/* Primary Mobile Nav Links */}
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -746,7 +757,7 @@ export const Header: React.FC = () => {
                   </div>
                   <div className="p-3.5 space-y-1">
                     <span className="text-[10px] font-mono text-slate-500 uppercase dark:text-[#a8907f]">
-                      agoza.et · {metaSnapshot.ogType.toUpperCase()}
+                      {window.location.host} · {metaSnapshot.ogType.toUpperCase()}
                     </span>
                     <h5 className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white line-clamp-1">
                       {metaSnapshot.title}

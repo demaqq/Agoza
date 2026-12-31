@@ -4,7 +4,7 @@
  * override field by field and fall back to English when something is missing.
  */
 import type { Language, SubscriptionPlan } from '../types';
-import { deepMerge, type DeepPartial } from './ui';
+import { deepMerge } from './ui';
 import { getLoadedLocale } from './locales';
 
 export interface PlansUi {
@@ -43,11 +43,11 @@ const ui_en: PlansUi = {
   processing: 'Processing payment via {method}…', activate: 'Activate {name} · {price}', activated: 'Plan activated: {name}',
   recommended: 'Recommended', fullFeatures: 'Full features', freeForever: 'free forever',
   unlimited: 'Unlimited', listings: '{count} listings', photos: '{count} photos', feeFree: '0% free',
-  labelListings: 'Listings', labelPhotos: 'Photos', labelFee: 'Protection fee', labelBoost: 'Visibility',
+  labelListings: 'Listings', labelPhotos: 'Photos', labelFee: 'Platform fee', labelBoost: 'Visibility',
   featuresIncluded: 'What\'s included:', currentBtn: 'Your current plan',
   upgradePro: 'Upgrade to Pro ({price}/mo)', upgradeStarter: 'Upgrade to Starter ({price}/mo)', switchFree: 'Switch to Free',
   matrixTitle: 'Compare plans', matrixSub: 'Free, Starter and Pro side by side.', colFeature: 'Feature',
-  rowListings: 'Active listings', rowPhotos: 'Photos per item', rowBadge: 'Seller badge', rowFee: 'Protection fee', rowBoost: 'Visibility', rowSupport: 'Support',
+  rowListings: 'Active listings', rowPhotos: 'Photos per item', rowBadge: 'Seller badge', rowFee: 'Platform fee', rowBoost: 'Visibility', rowSupport: 'Support',
   footerPay: 'Pay with Telebirr, CBE Birr, Chapa or Awash Bank. Switch or cancel any time.', close: 'Close',
   demo: 'Demo mode: plans activate instantly and no real payment is taken.',
   faqTitle: 'Frequently asked questions',

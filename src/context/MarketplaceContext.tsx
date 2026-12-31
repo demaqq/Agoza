@@ -40,11 +40,11 @@ import {
   logoutUser,
   fetchUserAccount,
   subscribeToAuth,
-  computeIsAdmin,
 } from '../firebase/authLazy';
 import { isFirebaseEnabled } from '../firebase/config';
 import * as remote from '../firebase/firestore';
 import { resizeDataUrl } from '../utils/imageRepetitionDetector';
+import { linkedListingId, urlForListing } from '../utils/listingUrl';
 
 /**
  * Live mode: Firebase is configured, so listings, offers, deals, chats and reviews
@@ -204,6 +204,8 @@ setActiveView: (view: 'marketplace' | 'user-dashboard' | 'admin-dashboard') => v
   // Reviews & Seller Trust
   reviews: SellerReview[];
   addReview: (review: Omit<SellerReview, 'id' | 'date'>) => void;
+  /** Whether the current user may review this seller (live mode: after a completed deal, once per deal). */
+  canReviewSeller: (sellerId: string) => boolean;
   getSellerReviews: (sellerId: string) => SellerReview[];
   /** Average of real reviews (0 when there are none; show "no rating yet"). */
   getSellerTrustScore: (sellerId: string) => { score: number; reviewCount: number };
@@ -353,7 +355,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
             plan: 'free',
             createdAt: new Date().toISOString().split('T')[0],
             verified: false, // only an admin can verify a seller
-            isAdmin: computeIsAdmin(fbUser.email),
+            isAdmin: false, // granted only through users/{uid} (see firestore.rules)
           });
         }
       } catch (e) {
@@ -494,14 +496,27 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     }));
   }, [currentUser]);
 
+  /** A completed purchase from this seller that the current user hasn't reviewed yet. */
+  const reviewableDeal = (sellerId: string) =>
+    escrowOrders.find(
+      (o) =>
+        o.sellerId === sellerId &&
+        o.status === 'funds-released' &&
+        (!LIVE || o.buyerId === me) &&
+        !reviews.some((r) => r.orderId === o.id)
+    );
+
+  // Live mode: only buyers who completed a deal can review, once per deal (see firestore.rules).
+  const canReviewSeller = (sellerId: string) => !LIVE || Boolean(reviewableDeal(sellerId));
+
   const addReview = (review: Omit<SellerReview, 'id' | 'date'>) => {
     if (!requireAccount()) return;
-    const deal = escrowOrders.find(
-      (o) => o.sellerId === review.sellerId && o.status === 'funds-released' && (!LIVE || o.buyerId === me)
-    );
+    const deal = reviewableDeal(review.sellerId);
+    if (LIVE && !deal) return;
     const newReview: SellerReview = {
       ...review,
-      id: `rev-${crypto.randomUUID()}`,
+      // One review per deal: the id is tied to the deal, so a second one is refused.
+      id: LIVE && deal ? `rev-${deal.id}` : `rev-${crypto.randomUUID()}`,
       date: new Date().toISOString(),
       reviewerId: me,
       verifiedPurchase: Boolean(deal),
@@ -724,8 +739,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
 
-  // Deep link: open ?item=<id> once, as soon as that listing is known.
-  const linkedId = React.useRef(new URLSearchParams(window.location.search).get('item'));
+  // Deep link: open /item/<id> (or the older ?item=<id>) once, as soon as that listing is known.
+  const linkedId = React.useRef(linkedListingId(window.location));
   useEffect(() => {
     const found = linkedId.current && collectibles.find((c) => c.id === linkedId.current);
     if (!found) return;
@@ -772,19 +787,18 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [openId, openSellerId]);
 
+  // Keep the address bar on the open ad (/item/<id>), so a copied or shared link opens it.
+  const selectedId = selectedCollectible?.id ?? null;
   useEffect(() => {
+    if (selectedId) linkedId.current = null; // the visitor moved on; don't pop the linked ad open later
+    else if (linkedId.current) return; // the linked ad is still loading: keep its address
     try {
-      const url = new URL(window.location.href);
-      if (selectedCollectible) {
-        url.searchParams.set('item', selectedCollectible.id);
-      } else {
-        url.searchParams.delete('item');
-      }
-      window.history.replaceState({}, '', url.toString());
+      const next = urlForListing(window.location.href, selectedId);
+      if (next !== window.location.href) window.history.replaceState({}, '', next);
     } catch (e) {
       console.warn('URL history sync skipped:', e);
     }
-  }, [selectedCollectible]);
+  }, [selectedId]);
 
   // Persistence
   useEffect(() => {
@@ -832,6 +846,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Keep <html lang> in sync so screen readers and fonts pick the right script.
   useEffect(() => {
     document.documentElement.lang = language;
+    // A ?lang= in the address wins on reload, so it follows the visitor's own choice.
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang') && u.searchParams.get('lang') !== language) {
+        if (language === 'en') u.searchParams.delete('lang');
+        else u.searchParams.set('lang', language);
+        window.history.replaceState({}, '', u.toString());
+      }
+    } catch {
+      /* address bar not writable here */
+    }
   }, [language]);
 
   const formatPrice = (priceETB: number) => {
@@ -1165,11 +1190,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       );
     }
 
+    // Agoza holds no money: a deal is a reservation, paid to the seller in person.
     const activity: ActivityItem = {
       id: `act-${Date.now()}`,
       type: 'escrow',
       actorName: 'You (Buyer)',
-      actionText: `deposited ${formatPrice(order.priceETB)} in safe buyer protection for`,
+      actionText: 'reserved',
       targetTitle: order.collectibleTitle,
       location: order.selectedHub,
       amountETB: order.priceETB,
@@ -1178,21 +1204,12 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
     setActivityFeed((prev) => [activity, ...prev]);
 
+    const reservedBody = `${fmt(t.escrow.doneBody, { name: target.seller.name })} ${t.escrow.codeNote}`;
     if (alertSettings.enableSms && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'sms',
-        'Agoza Safe Deposit Locked',
-        `Funds (${formatPrice(order.priceETB)}) are safely held in trust. Private Inspection Code: ${code}. Meet at ${order.selectedHub}.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('sms', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
     if (alertSettings.enableEmail && alertSettings.notifyOnEscrow) {
-      sendAlert(
-        'email',
-        `Buyer Protection Confirmation [${code}]`,
-        `Your payment for "${order.collectibleTitle}" is safely protected in Agoza Vault. Provide code ${code} ONLY after in-person inspection.`,
-        { orderId: newOrder.id, code, amountETB: order.priceETB }
-      );
+      sendAlert('email', t.escrow.doneTitle, reservedBody, { orderId: newOrder.id, code, amountETB: order.priceETB });
     }
 
     return { id: newOrder.id, inspectionCode: code };
@@ -1234,7 +1251,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         id: `act-${Date.now()}`,
         type: 'inspection',
         actorName: 'You (Buyer)',
-        actionText: 'verified inspection & released protected payment for',
+        actionText: 'confirmed receiving',
         targetTitle: order.collectibleTitle,
         location: order.selectedHub,
         amountETB: order.priceETB,
@@ -1244,11 +1261,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
       setActivityFeed((prev) => [activity, ...prev]);
 
       if (alertSettings.enableSms) {
-        sendAlert(
-          'sms',
-          'Agoza Safe Payment Released',
-          `Inspection verified! ${formatPrice(order.priceETB)} transferred to ${order.sellerName}. Transaction complete.`
-        );
+        sendAlert('sms', t.dash.dealDone, fmt(t.dash.released, { title: order.collectibleTitle }));
       }
     }
     return true;
@@ -1503,6 +1516,7 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
         checkImageDuplicate,
         reviews,
         addReview,
+        canReviewSeller,
         getSellerReviews,
         getSellerTrustScore,
         addCollectible,

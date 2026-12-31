@@ -45,8 +45,15 @@ export function loadLocale(lang: Language): Promise<void> {
   return p;
 }
 
-/** Language to start in: saved choice, else the browser's language if supported, else English. */
+/** Language to start in: ?lang= in the address, else the saved choice, else the browser's language if supported, else English. */
 export function initialLanguage(): Language {
+  try {
+    // Links like /?lang=am (used for search engines' language versions) open in that language.
+    const fromUrl = new URLSearchParams(window.location.search).get('lang') as Language | null;
+    if (fromUrl && SUPPORTED_LANGUAGES.includes(fromUrl)) return fromUrl;
+  } catch {
+    /* no window (tests) */
+  }
   try {
     const saved = localStorage.getItem('agoza_language') as Language | null;
     if (saved && SUPPORTED_LANGUAGES.includes(saved)) return saved;

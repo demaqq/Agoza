@@ -8,6 +8,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { ProductImage } from './ProductImage';
 import { fmt } from '../i18n/translations';
 import { getMarketPriceIntelligence } from '../utils/marketPriceIntelligence';
+import { shareUrlForListing } from '../utils/listingUrl';
 import {
   X,
   ShieldCheck,
@@ -43,6 +44,7 @@ export const CollectibleDetailModal: React.FC = () => {
     getSellerTrustScore,
     getSellerReviews,
     addReview,
+    canReviewSeller,
     isOwnListing,
     isReservedByMe,
     escrowOrders,
@@ -120,17 +122,24 @@ export const CollectibleDetailModal: React.FC = () => {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
+    const url = shareUrlForListing(window.location.origin, selectedCollectible.id);
     // Native share sheet on phones (Telegram, WhatsApp…), clipboard elsewhere.
     if (navigator.share) {
       try {
         await navigator.share({ title: selectedCollectible.title, text: formatPrice(selectedCollectible.priceETB), url });
         return;
-      } catch {
-        /* user cancelled — fall through to copy */
+      } catch (err) {
+        // Closing the share sheet isn't a failure: don't copy or say "copied".
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        /* share unavailable (e.g. not allowed here) — fall through to copy */
       }
     }
-    navigator.clipboard?.writeText(url).catch(() => {});
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(url);
+    } catch {
+      return; // copying was refused: don't claim the link was copied
+    }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -557,7 +566,7 @@ export const CollectibleDetailModal: React.FC = () => {
                         <span className="text-[11px] font-bold text-slate-700 dark:text-slate-300">
                           {fmt(d.buyerReviews, { n: sellerReviews.length })}
                         </span>
-                        {!own && <button
+                        {!own && canReviewSeller(selectedCollectible.seller.id) && <button
                           type="button"
                           onClick={() => setShowReviewForm(!showReviewForm)}
                           className="text-[10px] font-bold text-[#1b5e20] dark:text-[#c5a059] hover:underline cursor-pointer"
@@ -603,6 +612,7 @@ export const CollectibleDetailModal: React.FC = () => {
                           <textarea
                             rows={2}
                             placeholder={d.reviewPlaceholder}
+                            maxLength={2000}
                             value={commentInput}
                             onChange={(e) => setCommentInput(e.target.value)}
                             className="w-full bg-white dark:bg-[#1e130c] border border-slate-200 dark:border-[#5a3a24] rounded-lg p-2 text-xs text-slate-900 dark:text-white resize-none focus:outline-none focus:border-[#1b5e20]"

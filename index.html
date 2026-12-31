@@ -3,32 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Agoza (አጎዛ) | Ethiopia P2P Marketplace</title>
-    <meta name="description" content="Agoza (አጎዛ) - Ethiopia's verified peer-to-peer e-commerce marketplace for smartphones, vehicles, laptops, real estate, and fashion with buyer protection." />
-    <meta name="keywords" content="Agoza, አጎዛ, Ethiopian marketplace, classifieds, P2P exchange, Addis Ababa, buyer protection, cars, phones, electronics, real estate, coffee, sneakers" />
     <meta name="theme-color" content="#1e130c" />
+    <!--seo:start (functions/seoPages.js replaces this block on ad pages)-->
+    <title>Agoza (አጎዛ) | Ethiopia P2P Marketplace</title>
+    <meta name="description" content="Agoza (አጎዛ) - Ethiopia's peer-to-peer marketplace for smartphones, vehicles, laptops, real estate and fashion. Meet in person and inspect before you pay." />
     <meta name="robots" content="index, follow" />
-    <link rel="canonical" href="%VITE_APP_URL%/" />
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="en" href="__SITE_URL__/" />
+    <link rel="alternate" hreflang="am" href="__SITE_URL__/?lang=am" />
+    <link rel="alternate" hreflang="ti" href="__SITE_URL__/?lang=ti" />
+    <link rel="alternate" hreflang="om" href="__SITE_URL__/?lang=om" />
+    <link rel="alternate" hreflang="so" href="__SITE_URL__/?lang=so" />
+    <link rel="alternate" hreflang="x-default" href="__SITE_URL__/" />
 
-    <!-- OpenGraph Social Cards -->
-    <meta property="og:site_name" content="Agoza (አጎዛ) P2P Marketplace" />
+    <!-- Open Graph (Facebook, Telegram, WhatsApp link previews) -->
+    <meta property="og:site_name" content="Agoza (አጎዛ)" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Agoza (አጎዛ) | Ethiopia P2P Marketplace" />
-    <meta property="og:description" content="Agoza (አጎዛ) - Ethiopia's verified peer-to-peer e-commerce marketplace for smartphones, vehicles, laptops, real estate, and fashion with buyer protection." />
-    <meta property="og:image" content="/favicon.svg" />
-    <meta property="og:image:alt" content="Agoza (አጎዛ) Official Brand Logo" />
-    <meta property="og:url" content="%VITE_APP_URL%/" />
+    <meta property="og:description" content="Agoza (አጎዛ) - Ethiopia's peer-to-peer marketplace for smartphones, vehicles, laptops, real estate and fashion. Meet in person and inspect before you pay." />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Agoza (አጎዛ) logo" />
 
-    <!-- Twitter / X Social Cards -->
+    <!-- Twitter / X cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@AgozaEthiopia" />
     <meta name="twitter:title" content="Agoza (አጎዛ) | Ethiopia P2P Marketplace" />
-    <meta name="twitter:description" content="Agoza (አጎዛ) - Ethiopia's verified peer-to-peer e-commerce marketplace for smartphones, vehicles, laptops, real estate, and fashion with buyer protection." />
-    <meta name="twitter:image" content="/favicon.svg" />
+    <meta name="twitter:description" content="Agoza (አጎዛ) - Ethiopia's peer-to-peer marketplace for smartphones, vehicles, laptops, real estate and fashion. Meet in person and inspect before you pay." />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
+
+    <!-- Structured data: the site and who runs it. Ads get Product data on their own pages. -->
+    <script id="schema-structured-data" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "@id": "__SITE_URL__/#website",
+          "name": "Agoza (አጎዛ)",
+          "alternateName": ["Agoza", "አጎዛ"],
+          "url": "__SITE_URL__/",
+          "inLanguage": ["en", "am", "ti", "om", "so"],
+          "description": "Ethiopia's peer-to-peer marketplace for phones, vehicles, electronics, property and fashion. Buyers meet sellers in person and inspect before paying."
+        },
+        {
+          "@type": "Organization",
+          "@id": "__SITE_URL__/#organization",
+          "name": "Agoza",
+          "url": "__SITE_URL__/",
+          "logo": "__SITE_URL__/apple-touch-icon.png",
+          "areaServed": { "@type": "Country", "name": "Ethiopia" }
+        }
+      ]
+    }
+    </script>
+    <!--seo:end-->
 
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,24 +73,6 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-
-    <!-- Schema.org JSON-LD Structured Data for Search Engines -->
-    <script id="schema-structured-data" type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Agoza (አጎዛ) P2P Marketplace",
-      "url": "https://agoza.et",
-      "applicationCategory": "ShoppingApplication",
-      "operatingSystem": "All",
-      "description": "Ethiopia's verified peer-to-peer e-commerce marketplace for smartphones, vehicles, laptops, real estate, and fashion with buyer protection.",
-      "offers": {
-        "@type": "Offer",
-        "price": "0",
-        "priceCurrency": "ETB"
-      }
-    }
-    </script>
   </head>
   <body class="bg-[#1e130c] text-[#fbf5ef] antialiased selection:bg-[#c5a059]/30 selection:text-[#f8edd6]">
     <div id="root"></div>

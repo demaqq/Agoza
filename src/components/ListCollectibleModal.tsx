@@ -23,11 +23,9 @@ import {
 Plus,
   X,
   Check,
-  AlertTriangle,
   CheckCircle2,
   ShieldAlert,
   UploadCloud,
-  Camera,
   Trash2,
   RefreshCw,
   AlertCircle,
@@ -35,7 +33,6 @@ Plus,
   TrendingDown,
   Crown,
   Share2,
-  Send,
   Radio,
 } from 'lucide-react';
 
@@ -115,6 +112,9 @@ export const ListCollectibleModal: React.FC = () => {
   const [safeMeetupSpot, setSafeMeetupSpot] = useState(SAFE_HUBS[1].name);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  // A double tap on Publish must not post the ad twice (the save takes a moment).
+  const submittingRef = useRef(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Post-listing market price intelligence
   const [marketReport, setMarketReport] = useState<MarketIntelligenceReport | null>(null);
@@ -189,16 +189,24 @@ export const ListCollectibleModal: React.FC = () => {
       const processedBatch: string[] = [];
 
       for (const file of batchToProcess) {
-        // Read file as base64 data URL
-        const rawDataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        let watermarkedUrl: string;
+        try {
+          // Read file as base64 data URL
+          const rawDataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
 
-        // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
-        const watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+          // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
+          watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+        } catch (err) {
+          // One unreadable photo (e.g. HEIC) is left out; the others in the batch still go in.
+          console.warn('Skipped a photo that could not be read:', err);
+          setErrorMessage(t.postErr.readFail);
+          continue;
+        }
 
         // 2. Check repetition against marketplace catalog and current uploads
         const repCheck = await detectImageRepetition(
@@ -290,6 +298,9 @@ export const ListCollectibleModal: React.FC = () => {
 
     const additionalImages = uploadedPhotos.length > 1 ? uploadedPhotos.slice(1) : undefined;
 
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    setIsSubmitting(true);
     const res = await addCollectible({
       title,
       category,
@@ -326,6 +337,9 @@ export const ListCollectibleModal: React.FC = () => {
         totalTrades: 0,
         responseRate: '',
       },
+    }).finally(() => {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     });
 
     if (!res.success) {
@@ -400,6 +414,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <input
                   type="text"
                   placeholder={t.post.titlePh}
+                  maxLength={200}
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059]"
@@ -663,6 +678,7 @@ export const ListCollectibleModal: React.FC = () => {
                 <textarea
                   rows={3}
                   placeholder={t.post.detailsPh}
+                  maxLength={5000}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   className="w-full bg-slate-50 dark:bg-[#2d1c12] border border-slate-200 dark:border-[#473020] rounded-xl p-3 text-xs text-slate-900 dark:text-[#f2f3f6] focus:outline-none focus:border-[#1b5e20] dark:focus:border-[#c5a059] resize-none"
@@ -719,12 +735,14 @@ export const ListCollectibleModal: React.FC = () => {
                   disabled={
                     duplicateCheck.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                   }
                   className={`w-full py-3 px-4 text-xs font-bold rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 min-h-[44px] ${
                     duplicateCheck.isDuplicate ||
                     !safetyCheck.isSafe ||
-                    isProcessingImage
+                    isProcessingImage ||
+                    isSubmitting
                       ? 'bg-slate-300 dark:bg-[#473020] text-slate-500 cursor-not-allowed'
                       : 'bg-[#1b5e20] hover:bg-[#25732b] dark:bg-[#c5a059] dark:hover:bg-[#d6b068] text-white dark:text-[#1e130c] cursor-pointer active:scale-98'
                   }`}
