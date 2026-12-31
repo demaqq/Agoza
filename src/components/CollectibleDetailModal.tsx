@@ -8,6 +8,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { ProductImage } from './ProductImage';
 import { fmt } from '../i18n/translations';
 import { getMarketPriceIntelligence } from '../utils/marketPriceIntelligence';
+import { shareUrlForListing } from '../utils/listingUrl';
 import {
   X,
   ShieldCheck,
@@ -121,7 +122,7 @@ export const CollectibleDetailModal: React.FC = () => {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
+    const url = shareUrlForListing(window.location.origin, selectedCollectible.id);
     // Native share sheet on phones (Telegram, WhatsApp…), clipboard elsewhere.
     if (navigator.share) {
       try {

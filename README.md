@@ -27,6 +27,7 @@ friendly "accounts unavailable" message.
 | `npm run build`   | Production build into `dist/`   |
 | `npm run preview` | Serve the production build      |
 | `npm run lint`    | Type-check with `tsc --noEmit`  |
+| `npm test`        | Unit tests (Node 22.18+)        |
 
 ## Languages
 
@@ -48,6 +49,21 @@ native speakers before launch.
   the Gemini key on the server, accepts only your site's addresses and limits requests.
   Set `VITE_AI_PROXY_URL` to its URL. `VITE_GEMINI_API_KEY` is used only by `npm run dev`
   and is left out of production builds. Cloud Functions need Firebase's Blaze plan.
+
+## Search engines and link previews
+
+- Set `VITE_APP_URL` to the site's address (for example `https://agoza.et`) before
+  `npm run build`. It fills the canonical link, language versions (`?lang=am`, `ti`,
+  `om`, `so`), `og:url`/`og:image` and the `Sitemap:` line in `robots.txt`. Without it
+  those tags are left out and the build prints a warning.
+- Each ad has its own address, `/item/<id>`. The `seoPages` Cloud Function
+  (`functions/seoPages.js`) answers `/item/*` and `/sitemap.xml` through Firebase
+  Hosting: it puts the ad's title, description, photo and schema.org Product data in the
+  page for search engines and Telegram/Facebook/WhatsApp previews, and lists active ads
+  in the sitemap. It only reads public listings. Deploy functions before or together
+  with hosting (`firebase deploy --only functions,hosting`) and give it `SITE_URL`.
+  Without the function, remove the two `seoPages` rewrites from `firebase.json`; ads
+  still open, with generic previews.
 
 ## License
 

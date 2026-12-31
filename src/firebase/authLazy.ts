@@ -7,7 +7,7 @@
  */
 import type { Auth, User } from 'firebase/auth';
 import type { UserAccount } from '../types';
-import { getFirebaseApp, getDb, isFirebaseEnabled } from './config';
+import { getFirebaseApp, getDb } from './config';
 
 type AuthSdk = typeof import('firebase/auth');
 
@@ -39,8 +39,6 @@ function ensureAuth(): Promise<boolean> {
   })();
   return loadPromise;
 }
-
-export const isAuthAvailable = () => isFirebaseEnabled;
 
 /** Firestore Timestamps (or anything else) -> YYYY-MM-DD string safe to render. */
 function toDateString(value: unknown): string {

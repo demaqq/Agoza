@@ -42,6 +42,7 @@ const MAX_EDGE = 1280;
 const JPEG_QUALITY = 0.82;
 // Stays under Firestore's 1 MB document limit for one photo, with room for the other fields.
 const MAX_FALLBACK_CHARS = 900_000;
+const RASTER_DATA_URL = /^data:image\/(?:jpeg|png|webp);base64,/;
 
 /** Smaller JPEG copy of an image, or the original when it can't be decoded (e.g. a remote URL). */
 export function resizeDataUrl(url: string, maxEdge: number): Promise<string> {
@@ -78,6 +79,12 @@ export function resizeDataUrl(url: string, maxEdge: number): Promise<string> {
  */
 export function applyAgozaWatermark(dataUrl: string): Promise<string> {
   return new Promise((resolve, reject) => {
+    // Without a working canvas, keep the original only when it is a small JPEG, PNG or
+    // WebP: anything else (an SVG, a multi-MB photo) can't be stored or shown safely.
+    const keepOriginal = (err: unknown) => {
+      if (dataUrl.length <= MAX_FALLBACK_CHARS && RASTER_DATA_URL.test(dataUrl)) resolve(dataUrl);
+      else reject(err);
+    };
     const img = new Image();
     img.onload = () => {
       try {
@@ -88,7 +95,7 @@ export function applyAgozaWatermark(dataUrl: string): Promise<string> {
         canvas.width = w;
         canvas.height = h;
         const ctx = canvas.getContext('2d');
-        if (!ctx) return resolve(dataUrl);
+        if (!ctx) return keepOriginal(new Error('No canvas'));
         ctx.fillStyle = '#ffffff'; // transparent PNGs become white, not black, as JPEG
         ctx.fillRect(0, 0, w, h);
         ctx.drawImage(img, 0, 0, w, h);
@@ -109,9 +116,7 @@ export function applyAgozaWatermark(dataUrl: string): Promise<string> {
 
         resolve(canvas.toDataURL('image/jpeg', JPEG_QUALITY));
       } catch (err) {
-        // Keep the original only when it is small enough to store and show.
-        if (dataUrl.length <= MAX_FALLBACK_CHARS) resolve(dataUrl);
-        else reject(err);
+        keepOriginal(err);
       }
     };
     img.onerror = () => reject(new Error('Image could not be decoded'));

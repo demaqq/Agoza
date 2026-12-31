@@ -44,6 +44,7 @@ import {
 import { isFirebaseEnabled } from '../firebase/config';
 import * as remote from '../firebase/firestore';
 import { resizeDataUrl } from '../utils/imageRepetitionDetector';
+import { linkedListingId, urlForListing } from '../utils/listingUrl';
 
 /**
  * Live mode: Firebase is configured, so listings, offers, deals, chats and reviews
@@ -738,8 +739,8 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [me]);
 
-  // Deep link: open ?item=<id> once, as soon as that listing is known.
-  const linkedId = React.useRef(new URLSearchParams(window.location.search).get('item'));
+  // Deep link: open /item/<id> (or the older ?item=<id>) once, as soon as that listing is known.
+  const linkedId = React.useRef(linkedListingId(window.location));
   useEffect(() => {
     const found = linkedId.current && collectibles.find((c) => c.id === linkedId.current);
     if (!found) return;
@@ -786,19 +787,18 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
     };
   }, [openId, openSellerId]);
 
+  // Keep the address bar on the open ad (/item/<id>), so a copied or shared link opens it.
+  const selectedId = selectedCollectible?.id ?? null;
   useEffect(() => {
+    if (selectedId) linkedId.current = null; // the visitor moved on; don't pop the linked ad open later
+    else if (linkedId.current) return; // the linked ad is still loading: keep its address
     try {
-      const url = new URL(window.location.href);
-      if (selectedCollectible) {
-        url.searchParams.set('item', selectedCollectible.id);
-      } else {
-        url.searchParams.delete('item');
-      }
-      window.history.replaceState({}, '', url.toString());
+      const next = urlForListing(window.location.href, selectedId);
+      if (next !== window.location.href) window.history.replaceState({}, '', next);
     } catch (e) {
       console.warn('URL history sync skipped:', e);
     }
-  }, [selectedCollectible]);
+  }, [selectedId]);
 
   // Persistence
   useEffect(() => {
@@ -846,6 +846,17 @@ export const MarketplaceProvider: React.FC<{ children: React.ReactNode }> = ({ c
   // Keep <html lang> in sync so screen readers and fonts pick the right script.
   useEffect(() => {
     document.documentElement.lang = language;
+    // A ?lang= in the address wins on reload, so it follows the visitor's own choice.
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.has('lang') && u.searchParams.get('lang') !== language) {
+        if (language === 'en') u.searchParams.delete('lang');
+        else u.searchParams.set('lang', language);
+        window.history.replaceState({}, '', u.toString());
+      }
+    } catch {
+      /* address bar not writable here */
+    }
   }, [language]);
 
   const formatPrice = (priceETB: number) => {

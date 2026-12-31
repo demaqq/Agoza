@@ -38,7 +38,6 @@ export const ChatNegotiationDrawer: React.FC = () => {
 
   const [inputMessage, setInputMessage] = useState('');
   const [inboxSearch, setInboxSearch] = useState('');
-  const [showPhoneModal, setShowPhoneModal] = useState<string | null>(null);
   const [isSliderOpen, setIsSliderOpen] = useState(false);
   const [chatCounterPrice, setChatCounterPrice] = useState<number>(0);
 

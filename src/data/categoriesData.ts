@@ -177,10 +177,6 @@ export const CATEGORIES_WITH_SUBCATEGORIES: CategoryDefinition[] = [
   },
 ];
 
-export const getCategoryById = (id: string): CategoryDefinition => {
-  return CATEGORIES_WITH_SUBCATEGORIES.find((c) => c.id === id) || CATEGORIES_WITH_SUBCATEGORIES[0];
-};
-
 /** Display name of a subcategory ("tvs-audio" -> "TVs, Home Theaters & Audio"), Amharic when asked. */
 export const getSubcategoryLabel = (categoryId: string, subId: string, language?: string): string => {
   const cat = CATEGORIES_WITH_SUBCATEGORIES.find((c) => c.id === categoryId);
