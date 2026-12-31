@@ -17,8 +17,6 @@ export type CollectibleCategory =
   | 'books-cultural'
   | 'art-collectibles';
 
-export type ProductCategory = CollectibleCategory;
-
 export interface UserAccount {
   id: string;
   name: string;
@@ -124,8 +122,6 @@ export interface Collectible {
   moderationStatus?: 'approved' | 'pending' | 'flagged';
   flagReason?: string;
 }
-
-export type ProductItem = Collectible;
 
 export interface TradeOffer {
   id: string;
@@ -258,18 +254,6 @@ export interface SubscriptionPlan {
   visibilityBoost: string;
   supportLevel: string;
   features: PlanFeature[];
-}
-
-export interface CoffeeBlessing {
-  id: string;
-  sellerId: string;
-  sellerName: string;
-  buyerName: string;
-  itemTitle: string;
-  blessingAmharic: string;
-  blessingEnglish: string;
-  beansAwarded: number;
-  timestamp: string;
 }
 
 export interface CustomerDealAgreement {

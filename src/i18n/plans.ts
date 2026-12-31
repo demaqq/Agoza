@@ -4,7 +4,7 @@
  * override field by field and fall back to English when something is missing.
  */
 import type { Language, SubscriptionPlan } from '../types';
-import { deepMerge, type DeepPartial } from './ui';
+import { deepMerge } from './ui';
 import { getLoadedLocale } from './locales';
 
 export interface PlansUi {

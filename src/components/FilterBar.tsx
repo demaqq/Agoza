@@ -5,19 +5,7 @@ import { fmt } from '../i18n/translations';
 import {
   RotateCcw,
   ArrowUpDown,
-  Filter,
-  Sparkles,
   MapPin,
-  Palette,
-  Smartphone,
-  Laptop,
-  Car,
-  Home,
-  Shirt,
-  Armchair,
-  Wheat,
-  BookOpen,
-  Briefcase,
   X,
   Layers,
   ArrowLeftRight,
@@ -38,20 +26,6 @@ const cityOptionsBase = [
 ];
 
 const CONDITION_VALUES: ItemCondition[] = ['Brand New', 'Like New', 'Used - Excellent', 'Used - Good', 'Refurbished'];
-
-const CATEGORY_ICON_MAP: Record<string, React.ElementType> = {
-  Sparkles,
-  Palette,
-  Smartphone,
-  Laptop,
-  Car,
-  Home,
-  Shirt,
-  Armchair,
-  Wheat,
-  BookOpen,
-  Briefcase,
-};
 
 /** Price range popover: min/max inputs plus one-tap presets. */
 const PriceFilter: React.FC = () => {
@@ -205,10 +179,6 @@ export const FilterBar: React.FC = () => {
 
   const activeCategoryDef = CATEGORIES_WITH_SUBCATEGORIES.find(
     (c) => c.id === filters.category
-  );
-
-  const activeSubcategoryDef = activeCategoryDef?.subcategories.find(
-    (s) => s.id === filters.subcategory
   );
 
   // Compute category item counts for live badge feedback

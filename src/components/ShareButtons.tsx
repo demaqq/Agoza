@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Copy, Check, Send } from 'lucide-react';
 import { useMarketplace } from '../context/MarketplaceContext';
+import { shareUrlForListing } from '../utils/listingUrl';
 
 interface Props {
   itemId: string;
@@ -14,11 +15,7 @@ export const ShareButtons: React.FC<Props> = ({ itemId, title, price }) => {
   const [copied, setCopied] = useState(false);
   const url = (() => {
     try {
-      const u = new URL(window.location.href);
-      u.search = '';
-      u.hash = '';
-      u.searchParams.set('item', itemId);
-      return u.toString();
+      return shareUrlForListing(window.location.origin, itemId);
     } catch {
       return window.location.href;
     }

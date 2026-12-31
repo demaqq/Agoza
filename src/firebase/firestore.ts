@@ -19,7 +19,7 @@
 
 import type { Unsubscribe, DocumentData, QuerySnapshot } from 'firebase/firestore';
 import { getDb } from './config';
-import type { Collectible, TradeOffer, EscrowTransaction, ChatThread, ChatMessage, SellerReview, AlertSettings } from '../types';
+import type { Collectible, TradeOffer, EscrowTransaction, ChatMessage, SellerReview, AlertSettings } from '../types';
 
 const COL = {
   listings: 'listings',

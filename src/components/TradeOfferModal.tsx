@@ -43,11 +43,6 @@ export const TradeOfferModal: React.FC = () => {
   useDialog(isOfferModalOpen && !!selectedCollectible, () => setIsOfferModalOpen(false));
   if (!isOfferModalOpen || !selectedCollectible) return null;
 
-  const handleShortcut = (pct: number) => {
-    const discounted = Math.round(selectedCollectible.priceETB * (1 - pct / 100));
-    setOfferPrice(discounted);
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isSending) return;

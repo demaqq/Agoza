@@ -23,11 +23,9 @@ import {
 Plus,
   X,
   Check,
-  AlertTriangle,
   CheckCircle2,
   ShieldAlert,
   UploadCloud,
-  Camera,
   Trash2,
   RefreshCw,
   AlertCircle,
@@ -35,7 +33,6 @@ Plus,
   TrendingDown,
   Crown,
   Share2,
-  Send,
   Radio,
 } from 'lucide-react';
 
@@ -192,16 +189,24 @@ export const ListCollectibleModal: React.FC = () => {
       const processedBatch: string[] = [];
 
       for (const file of batchToProcess) {
-        // Read file as base64 data URL
-        const rawDataUrl = await new Promise<string>((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        let watermarkedUrl: string;
+        try {
+          // Read file as base64 data URL
+          const rawDataUrl = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result as string);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
 
-        // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
-        const watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+          // 1. Burn the official "አጎዛ Agoza" watermark onto the canvas
+          watermarkedUrl = await applyAgozaWatermark(rawDataUrl);
+        } catch (err) {
+          // One unreadable photo (e.g. HEIC) is left out; the others in the batch still go in.
+          console.warn('Skipped a photo that could not be read:', err);
+          setErrorMessage(t.postErr.readFail);
+          continue;
+        }
 
         // 2. Check repetition against marketplace catalog and current uploads
         const repCheck = await detectImageRepetition(

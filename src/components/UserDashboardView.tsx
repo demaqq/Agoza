@@ -15,7 +15,6 @@ import {
   User,
   Plus,
   Eye,
-  CheckCircle2,
   Trash2,
   Check,
   ShieldAlert,
@@ -37,15 +36,12 @@ export const UserDashboardView: React.FC = () => {
     formatPrice,
     setIsListModalOpen,
     setActiveView,
-    openChatForCollectible,
     setSelectedCollectible,
     userPlan,
     setIsPlansModalOpen,
     activePlanDetails,
     currentUser,
     selectedCity,
-    setIsAuthModalOpen,
-    setAuthModalMode,
     logout,
     t,
     isAdmin,
@@ -327,6 +323,8 @@ export const UserDashboardView: React.FC = () => {
                     {ad.status === 'active' && ad.moderationStatus !== 'flagged' && (
                       <button
                         onClick={() => {
+                          // Selling can't be undone (the ad leaves the feed for good), so ask first.
+                          if (!window.confirm(`${d.markSold}: "${ad.title}"?`)) return;
                           markAsSold(ad.id);
                           handleActionToast(fmt(d.markedSold, { title: ad.title }));
                         }}
@@ -337,6 +335,8 @@ export const UserDashboardView: React.FC = () => {
                     )}
                     {ad.status !== 'in-escrow' && <button
                       onClick={() => {
+                        // One tap next to "Mark as sold" used to remove the ad with no way back.
+                        if (!window.confirm(`${d.deleteAd}: "${ad.title}"?`)) return;
                         deleteListing(ad.id);
                         handleActionToast(fmt(d.removed, { title: ad.title }));
                       }}

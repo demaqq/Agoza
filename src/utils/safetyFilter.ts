@@ -14,6 +14,8 @@ const PROHIBITED_KEYWORDS = [
   'knife assault', 'poison', 'toxic chemical', 'cyanide', 'ብረት መሳሪያ', 'ጥይት', 'ቦምብ'
 ];
 
+const LATIN = /^[a-z0-9 -]+$/i;
+
 export interface SafetyCheckResult {
   isSafe: boolean;
   violationReason?: string;
@@ -24,9 +26,12 @@ export const checkSafetyCompliance = (title: string, description: string): Safet
   const combinedText = `${title} ${description}`.toLowerCase();
 
   for (const keyword of PROHIBITED_KEYWORDS) {
-    // Regex word boundary or direct inclusion for Ethiopic
-    const regex = new RegExp(`(^|\\s|[^a-zA-Z0-9])${keyword}($|\\s|[^a-zA-Z0-9])`, 'i');
-    if (regex.test(combinedText) || combinedText.includes(keyword.toLowerCase())) {
+    // Latin keywords must stand as whole words ("meth" must not block "something" or
+    // "method", "gun" not "burgundy"). Ethiopic has no such word breaks, so it matches anywhere.
+    const hit = LATIN.test(keyword)
+      ? new RegExp(`(^|[^a-z0-9])${keyword}($|[^a-z0-9])`, 'i').test(combinedText)
+      : combinedText.includes(keyword);
+    if (hit) {
       return {
         isSafe: false,
         violationReason: `Safety Policy Violation: The term "${keyword}" references prohibited narcotics, weapons, or harmful substances strictly banned on Agoza.`,

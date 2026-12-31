@@ -18,7 +18,6 @@ export const AlertsDrawer: React.FC = () => {
     alertNotifications,
     alertSettings,
     updateAlertSettings,
-    sendAlert,
     t,
     language,
   } = useMarketplace();

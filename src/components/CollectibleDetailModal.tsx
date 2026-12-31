@@ -8,6 +8,7 @@ import { VerifiedBadge } from './VerifiedBadge';
 import { ProductImage } from './ProductImage';
 import { fmt } from '../i18n/translations';
 import { getMarketPriceIntelligence } from '../utils/marketPriceIntelligence';
+import { shareUrlForListing } from '../utils/listingUrl';
 import {
   X,
   ShieldCheck,
@@ -121,17 +122,24 @@ export const CollectibleDetailModal: React.FC = () => {
   };
 
   const handleShare = async () => {
-    const url = window.location.href;
+    const url = shareUrlForListing(window.location.origin, selectedCollectible.id);
     // Native share sheet on phones (Telegram, WhatsApp…), clipboard elsewhere.
     if (navigator.share) {
       try {
         await navigator.share({ title: selectedCollectible.title, text: formatPrice(selectedCollectible.priceETB), url });
         return;
-      } catch {
-        /* user cancelled — fall through to copy */
+      } catch (err) {
+        // Closing the share sheet isn't a failure: don't copy or say "copied".
+        if ((err as { name?: string })?.name === 'AbortError') return;
+        /* share unavailable (e.g. not allowed here) — fall through to copy */
       }
     }
-    navigator.clipboard?.writeText(url).catch(() => {});
+    try {
+      if (!navigator.clipboard) return;
+      await navigator.clipboard.writeText(url);
+    } catch {
+      return; // copying was refused: don't claim the link was copied
+    }
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
